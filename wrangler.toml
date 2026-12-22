@@ -1,0 +1,45 @@
+# Cloudflare Workers (statični assets + API). Deploy: npx wrangler deploy
+name = "sapa-po-sapa"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+# Varijable postavljene u Cloudflare dashboardu (npr. GOOGLE_CLIENT_ID) ostaju nakon deploya
+keep_vars = true
+# Sve domene se upravljaju odavde: domena dodana samo u dashboardu nestaje pri sljedećoj objavi.
+# paw-to-paw.com: glavna adresa (jezik preglednika, zadano engleski); www → 301 na paw-to-paw.com (worker.js).
+# paw-to-paw.geekranius.stream → engleski, sapa-po-sapa.geekranius.stream → hrvatski (korisnik može promijeniti jezik).
+routes = [
+  { pattern = "paw-to-paw.com", custom_domain = true },
+  { pattern = "www.paw-to-paw.com", custom_domain = true },
+  { pattern = "sapa-po-sapa.geekranius.stream", custom_domain = true },
+  { pattern = "paw-to-paw.geekranius.stream", custom_domain = true },
+]
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+# Worker prvi samo za ove putanje (naslov, manifest i stranice prema domeni; API)
+run_worker_first = ["/", "/index.html", "/manifest.webmanifest", "/privatnost*", "/uvjeti*", "/api/*"]
+
+# Povremeni poslovi (čišćenje, upozorenje „uređaj se ne javlja”): cron svakih 15 min,
+# a uz API zahtjeve i bez njega (najviše svakih 10 min).
+[triggers]
+crons = ["*/15 * * * *"]
+
+# D1 (zajednica, praćenje, MCP most). Bez database_id: Wrangler ≥ 4.45 bazu sam napravi pri prvoj objavi.
+[[d1_databases]]
+binding = "DB"
+database_name = "sapa-po-sapa"
+
+# E-mail iz prijava („?” u aplikaciji): Cloudflare Email Routing na geekranius.stream, samo na potvrđenu adresu.
+[[send_email]]
+name = "MAIL"
+destination_address = "vedran.art@gmail.com"
+
+# Preview okruženja (grane mimo main; Workers Builds pokreće `npx wrangler preview`).
+# Ne nasljeđuju produkciju, zato imaju svoju D1 bazu i ne diraju produkcijske podatke.
+[previews]
+
+[[previews.d1_databases]]
+binding = "DB"
+database_name = "sapa-po-sapa-preview"
+database_id = "d2ff0c19-2610-4b21-a5c3-10d65e6ed888"

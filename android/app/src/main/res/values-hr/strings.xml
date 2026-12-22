@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Šapa po šapa</string>
+    <string name="title">Prepoznavanje šetnje</string>
+    <string name="intro">Kad hodaš 5 minuta ili dulje, aplikacija pita jesi li u šetnji sa psom. Ako kažeš da, snima šetnju GPS-om i zatim je dodaje u Šapa po šapa. Koraci i lokacija ostaju na ovom mobitelu.</string>
+    <string name="auto">Automatski prepoznaj šetnju</string>
+    <string name="open_app">Otvori Šapa po šapa</string>
+    <string name="perm_needed">Potrebna dopuštenja: tjelesna aktivnost, lokacija (uvijek dopusti) i obavijesti.</string>
+    <string name="perm_grant">Daj dopuštenja</string>
+    <string name="perm_bg">Sad za lokaciju odaberi „Uvijek dopusti”, da mjesta rade i kad je aplikacija zatvorena.</string>
+    <string name="perm_ok">Sva dopuštenja su dana.</string>
+    <string name="no_sensor">Ovaj mobitel nema senzor koraka, pa automatsko prepoznavanje nije moguće. Šetnju i dalje možeš pokrenuti ručno.</string>
+    <string name="places">Mjesta</string>
+    <string name="places_intro">Izvan tvojih mjesta aplikacija pita kao inače. Na mjestu označenom „ne pitaj” (npr. posao) šuti.</string>
+    <string name="add_here">Dodaj trenutnu lokaciju</string>
+    <string name="place_name">Naziv mjesta</string>
+    <string name="mode_ask">pitaj</string>
+    <string name="mode_quiet">ne pitaj</string>
+    <string name="remove">Ukloni</string>
+    <string name="no_places">Još nema mjesta.</string>
+    <string name="no_fix">Lokacija još nije dostupna. Izađi van ili uključi lokaciju pa pokušaj ponovno.</string>
+    <string name="start_now">Pokreni šetnju sada</string>
+    <string name="stop_now">Završi šetnju</string>
+    <string name="pending">Šetnje koje čekaju dodavanje: %1$d</string>
+    <string name="send">Dodaj ih u Šapa po šapa</string>
+    <string name="ch_watch">Prepoznavanje šetnje</string>
+    <string name="ch_ask">Pitanja o šetnji</string>
+    <string name="ch_rec">Snimanje šetnje</string>
+    <string name="watching">Pratim šetnje</string>
+    <string name="watching_text">Pitam kad hodaš 5 minuta</string>
+    <string name="ask_title">U šetnji sa psom?</string>
+    <string name="ask_text">Hodaš već %1$d min. Snimiti kao šetnju sa psom?</string>
+    <string name="yes">Da, snimaj</string>
+    <string name="no">Ne</string>
+    <string name="recording">Šetnja sa psom</string>
+    <string name="recording_text">%1$s · %2$s</string>
+    <string name="done_title">Šetnja spremljena: %1$s · %2$s</string>
+    <string name="done_text">Dodirni da je dodaš u Šapa po šapa.</string>
+    <string name="quiet_here">Tiho na mjestu: %1$s</string>
+    <string name="locating">Tražim lokaciju…</string>
+    <string name="loc_off">Lokacija je isključena. Uključi je i pokušaj ponovno.</string>
+    <string name="add_map">Odaberi na karti</string>
+</resources>

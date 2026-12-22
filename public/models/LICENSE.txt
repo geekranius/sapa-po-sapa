@@ -1,0 +1,3 @@
+Modeli psa: Quaternius, "Ultimate Animated Animal Pack" (Shiba Inu, Husky), licenca CC0 1.0 (javno vlasništvo).
+https://quaternius.com
+Optimizirano (gltf-transform: uklonjene animacije koje se ne koriste, kvantizacija).

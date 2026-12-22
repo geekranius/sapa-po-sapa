@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Paw to Paw · partners</title>
+<link rel="icon" href="/icons/icon.svg">
+<link rel="stylesheet" href="/css/fonts.css"><style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1420);--ink:light-dark(#16213a,#eef2e2);--mute:light-dark(#545e74,#a7afc0);--card:light-dark(#f4f6ea,#182033);--line:light-dark(#dfe4cf,#2a3550);--ball:#d4ee3c;--coral:#ff6b4a}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,'Segoe UI',Roboto,Arial,sans-serif}
+main{max-width:980px;margin:0 auto;padding:24px 16px 60px}h1{margin:0 0 4px}h2{margin:28px 0 8px}
+.card{background:var(--card);border-radius:16px;padding:16px;margin:10px 0}.mute{color:var(--mute)}.small{font-size:14px}
+input,textarea,select{font:inherit;width:100%;box-sizing:border-box;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin:4px 0 10px}
+button{font:inherit;font-weight:800;border:0;border-radius:999px;padding:9px 16px;background:var(--ink);color:var(--bg);cursor:pointer}button.g{background:none;color:var(--ink);border:1px solid var(--line)}button.r{background:var(--coral);color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 14px}
+.tabs button{background:none;color:var(--ink);border:1px solid var(--line)}.tabs button[aria-pressed=true]{background:var(--ball);color:#16213a;border-color:var(--ball)}
+code{background:var(--card);padding:2px 6px;border-radius:6px}a{color:inherit}
+</style></head><body><main>
+<h1 id="hT">Paw to Paw · partners</h1>
+<p class="mute" id="hP"></p>
+<div class="card"><label for="key" id="kL"></label><input id="key" type="password" autocomplete="off">
+<div class="row"><button id="go"></button><button class="g" id="out"></button></div></div>
+<div id="out1"></div>
+<script type="module">
+/* Partnerska stranica (izazovi s trgovinama): engleski je zadan, hrvatski na hrvatskoj domeni ili uz odabran hrvatski u aplikaciji */
+const saved = (() => { try { return localStorage.getItem("sapa.lang"); } catch (e) { return null; } })();
+const en = saved ? saved !== "hr" : !/sapa-po-sapa/.test(location.hostname), T = (hr, e) => en ? e : hr, LOC = en ? "en-GB" : "hr-HR";
+document.documentElement.lang = en ? "en" : "hr"; document.title = T("Šapa po šapa · partneri", "Paw to Paw · partners");
+const $ = s => document.querySelector(s), esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+$("#hT").textContent = document.title;
+$("#hP").textContent = T("Pregled prijava za izazove. Ključ partnera dobivaš od administratora aplikacije; administrator ovdje upisuje svoj ADMIN_TOKEN.", "Review of challenge entries. You get a partner key from the app administrator; the administrator enters their ADMIN_TOKEN here.");
+$("#kL").textContent = T("Ključ", "Key"); $("#key").placeholder = T("pk_… ili administratorski token", "pk_… or admin token");
+$("#go").textContent = T("Prijava", "Sign in"); $("#out").textContent = T("Odjava", "Sign out");
+let key = sessionStorage.getItem("pkey") || "", status = "pending";
+$("#key").value = key;
+const api = async (path, data) => { const r = await fetch("/api/hub/" + path, {method: data ? "POST" : "GET", headers: {"authorization": "Bearer " + key, "content-type": "application/json"}, body: data ? JSON.stringify(data) : undefined});
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || r.status); return j; };
+$("#go").onclick = () => { key = $("#key").value.trim(); sessionStorage.setItem("pkey", key); load(); };
+$("#out").onclick = () => { sessionStorage.removeItem("pkey"); key = ""; $("#key").value = ""; $("#out1").innerHTML = ""; };
+async function load() {
+  if (!key) return;
+  if (key.startsWith("pk_")) return partner();
+  try { await admin(); } catch (e) { $("#out1").innerHTML = `<p class="mute">${esc(e.message)}</p>`; }
+}
+async function partner() {
+  try {
+    const j = await api("partner/claims?status=" + status);
+    $("#out1").innerHTML = `<h2>${esc(j.partner.name)}</h2><div class="row tabs">${[["pending", T("Na čekanju", "Pending")], ["approved", T("Odobreno", "Approved")], ["rejected", T("Odbijeno", "Rejected")]].map(t => `<button data-st="${t[0]}" aria-pressed="${t[0]===status}">${t[1]}</button>`).join("")}</div>
+    ${j.list.length ? j.list.map(c => { const p = JSON.parse(c.proof || "{}"); return `<div class="card"><b>${esc(c.title)}</b> <span class="mute small">${new Date(c.created).toLocaleString(LOC)}</span>
+      <p><a href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${esc(c.url)}</a><br>${T("Profil", "Profile")}: ${esc(c.handle || "–")} · E-mail: ${esc(c.contact || "–")}</p>
+      <p class="small mute">${T(`Aplikacija javlja: program ${esc(p.program || "")}, svladano ${p.mastered ?? "?"}/${p.total ?? "?"} koraka, trening u ${p.days ?? "?"} dana, ${p.sessions ?? "?"} sesija. (Podatke unosi korisnik; provjeri objavu.)`, `The app reports: programme ${esc(p.program || "")}, ${p.mastered ?? "?"}/${p.total ?? "?"} steps mastered, training on ${p.days ?? "?"} days, ${p.sessions ?? "?"} sessions. (Entered by the user; check the post.)`)}</p>
+      ${c.status === "pending" ? `<p class="small">${T("Prije odobrenja provjeri: objava je javna, označena s #suradnja (ili „Plaćeno partnerstvo”), označen je vaš profil i aplikacija, a na videu nema sile, povlačenja ni opreme koja nanosi bol.", "Before approving, check that the post is public, marked as an ad (#ad or “Paid partnership”), tags your profile and the app, and that the video shows no force, jerking or equipment that causes pain.")}</p>
+       <div class="grid"><div><label>${T("Kod za popust", "Discount code")}</label><input data-code="${c.id}"></div><div><label>${T("Poruka korisniku (neobavezno)", "Message to the user (optional)")}</label><input data-note="${c.id}"></div></div>
+       <div class="row"><button data-ok="${c.id}">${T("Odobri i pošalji kod", "Approve and send code")}</button><button class="r" data-no="${c.id}">${T("Odbij", "Reject")}</button></div>`
+      : `<p>${c.code ? `${T("Kod", "Code")}: <code>${esc(c.code)}</code>` : ""} ${esc(c.note || "")}</p>`}</div>`; }).join("") : `<p class="mute">${T("Nema prijava.", "No entries.")}</p>`}`;
+    document.querySelectorAll("[data-st]").forEach(b => b.onclick = () => { status = b.dataset.st; partner(); });
+    document.querySelectorAll("[data-ok],[data-no]").forEach(b => b.onclick = async () => { const id = b.dataset.ok || b.dataset.no, ok = !!b.dataset.ok;
+      try { await api("partner/decide", {id, approve: ok, code: $(`[data-code="${id}"]`).value.trim(), note: $(`[data-note="${id}"]`).value.trim()}); partner(); } catch (e) { alertBox(e.message); } });
+  } catch (e) { $("#out1").innerHTML = `<p class="mute">${esc(e.message)}</p>`; }
+}
+function alertBox(m) { const p = document.createElement("p"); p.className = "card"; p.textContent = m; $("#out1").prepend(p); setTimeout(() => p.remove(), 5000); }
+async function admin() {
+  const j = await api("admin/list"), progs = ["donosenje", "igra", "oblikovanje"];
+  $("#out1").innerHTML = `<h2>${T("Administracija", "Administration")}</h2><p class="mute small">${T("Anonimnih zapisa o treningu", "Anonymous training records")}: ${j.events}</p>
+  <h2>${T("Partneri", "Partners")}</h2>${j.partners.map(p => `<div class="card row"><b>${esc(p.name)}</b><span class="mute small">${esc(p.id)} · ${esc(p.handle || "")} · ${p.active ? T("aktivan", "active") : T("isključen", "disabled")}</span><button class="g" data-rot="${esc(p.id)}">${T("Novi ključ", "New key")}</button></div>`).join("") || `<p class="mute">${T("Još nema partnera.", "No partners yet.")}</p>`}
+  <div class="card"><b>${T("Novi partner", "New partner")}</b><div class="grid"><div><label>${T("Naziv trgovine", "Shop name")}</label><input id="pN"></div><div><label>${T("Web stranica", "Website")}</label><input id="pU" placeholder="https://"></div><div><label>${T("Profil na mrežama", "Social profile")}</label><input id="pH" placeholder="${T("@trgovina", "@shop")}"></div></div><button id="pAdd">${T("Dodaj partnera", "Add partner")}</button><div id="pKey"></div></div>
+  <h2>${T("Izazovi", "Challenges")}</h2>${j.challenges.map(c => `<div class="card"><b>${esc(c.title)}</b> <span class="mute small">${esc(c.partner)} · ${esc(c.program)} · ${c.claims} ${T("prijava", "entries")} · ${c.active ? T("aktivan", "active") : T("završen", "ended")}</span><br><span class="small">${esc(c.reward)}</span></div>`).join("") || `<p class="mute">${T("Još nema izazova.", "No challenges yet.")}</p>`}
+  <div class="card"><b>${T("Novi izazov", "New challenge")}</b><div class="grid"><div><label>Partner</label><select id="cP">${j.partners.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("")}</select></div>
+   <div><label>${T("Program", "Programme")}</label><select id="cG">${progs.map(p => `<option>${p}</option>`).join("")}</select></div><div><label>${T("Naslov", "Title")}</label><input id="cT" placeholder="${T("Donošenje s partnerom", "Fetch with our partner")}"></div>
+   <div><label>${T("Nagrada", "Reward")}</label><input id="cR" placeholder="${T("15 % popusta na hranu", "15% off food")}"></div><div><label>${T("Hashtagovi", "Hashtags")}</label><input id="cH" placeholder="${T("#trgovina", "#shop")}"></div><div><label>${T("Najmanje dana treninga", "Minimum training days")}</label><input id="cD" type="number" value="7" min="1"></div>
+   <div><label>${T("Vrijedi do", "Valid until")}</label><input id="cU" type="date"></div></div><label>${T("Uvjeti", "Terms")}</label><textarea id="cX" rows="3" placeholder="${T("Kod vrijedi 30 dana, jednom po kupcu, u web trgovini.", "The code is valid for 30 days, once per customer, in the online shop.")}"></textarea><button id="cAdd">${T("Objavi izazov", "Publish challenge")}</button></div>
+  <h2>${T("Održavanje", "Maintenance")}</h2><button class="g" id="clean">${T("Obriši prijave starije od 6 mjeseci", "Delete entries older than 6 months")}</button>`;
+  $("#pAdd").onclick = async () => { try { const r = await api("admin/partner", {name: $("#pN").value, url: $("#pU").value, handle: $("#pH").value}); showKey(r.key); } catch (e) { alertBox(e.message); } };
+  document.querySelectorAll("[data-rot]").forEach(b => b.onclick = async () => { const p = j.partners.find(x => x.id === b.dataset.rot); const r = await api("admin/partner", Object.assign({}, p, {rotate: true, active: !!p.active})); showKey(r.key); });
+  $("#cAdd").onclick = async () => { try { await api("admin/challenge", {partner: $("#cP").value, program: $("#cG").value, title: $("#cT").value, reward: $("#cR").value, tags: $("#cH").value, mindays: +$("#cD").value, until: $("#cU").value ? new Date($("#cU").value + "T23:59:59").getTime() : null, terms: $("#cX").value}); admin(); } catch (e) { alertBox(e.message); } };
+  $("#clean").onclick = async () => { const r = await api("admin/cleanup", {}); alertBox(T("Obrisano", "Deleted") + ": " + r.deleted); };
+}
+function showKey(k) { const p = document.createElement("div"); p.className = "card"; p.innerHTML = `<b>${T("Ključ partnera", "Partner key")}</b> ${T("(prikazuje se samo sada; pošalji ga partneru sigurnim kanalom)", "(shown only now; send it to the partner over a secure channel)")}:<br><code>${esc(k)}</code><br><button class="g" id="kOk">${T("Zapisao sam, osvježi", "Saved it, refresh")}</button>`; $("#out1").prepend(p); $("#kOk").onclick = admin; }
+load();
+</script></main></body></html>

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Paw to Paw</string>
+    <string name="asset_statements" translatable="false">[{\"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": {\"namespace\": \"web\", \"site\": \"https://paw-to-paw.com\"}}]</string>
+    <string name="title">Walk detection</string>
+    <string name="intro">When you walk for 5 minutes or more, the app asks whether you are out with your dog. If you say yes, it records the walk with GPS and then adds it to Paw to Paw. Steps and location stay on this phone.</string>
+    <string name="auto">Detect walks automatically</string>
+    <string name="open_app">Open Paw to Paw</string>
+    <string name="perm_needed">Permissions needed: physical activity, location (allow all the time) and notifications.</string>
+    <string name="perm_grant">Grant permissions</string>
+    <string name="perm_bg">Now choose “Allow all the time” for location, so places work while the app is closed.</string>
+    <string name="perm_ok">All permissions granted.</string>
+    <string name="no_sensor">This phone has no step sensor, so automatic detection is not possible. You can still start a walk by hand.</string>
+    <string name="places">Places</string>
+    <string name="places_intro">Outside your places the app asks as usual. At a place marked “don’t ask” (for example work) it stays quiet.</string>
+    <string name="add_here">Add current location</string>
+    <string name="place_name">Name of the place</string>
+    <string name="mode_ask">ask</string>
+    <string name="mode_quiet">don’t ask</string>
+    <string name="remove">Remove</string>
+    <string name="no_places">No places yet.</string>
+    <string name="no_fix">Location not available yet. Go outside or turn on location and try again.</string>
+    <string name="start_now">Start a walk now</string>
+    <string name="stop_now">Finish the walk</string>
+    <string name="pending">Walks waiting for Paw to Paw: %1$d</string>
+    <string name="send">Add them to Paw to Paw</string>
+    <string name="ch_watch">Walk detection</string>
+    <string name="ch_ask">Walk questions</string>
+    <string name="ch_rec">Walk recording</string>
+    <string name="watching">Watching for walks</string>
+    <string name="watching_text">Asks when you walk for 5 minutes</string>
+    <string name="ask_title">Out with your dog?</string>
+    <string name="ask_text">You have been walking for %1$d min. Record it as a dog walk?</string>
+    <string name="yes">Yes, record</string>
+    <string name="no">No</string>
+    <string name="recording">Walk with your dog</string>
+    <string name="recording_text">%1$s · %2$s</string>
+    <string name="done_title">Walk saved: %1$s · %2$s</string>
+    <string name="done_text">Tap to add it to Paw to Paw.</string>
+    <string name="quiet_here">Quiet at: %1$s</string>
+    <string name="locating">Finding your location…</string>
+    <string name="loc_off">Location is off. Turn it on and try again.</string>
+    <string name="add_map">Choose on the map</string>
+</resources>

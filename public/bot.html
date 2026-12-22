@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="hr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>PawToPawPriceBot · Paw to Paw</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="/css/fonts.css"><style>body{font:17px/1.6 Nunito,'Segoe UI',Roboto,Arial,sans-serif;color:#16213a;max-width:760px;margin:0 auto;padding:24px 18px 60px}h1{font-size:30px;line-height:1.15}h2{font-size:21px;margin-top:28px}a{color:#24335a}code,pre{background:#f1f3ea;border-radius:6px;padding:1px 5px}pre{padding:10px;overflow:auto}hr{border:0;border-top:1px solid #dfe4cf;margin:32px 0}</style></head><body>
+<p><a href="/">← Paw to Paw</a> · <a href="#en">English</a></p>
+<h1>PawToPawPriceBot: za trgovine</h1>
+<p>Paw to Paw (na hrvatskom „Šapa po šapa”) je aplikacija za brigu o psu. Korisnici u njoj sami dodaju proizvode iz web trgovina (najčešće hranu za psa) i dobiju obavijest kad cijena padne ili je proizvod na akciji. Cijene za njih provjerava naš bot.</p>
+<h2>Što bot radi</h2>
+<ul>
+<li>Otvara samo <b>stranice pojedinih proizvoda</b> koje je neki korisnik sam dodao, ne pretražuje katalog.</li>
+<li>Isti proizvod dohvaća <b>jednom za sve korisnike</b>, najčešće svakih 8 do 10 sati, i najviše 2 proizvoda iste trgovine u jednom navratu.</li>
+<li>Čita samo naziv, cijenu, valutu, redovnu (precrtanu) cijenu, sidrenu cijenu, dostupnost, šifru i barkod: iz oznaka schema.org (JSON-LD, microdata), meta oznaka te javnog JSON-a platformi Shopify i WooCommerce. Ne preuzima opise ni slike za ponovnu objavu; korisnika uvijek vodi u vašu trgovinu.</li>
+<li>Kad trgovina objavljuje <b>službeni cjenik</b> (CSV ili XML), bot čita njega, jednom dnevno, umjesto pojedinih stranica proizvoda. Kad korisnik traži proizvod po barkodu ili nazivu, bot pretražuje cjenik, a u trgovinama na Shopifyju ili WooCommerceu njihovu javnu pretragu (najviše jedan upit po trgovini).</li>
+<li>Poštuje <code>robots.txt</code> (provjera najviše jednom dnevno) i odgovore <code>429</code> / <code>503</code> s <code>Retry-After</code>. Ne zaobilazi zaštitu od botova, CAPTCHA ni prijavu.</li>
+</ul>
+<h2>Kako nas prepoznati</h2>
+<ul>
+<li>User-Agent: <code>PawToPawPriceBot/1.0 (+https://paw-to-paw.com/bot)</code></li>
+<li>Zahtjevi su potpisani (<a href="https://developers.cloudflare.com/bots/reference/bot-verification/web-bot-auth/">Web Bot Auth</a>, HTTP Message Signatures, Ed25519) sa <code>Signature-Agent: "https://paw-to-paw.com"</code>. Javni ključevi: <a href="/.well-known/http-message-signatures-directory">/.well-known/http-message-signatures-directory</a>.</li>
+</ul>
+<h2>Kako isključiti praćenje</h2>
+<p>Najjednostavnije u <code>robots.txt</code>:</p>
+<pre>User-agent: PawToPawPriceBot
+Disallow: /</pre>
+<p>Ili nam pišite na <a href="mailto:vedran.art@gmail.com">vedran.art@gmail.com</a> i domenu ćemo isključiti ručno. Ako objavljujete službeni cjenik (Odluka o objavi cjenika, NN 101/2026), rado ćemo umjesto stranica proizvoda čitati njega.</p>
+<hr>
+<h1 id="en" lang="en">PawToPawPriceBot: for shops</h1>
+<div lang="en">
+<p>Paw to Paw is a dog care app. Its users add products from online shops themselves (usually dog food) and get a notification when the price drops or the product goes on sale. Our bot checks those prices for them.</p>
+<h2>What the bot does</h2>
+<ul>
+<li>It opens only <b>individual product pages</b> that a user added, and doesn’t crawl the catalogue.</li>
+<li>It fetches the same product <b>once for all users</b>, usually every 8 to 10 hours, and at most 2 products from the same shop at a time.</li>
+<li>It reads only the name, price, currency, regular (struck-through) price, anchor price, availability, SKU and barcode: from schema.org markup (JSON-LD, microdata), meta tags and the public JSON of Shopify and WooCommerce. It doesn’t copy descriptions or images for republishing; it always sends the user to your shop.</li>
+<li>When a shop publishes an <b>official price list</b> (CSV or XML), the bot reads that once a day instead of individual product pages. When a user searches for a product by barcode or name, the bot searches the price list, or the public search of shops on Shopify or WooCommerce (at most one query per shop).</li>
+<li>It respects <code>robots.txt</code> (checked at most once a day) and <code>429</code> / <code>503</code> responses with <code>Retry-After</code>. It doesn’t get around bot protection, CAPTCHAs or logins.</li>
+</ul>
+<h2>How to recognise us</h2>
+<ul>
+<li>User-Agent: <code>PawToPawPriceBot/1.0 (+https://paw-to-paw.com/bot)</code></li>
+<li>Requests are signed (<a href="https://developers.cloudflare.com/bots/reference/bot-verification/web-bot-auth/">Web Bot Auth</a>, HTTP Message Signatures, Ed25519) with <code>Signature-Agent: "https://paw-to-paw.com"</code>. Public keys: <a href="/.well-known/http-message-signatures-directory">/.well-known/http-message-signatures-directory</a>.</li>
+</ul>
+<h2>How to opt out</h2>
+<p>The simplest way is <code>robots.txt</code>:</p>
+<pre>User-agent: PawToPawPriceBot
+Disallow: /</pre>
+<p>Or email us at <a href="mailto:vedran.art@gmail.com">vedran.art@gmail.com</a> and we’ll exclude your domain manually.</p>
+</div>
+</body></html>

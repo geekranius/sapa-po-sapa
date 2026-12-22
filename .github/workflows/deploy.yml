@@ -1,0 +1,21 @@
+# Neobavezno: objava na Cloudflare Pages iz GitHub Actionsa.
+# Ako je Cloudflare projekt spojen izravno na GitHub (preporučeno), ovaj workflow nije potreban.
+name: Deploy (Cloudflare)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+jobs:
+  deploy:
+    if: ${{ vars.CF_DEPLOY_FROM_ACTIONS == 'true' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      deployments: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cjenik><proizvodi>
+<proizvod><naziv><![CDATA[Josera Mini Deluxe 4,5 kg]]></naziv><sifra>JOS-MD-45</sifra><marka>Josera</marka><maloprodajna_cijena>31,99</maloprodajna_cijena><mpc_za_vrijeme_posebnog_oblika_prodaje>27,99</mpc_za_vrijeme_posebnog_oblika_prodaje><poseban_oblik_prodaje>DA</poseban_oblik_prodaje><sidrena_cijena>30,50</sidrena_cijena><barkod>4032254743514</barkod><dostupnost>dostupno</dostupnost></proizvod>
+<proizvod><naziv>Platinum Adult janjetina 5 kg</naziv><sifra>PL-AJ-5</sifra><marka>Platinum</marka><maloprodajna_cijena>59,90</maloprodajna_cijena><mpc_za_vrijeme_posebnog_oblika_prodaje></mpc_za_vrijeme_posebnog_oblika_prodaje><poseban_oblik_prodaje>NE</poseban_oblik_prodaje><sidrena_cijena></sidrena_cijena><barkod></barkod><dostupnost>nedostupno</dostupnost></proizvod>
+</proizvodi></cjenik>

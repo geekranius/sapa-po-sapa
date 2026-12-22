@@ -1,0 +1,192 @@
+package com.pawtopaw.app
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.app.Activity
+import android.app.AlertDialog
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.hardware.Sensor
+import android.hardware.SensorManager
+import android.location.Location
+import android.location.LocationManager
+import android.os.Build
+import android.os.Bundle
+import android.view.Gravity
+import android.view.View
+import android.widget.Button
+import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.Switch
+import android.widget.TextView
+import android.widget.Toast
+import androidx.core.content.ContextCompat
+
+/* Jedan zaslon: uključivanje prepoznavanja, dopuštenja, mjesta, ručno pokretanje i predaja šetnji web aplikaciji.
+   Sve ostalo (pas, povijest, trening…) je u web aplikaciji koju otvara gumb „Otvori”. */
+class MainActivity : Activity() {
+    private val ink = Color.parseColor("#1B2340")
+    private val coral = Color.parseColor("#C2462A")
+    private val cream = Color.parseColor("#FBF8F1")
+    private lateinit var root: LinearLayout
+    private var locating = false
+
+    override fun onCreate(b: Bundle?) {
+        super.onCreate(b)
+        WalkService.channels(this)
+        root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(28), dp(20), dp(28)) }
+        setContentView(ScrollView(this).apply { setBackgroundColor(cream); addView(root) })
+    }
+
+    override fun onResume() { super.onResume(); draw() }
+
+    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
+    private fun has(p: String) = ContextCompat.checkSelfPermission(this, p) == PackageManager.PERMISSION_GRANTED
+    private fun text(s: String, size: Float = 16f, bold: Boolean = false, color: Int = ink) = TextView(this).apply {
+        text = s; textSize = size; setTextColor(color); if (bold) setTypeface(typeface, Typeface.BOLD); setPadding(0, dp(6), 0, dp(6))
+    }
+    private fun button(s: String, main: Boolean = true, onClick: () -> Unit) = Button(this).apply {
+        text = s; isAllCaps = false; textSize = 16f
+        setTextColor(if (main) Color.WHITE else ink)
+        background = GradientDrawable().apply { cornerRadius = dp(24).toFloat(); if (main) setColor(coral) else { setColor(Color.WHITE); setStroke(dp(1), Color.parseColor("#D9D4C7")) } }
+        setPadding(dp(18), dp(10), dp(18), dp(10))
+        layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(10) }
+        setOnClickListener { onClick() }
+    }
+
+    private fun basePerms(): Array<String> {
+        val l = mutableListOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
+        if (Build.VERSION.SDK_INT >= 29) l.add(Manifest.permission.ACTIVITY_RECOGNITION)
+        if (Build.VERSION.SDK_INT >= 33) l.add(Manifest.permission.POST_NOTIFICATIONS)
+        return l.toTypedArray()
+    }
+    private fun allBase() = basePerms().all { has(it) }
+    private fun bgOk() = Build.VERSION.SDK_INT < 29 || has(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
+
+    private fun draw() {
+        root.removeAllViews()
+        root.addView(text(getString(R.string.title), 26f, true))
+        root.addView(text(getString(R.string.intro)))
+        root.addView(button(getString(R.string.open_app)) { startActivity(Intent(this, HandoffActivity::class.java)) })
+
+        val pend = Store.pending(this).size
+        if (pend > 0) {
+            root.addView(text(getString(R.string.pending, pend), bold = true))
+            root.addView(button(getString(R.string.send)) { startActivity(Intent(this, HandoffActivity::class.java)) })
+        }
+
+        val stepSensor = (getSystemService(SENSOR_SERVICE) as SensorManager).getDefaultSensor(Sensor.TYPE_STEP_COUNTER) != null
+        if (!stepSensor) root.addView(text(getString(R.string.no_sensor), color = coral))
+
+        /* dopuštenja */
+        if (!allBase()) {
+            root.addView(text(getString(R.string.perm_needed)))
+            root.addView(button(getString(R.string.perm_grant)) { requestPermissions(basePerms(), 1) })
+        } else if (!bgOk()) {
+            root.addView(text(getString(R.string.perm_bg)))
+            root.addView(button(getString(R.string.perm_grant)) { requestPermissions(arrayOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION), 2) })
+        } else root.addView(text(getString(R.string.perm_ok), 14f, color = Color.parseColor("#3C7A3A")))
+
+        root.addView(Switch(this).apply {
+            text = getString(R.string.auto); textSize = 17f; setTextColor(ink)
+            isChecked = Store.auto(this@MainActivity); isEnabled = stepSensor && allBase()
+            setPadding(0, dp(16), 0, dp(8))
+            setOnCheckedChangeListener { _, on ->
+                Store.setAuto(this@MainActivity, on)
+                WalkService.watch(this@MainActivity)   // isključeno: usluga se sama ugasi ako ništa ne snima
+            }
+        })
+
+        root.addView(button(getString(R.string.start_now), main = false) { if (allBase()) WalkService.send(this, WalkService.A_START) else requestPermissions(basePerms(), 1) })
+        root.addView(button(getString(R.string.stop_now), main = false) { WalkService.send(this, WalkService.A_STOP) })
+
+        /* mjesta */
+        root.addView(text(getString(R.string.places), 20f, true).apply { setPadding(0, dp(24), 0, dp(4)) })
+        root.addView(text(getString(R.string.places_intro), 14f))
+        val ps = Store.places(this)
+        if (ps.isEmpty()) root.addView(text(getString(R.string.no_places), 14f, color = Color.GRAY))
+        ps.forEachIndexed { i, p ->
+            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, dp(6), 0, dp(6)) }
+            row.addView(text(p.name + " · " + p.radius + " m", bold = true).apply { layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f); setOnClickListener { openMap(i) } })
+            row.addView(Button(this).apply {
+                isAllCaps = false; text = getString(if (p.quiet) R.string.mode_quiet else R.string.mode_ask)
+                setOnClickListener { Store.savePlaces(this@MainActivity, ps.toMutableList().also { it[i] = p.copy(quiet = !p.quiet) }); draw() }
+            })
+            row.addView(Button(this).apply {
+                isAllCaps = false; text = getString(R.string.remove)
+                setOnClickListener { Store.savePlaces(this@MainActivity, ps.toMutableList().also { it.removeAt(i) }); draw() }
+            })
+            root.addView(row)
+        }
+        root.addView(button(getString(R.string.add_map)) { openMap(-1) })
+        root.addView(button(getString(R.string.add_here), main = false) { addPlace() })
+        root.addView(View(this).apply { minimumHeight = dp(40) })
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun addPlace() {
+        if (!has(Manifest.permission.ACCESS_FINE_LOCATION) && !has(Manifest.permission.ACCESS_COARSE_LOCATION)) {
+            Toast.makeText(this, R.string.perm_needed, Toast.LENGTH_LONG).show(); requestPermissions(basePerms(), 1); return
+        }
+        val lm = getSystemService(LOCATION_SERVICE) as LocationManager
+        if (!lm.isProviderEnabled(LocationManager.GPS_PROVIDER) && !lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
+            Toast.makeText(this, R.string.loc_off, Toast.LENGTH_LONG).show(); startActivity(Intent(android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS)); return
+        }
+        if (locating) return   // već tražim: drugi dodir ne otvara još jedan prozor
+        locating = true
+        var done = false
+        val got = { loc: Location? ->
+            if (!done && !isFinishing) {
+                done = true; locating = false
+                if (loc == null) Toast.makeText(this, R.string.no_fix, Toast.LENGTH_LONG).show() else namePlace(loc)
+            }
+        }
+        val fresh = listOf(LocationManager.NETWORK_PROVIDER, LocationManager.GPS_PROVIDER, LocationManager.PASSIVE_PROVIDER)
+            .mapNotNull { try { lm.getLastKnownLocation(it) } catch (_: Exception) { null } }
+            .filter { System.currentTimeMillis() - it.time < 10 * 60_000 }.maxByOrNull { it.time }
+        if (fresh != null) { got(fresh); return }
+        Toast.makeText(this, R.string.locating, Toast.LENGTH_SHORT).show()
+        /* mreža (brzo, i u zatvorenom) i GPS istodobno; prvi odgovor pobjeđuje, najviše 25 s */
+        for (pr in listOf(LocationManager.NETWORK_PROVIDER, LocationManager.GPS_PROVIDER)) {
+            if (!lm.isProviderEnabled(pr)) continue
+            try {
+                if (Build.VERSION.SDK_INT >= 30) lm.getCurrentLocation(pr, null, mainExecutor) { if (it != null) got(it) }
+                else @Suppress("DEPRECATION") lm.requestSingleUpdate(pr, { got(it) }, mainLooper)
+            } catch (_: Exception) {}
+        }
+        android.os.Handler(mainLooper).postDelayed({
+            got(listOf(LocationManager.NETWORK_PROVIDER, LocationManager.GPS_PROVIDER, LocationManager.PASSIVE_PROVIDER)
+                .mapNotNull { try { lm.getLastKnownLocation(it) } catch (_: Exception) { null } }.maxByOrNull { it.time })
+        }, 25_000)
+    }
+
+    /* karta: nova lokacija (počinje na zadnjoj poznatoj poziciji) ili uređivanje postojećeg mjesta */
+    @SuppressLint("MissingPermission")
+    private fun openMap(edit: Int) {
+        val i = Intent(this, PlaceMapActivity::class.java).putExtra("edit", edit)
+        if (has(Manifest.permission.ACCESS_COARSE_LOCATION)) {
+            val lm = getSystemService(LOCATION_SERVICE) as LocationManager
+            listOf(LocationManager.NETWORK_PROVIDER, LocationManager.GPS_PROVIDER, LocationManager.PASSIVE_PROVIDER)
+                .mapNotNull { try { lm.getLastKnownLocation(it) } catch (_: Exception) { null } }.maxByOrNull { it.time }
+                ?.let { i.putExtra("lat", it.latitude).putExtra("lon", it.longitude) }
+        }
+        startActivity(i)
+    }
+
+    private fun namePlace(loc: Location) {
+        val input = EditText(this).apply { hint = getString(R.string.place_name) }
+        AlertDialog.Builder(this).setTitle(R.string.place_name).setView(input)
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+                val name = input.text.toString().trim().ifEmpty { "%.4f, %.4f".format(loc.latitude, loc.longitude) }
+                Store.savePlaces(this, Store.places(this) + Place(name, loc.latitude, loc.longitude, 150, false)); draw()
+            }.setNegativeButton(android.R.string.cancel, null).show()
+    }
+
+    override fun onRequestPermissionsResult(code: Int, perms: Array<out String>, res: IntArray) {
+        super.onRequestPermissionsResult(code, perms, res); draw()
+    }
+}

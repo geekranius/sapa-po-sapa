@@ -1,0 +1,70 @@
+name: CI
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      # wrangler samo za testove (u package.json bi ga koristio i Cloudflare Workers Builds)
+      - run: npm install --no-save --no-audit --no-fund wrangler@4
+      - run: npx playwright install --with-deps chromium
+      - run: node --experimental-vm-modules tests/check.mjs
+      - run: node tests/track-unit.mjs
+      - run: node tests/proxy.mjs
+      - run: node tests/prices.mjs
+      - run: node tests/track-api.mjs
+      - run: node tests/track-ui.mjs
+      - run: node tests/mesh-ui.mjs
+      - run: node tests/game.mjs
+      - run: node tests/i18n.mjs
+      - run: node tests/ai-md.mjs
+      - run: node tests/mcp.mjs
+      - run: node tests/beta.mjs
+      - run: node tests/feedback.mjs
+      - run: node tests/passport.mjs
+      - run: node tests/garmin.mjs
+      - run: node tests/gcal.mjs
+      - run: node tests/rich.mjs
+      - run: node tests/android.mjs
+      - run: node tests/tour.mjs
+      - run: node tests/anim.mjs
+      - run: node tests/thumbs.mjs
+      - run: node tests/smoke.mjs
+      - run: node tests/welcome.mjs
+      - run: node tests/three.mjs
+
+  mesh-sim:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Dva simulirana Meshtastic čvora (meshtasticd -s)
+        run: |
+          docker network create meshnet
+          docker run -d --name ownernode --network meshnet --restart unless-stopped -p 4403:4403 --entrypoint meshtasticd meshtastic/meshtasticd:beta -s -h 02:00:00:00:00:01
+          docker run -d --name dognode --network meshnet --restart unless-stopped -p 4404:4403 --entrypoint meshtasticd meshtastic/meshtasticd:beta -s -h 02:00:00:00:00:02
+          sleep 15; docker ps -a; docker logs ownernode 2>&1 | tail -20
+      - name: Automatsko postavljanje vlasnika i ogrlice (obavezno)
+        run: node tests/mesh-sim.mjs
+        env:
+          MESH_A: localhost:4403
+          MESH_B: localhost:4404
+      - name: Radio razmjena u simulatoru (eksperimentalno)
+        continue-on-error: true
+        run: docker restart ownernode dognode && sleep 15 && node tests/mesh-sim.mjs
+        env:
+          MESH_A: localhost:4403
+          MESH_B: localhost:4404
+          MESH_RADIO: "1"
+      - if: always()
+        run: |
+          for n in ownernode dognode; do echo "== $n"; docker logs $n > $n.log 2>&1; grep -c "Start low level send" $n.log || true; grep -c "Portnum=69" $n.log || true; grep -ciE "udp|multicast" $n.log || true; grep -iE "Drop|error|udp|multicast|inject|duty" $n.log | tail -25; tail -40 $n.log; done

@@ -1,0 +1,22 @@
+# Sigurnosna zaglavlja za statične datoteke (Workers Static Assets). Stranice koje prolaze kroz Worker dobivaju ista u worker.js.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Strict-Transport-Security: max-age=31536000
+  Content-Security-Policy: frame-ancestors 'self'; base-uri 'self'; object-src 'none'
+
+# fontovi se ne mijenjaju (novi font = novo ime datoteke)
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# poveznica za pomagače kad se pas izgubi i stranica za partnere: ne u tražilice
+/p.html
+  X-Robots-Tag: noindex
+/partner.html
+  X-Robots-Tag: noindex
+
+# most za igru Brodske šape: smije ga ugraditi samo igra (u skriveni okvir na istom uređaju)
+/most.html
+  ! Content-Security-Policy
+  Content-Security-Policy: frame-ancestors 'self' https://brodske-sape.paw-to-paw.com; base-uri 'self'; object-src 'none'
+  X-Robots-Tag: noindex

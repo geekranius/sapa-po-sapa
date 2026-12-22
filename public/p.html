@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="hr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lokacija psa · Šapa po šapa</title><meta name="robots" content="noindex">
+<link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="/css/fonts.css"><style>
+html,body{margin:0;height:100%;font:16px/1.4 Nunito,'Segoe UI',Roboto,Arial,sans-serif;color:#16213a;background:#fff}
+#map{position:absolute;inset:0 0 auto 0;bottom:0}
+.bar{position:absolute;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:1000;background:#fff;border-radius:18px;box-shadow:0 6px 30px rgba(22,33,58,.25);padding:14px 16px}
+.bar h1{margin:0 0 4px;font-size:22px}.bar p{margin:2px 0}.mute{color:#5b6680;font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:22px;background:#16213a;color:#fff;font-weight:800;text-decoration:none;border:0}
+.btn.g{background:#d4ee3c;color:#16213a}
+.lost{display:inline-block;background:#e5484d;color:#fff;font-weight:900;border-radius:10px;padding:2px 10px;font-size:14px;margin-bottom:6px}
+</style></head><body>
+<div id="map" role="region" aria-label="Map"></div>
+<div class="bar" id="bar"><p class="mute" id="msg">…</p></div>
+<script src="/vendor/leaflet/leaflet.js"></script>
+<script>
+(function () {
+  var host = location.hostname, saved = null; try { saved = localStorage.getItem("sapa.lang"); } catch (e) {}
+  var en = saved ? saved === "en" : /paw-to-paw/.test(host) || (!/sapa-po-sapa/.test(host) && !/^(hr|bs|sr)/i.test(navigator.language || ""));
+  var T = en ? {title: "Dog location · Paw to Paw", lost: "LOST DOG", last: "Last location", ago: function (m) { return m < 1 ? "just now" : m < 60 ? m + " min ago" : Math.round(m / 60) + " h ago"; }, nav: "Navigate", call: "Seen the dog? Don’t chase it: tell the owner.", exp: "This link has expired or was revoked. Thank you for helping!", none: "No location yet. The page refreshes by itself.", acc: "accuracy", until: "Link valid until"}
+    : {title: "Lokacija psa · Šapa po šapa", lost: "IZGUBLJEN PAS", last: "Zadnja lokacija", ago: function (m) { return m < 1 ? "upravo" : m < 60 ? "prije " + m + " min" : "prije " + Math.round(m / 60) + " h"; }, nav: "Navigiraj", call: "Vidio si psa? Ne trči za njim: javi vlasniku.", exp: "Poveznica je istekla ili je opozvana. Hvala na pomoći!", none: "Još nema lokacije. Stranica se sama osvježava.", acc: "preciznost", until: "Poveznica vrijedi do"};
+  document.documentElement.lang = en ? "en" : "hr"; document.title = T.title;
+  var tok = location.hash.slice(1), map = L.map("map").setView([45.815, 15.982], 13), mk = null, line = null, circ = null, first = true;
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
+  var esc = function (s) { return String(s || "").replace(/[&<>"]/g, function (c) { return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]; }); };
+  function load() {
+    fetch("/api/track/share/" + encodeURIComponent(tok), {cache: "no-store"}).then(function (r) { return r.json().then(function (j) { return {ok: r.ok, j: j}; }); }).then(function (x) {
+      var bar = document.getElementById("bar");
+      if (!x.ok) { bar.innerHTML = "<p>" + T.exp + "</p>"; return; }
+      var j = x.j, last = j.last || (j.track.length ? j.track[j.track.length - 1] : null);
+      if (!last) { bar.innerHTML = '<span class="lost">' + T.lost + "</span><h1>" + esc(j.dog) + '</h1><p class="mute">' + T.none + "</p>"; return; }
+      var ll = [last.lat, last.lon], mins = Math.round((Date.now() - last.t) / 60000);
+      if (!mk) mk = L.marker(ll).addTo(map); else mk.setLatLng(ll);
+      if (circ) map.removeLayer(circ); if (last.acc > 15) circ = L.circle(ll, {radius: Math.min(last.acc, 5000), weight: 1, fillOpacity: .1}).addTo(map);
+      var pts = j.track.filter(function (p) { return !(p.acc > 300); }).map(function (p) { return [p.lat, p.lon]; });
+      if (line) map.removeLayer(line); if (pts.length > 1) line = L.polyline(pts, {color: "#ff6b4a", weight: 4, opacity: .8}).addTo(map);
+      if (first) { map.setView(ll, 16); first = false; }
+      bar.innerHTML = '<span class="lost">' + T.lost + "</span><h1>" + esc(j.dog) + "</h1><p><b>" + T.last + ":</b> " + T.ago(mins) + " (" + new Date(last.t).toLocaleTimeString(en ? "en-GB" : "hr-HR", {hour: "2-digit", minute: "2-digit"}) + ")" + (last.acc ? " · " + T.acc + " ±" + Math.round(last.acc) + " m" : "") + '</p><p class="mute">' + T.call + '</p><div class="row"><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=' + ll[0] + "," + ll[1] + '">' + T.nav + '</a></div><p class="mute" style="margin-top:8px">' + T.until + " " + new Date(j.exp).toLocaleString(en ? "en-GB" : "hr-HR", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"}) + "</p>";
+    }).catch(function () {});
+  }
+  load(); setInterval(function () { if (!document.hidden) load(); }, 20000);
+})();
+</script>
+</body></html>

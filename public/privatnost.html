@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="hr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Pravila privatnosti · Šapa po šapa</title>
+<link rel="stylesheet" href="/css/fonts.css"><style>body{font:17px/1.6 Nunito,'Segoe UI',Roboto,Arial,sans-serif;color:#16213a;max-width:760px;margin:0 auto;padding:24px 18px 60px}h1{font-size:32px;line-height:1.15}h2{font-size:21px;margin-top:28px}a{color:#24335a}hr{border:0;border-top:1px solid #dfe4cf;margin:32px 0}</style></head><body>
+<p><a href="/">← Šapa po šapa</a> · <a href="/privacy.html" lang="en">English</a></p>
+<h1>Pravila privatnosti</h1>
+<p>Vrijede od 20. prosinca 2026.</p>
+<h2>Ukratko</h2>
+<p>Šapa po šapa (međunarodni naziv Paw to Paw) ne sprema tvoje podatke o psu na svoj poslužitelj. Sve što uneseš (podaci o psu, trening, šetnje, hrana, zdravlje, dnevnik, fotografije i videi) sprema se <b>na tvoj uređaj</b> i, ako to odabereš, <b>u tvoj vlastiti Google Drive</b>. Autor aplikacije te podatke ne prima, ne vidi i ne prodaje.</p>
+<p>Pri ulasku u aplikaciju pitamo te za dvije stvari, obje dobrovoljne: smiješ li biti u <b>popisu korisnika</b> (ime, imena pasa i, uz Google prijavu, e-adresa) i smiješ li slati <b>anonimne podatke</b> o korištenju i treningu. Odluku mijenjaš u Postavkama.</p>
+<h2>Što se gdje sprema</h2>
+<ul>
+<li><b>Na uređaju:</b> svi podaci u lokalnoj bazi preglednika (IndexedDB). Brišu se kad obrišeš podatke aplikacije ili preglednika.</li>
+<li><b>Google Drive (po izboru):</b> mapa „Šapa po šapa” u tvom Driveu (ili „Paw to Paw” ako aplikaciju koristiš na engleskom). Dijeli se samo s osobama koje ti pozoveš.</li>
+<li><b>Google kalendar (po izboru):</b> kalendar „Šapa po šapa” u tvom računu, s podsjetnicima. Oznaka kalendara sprema se uz ostale podatke kućanstva (tvoj Google Drive), da svi tvoji uređaji koriste isti kalendar.</li>
+<li><b>AI pružatelj (po izboru):</b> kad koristiš AI trenera ili čitanje dokumenata (nalazi, recepti, putovnica), tekst pitanja, podaci o psu i odabrani dokumenti šalju se izravno pružatelju kojeg si sam spojio (npr. Anthropic, OpenAI, Google, xAI), uz tvoj API ključ. Ključ ostaje samo na tvom uređaju.</li>
+<li><b>Android aplikacija (po izboru):</b> ako uključiš prepoznavanje šetnje, aplikacija na mobitelu broji korake (senzor koraka) i povremeno provjerava lokaciju samo da zna jesi li na mjestu gdje ne treba pitati. Mjesta koja upišeš ostaju na mobitelu; kad ih biraš na karti, sličice karte dolaze s OpenStreetMapa, koji tako vidi područje koje gledaš. Kad potvrdiš šetnju, snima GPS trasu do kraja šetnje i predaje je ovoj aplikaciji u adresi stranice; ništa od toga ne ide na poslužitelj.</li>
+<li><b>Garmin (po izboru):</b> ako povežeš Garmin sat, tvoj osobni Garmin API ključ sprema se samo na ovaj uređaj. Aplikacija njime dohvaća popis tvojih zadnjih aktivnosti i datoteke odabranih šetnji (vrijeme, trajanje, udaljenost, GPS trasa) i sprema ih kao šetnje, kao i ostale podatke. Garmin ne dopušta izravan poziv iz preglednika, pa zahtjevi prolaze kroz poslužitelj aplikacije, koji ih samo prosljeđuje i ništa ne sprema. Odspajanjem se ključ briše s uređaja; na Garmin Connectu ga možeš i obrisati.</li>
+<li><b>Vlastiti AI bez ključa (Markdown):</b> izvoz napravi tekst s podacima o psu na tvom uređaju; ti ga kopiraš, preuzmeš ili podijeliš u AI koji odabereš. Aplikacija ga nikamo ne šalje. Odgovor koji vratiš čita se na uređaju i ništa se ne upisuje bez tvoje potvrde.</li>
+<li><b>Telegram (po izboru):</b> poruke koje sam odabereš šalju se u tvoju grupu preko tvog bota.</li>
+</ul>
+<h2>Zajednički dio na poslužitelju (samo uz tvoju radnju)</h2>
+<ul>
+<li><b>Anonimni podaci o treningu (samo uz pristanak):</b> skupina pasmine, veličina, dob psa u mjesecima, tjedan u godini, vještina, razina, broj pokušaja i uspjeha, trajanje. Bez imena, e-maila, lokacije, fotografija, IP adrese i oznake uređaja; zapisi se ne mogu povezati s tobom ni međusobno. Prikazuju se samo zbirno i tek kad ih ima barem 5. Pristanak opozivaš u Postavkama.</li>
+<li><b>Anonimni podaci o korištenju (isti pristanak):</b> jednom dnevno podatak da je aplikacija korištena, jezik, vrsta uređaja (npr. Android, iOS, Windows), je li aplikacija instalirana te koje si dijelove aplikacije otvorio/la i koje radnje koristio/la (npr. trening, šetnja, AI). Poslužitelj samo uvećava dnevne zbrojeve; ne sprema oznaku uređaja, ime, IP adresu ni lokaciju, pa se podaci ne mogu povezati s tobom. Zbrojevi se brišu nakon dvije godine.</li>
+<li><b>Izazovi partnera (samo kad pošalješ prijavu):</b> poveznica na tvoju javnu objavu, korisnički profil, e-mail ako ga upišeš i podatak koliko je programa svladano. Vidi ih samo trgovina-partner izazova i administrator. Kod za popust šalje partner. Prijave se brišu 6 mjeseci nakon odluke. Uvjete nagrade određuje partner.</li>
+<li><b>Prijave problema, prijedlozi i upiti za suradnju (samo kad ih pošalješ):</b> opis koji napišeš, vrsta prijave, jezik, ekran na kojem si bio, e-adresa ako je upišeš i, ako to ostaviš uključeno, tehnički podaci (verzija aplikacije, veličina ekrana, preglednik i zadnje greške, bez imena i podataka o psu). Spremaju se na poslužitelju aplikacije (Cloudflare D1), a opis bez e-adrese postaje zadatak u privatnom GitHub repozitoriju aplikacije (GitHub, Inc.). Autoru aplikacije stiže e-mail s opisom i e-adresom, da ti može odgovoriti. IP adresa se ne sprema, samo njezin jednosmjerni sažetak koji se mijenja svaki dan (protiv zloupotrebe). Prijave se brišu nakon godinu dana; brisanje ranije zatraži na kontakt ispod.</li>
+</ul>
+<h2>Praćenje psa (po izboru)</h2>
+<ul>
+<li><b>Lokacije s uređaja za praćenje</b> (Meshtastic ogrlica, Google Find Hub ako ih prosljeđuje dodatni program poput FindHub Guarda, PawTrack, Traccar/OsmAnd ili mobitel) šalju se na poslužitelj aplikacije (Cloudflare D1) da bi radile zone, obavijesti i povijest kretanja. Spremaju se najviše <b>30 dana</b>, a zatim se automatski brišu.</li>
+<li>Pristup lokacijama ima samo onaj tko ima tajni ključ uređaja (tvoje kućanstvo, preko Google Drivea). Poveznica za dijeljenje lokacije (npr. kad se pas izgubi) vrijedi do isteka koji odabereš i možeš je opozvati.</li>
+<li>Za obavijesti na mobitel sprema se adresa pretplate preglednika (Web Push), a za Telegram token bota i oznaka grupe koje sam upišeš.</li>
+<li>Uređaj i sve njegove lokacije brišeš u aplikaciji: Praćenje → uređaj → Obriši.</li>
+</ul>
+<h2>Kupnja i cijene (po izboru, uz pristanak)</h2>
+<ul>
+<li>Kad uključiš praćenje cijena, na poslužitelj aplikacije (Cloudflare D1) šalju se <b>adrese proizvoda koje pratiš</b> i <b>pravila obavijesti</b> (npr. „javi kad padne 5 %”), vezani uz nasumičnu oznaku ovog uređaja. Ako uključiš obavijesti, sprema se i adresa pretplate preglednika (Web Push). Ne šalju se ime, e-adresa ni podaci o psu. Popis trgovina i proizvoda inače ostaje na uređaju i u tvom Google Driveu.</li>
+<li>Poslužitelj sam otvara te stranice trgovina (najčešće svakih 8 do 10 sati) i sprema javne podatke: naziv proizvoda, cijenu, akciju, sidrenu cijenu i dostupnost. Povijest cijena čuva se <b>180 dana</b> i nije vezana uz tebe; isti proizvod koji prati više ljudi dohvaća se jednom.</li>
+<li>Kad tražiš proizvod po barkodu, na poslužitelj se šalju barkod, naziv proizvoda i adrese tvojih trgovina; poslužitelj ih koristi samo za to traženje i ne sprema ih. Službene cjenike trgovina (javni podaci) poslužitelj drži u privremenoj memoriji najviše nekoliko sati. Naziv i marku za barkod aplikacija dohvaća iz otvorene baze Open Pet Food Facts.</li>
+<li>Pretplata koja se ne javi <b>90 dana</b> briše se sama, a obavijesti nakon <b>14 dana</b>. Sve brišeš odmah u aplikaciji: Više → Kupnja i cijene → „Isključi praćenje i obriši podatke s poslužitelja”.</li>
+<li>Trgovine vide zahtjev našeg bota (PawToPawPriceBot), ne tebe. <a href="/bot">Kako pratimo trgovine</a>.</li>
+</ul>
+<h2>AI preko MCP-a (po izboru)</h2>
+<ul>
+<li>Kad uključiš MCP (Više → AI i MCP), aplikacija napravi tajni link i na poslužitelj aplikacije (Cloudflare D1) šalje sažetak podataka o psu: profil i zdravstvene podatke, trening, zdravlje, hranu i težinu, šetnje, dnevnik i podsjetnike. Sažetak se <b>šifrira na tvom uređaju</b> (AES-GCM) ključem koji je dio linka; poslužitelj sprema samo šifrirani zapis i hash ključa, a ključ ne sprema.</li>
+<li>Podaci se otključavaju samo kad AI koji si spojio (npr. Claude ili ChatGPT) pozove link. Taj AI tada dobiva podatke prema svojim pravilima privatnosti. Tko ima link, može čitati podatke, zato ga ne objavljuj; „Novi link” stari odmah poništava.</li>
+<li>Prijedlozi upisa koje AI pošalje spremaju se šifrirano dok ih ne pregledaš; ništa se ne upisuje bez tvoje potvrde. Neprihvaćeni prijedlozi brišu se nakon <b>30 dana</b>, a podaci nakon <b>120 dana</b> bez osvježavanja ili odmah kad isključiš MCP.</li>
+</ul>
+<h2>Igra Brodske šape (po izboru)</h2>
+<ul>
+<li>Kad psa povežeš s igrom Brodske šape kodom iz igre (Više → Brodske Šape → Poveži s igrom), aplikacija poslužitelju igre (brodske-sape.paw-to-paw.com, Cloudflare D1 u EU) šalje <b>ime, spol, pasminu, veličinu i izgled avatara psa</b> te njegov <b>ukupni XP</b> u aplikaciji. Poslije šalje <b>sažetke novih aktivnosti</b> iz zadnjih 7 dana: za šetnju vrijeme početka i kraja, trajanje, kilometre i broj GPS točaka (bez trase i mjesta), za trening vrijeme, trajanje, broj ponavljanja i naziv vježbe, a za savladanu vještinu njezin naziv. Poslužitelj igre ih provjerava (vrijeme, brzina, preklapanja, dnevne granice), od njih računa nagrade (XP i kosti) i čuva ih najviše godinu dana ili dok se veza ne ukine. Zdravstveni podaci, GPS trase, lokacije i dnevnik ne šalju se.</li>
+<li>Ako igraš na istom uređaju i u istom pregledniku u kojem je aplikacija, igra (samo brodske-sape.paw-to-paw.com) preko skrivene stranice aplikacije vidi imena, pasmine i XP tvojih pasa da bi ih ponudila za povezivanje. To ostaje u pregledniku; poslužitelju igre šalje se samo pas kojeg odabereš.</li>
+<li>Aplikacija od igre preuzima sažetak napretka psa u igri. Tajni token veze ostaje samo na tvom uređaju. „Prekini vezu” u aplikaciji ili u igri odmah ga poništava; lik psa ostaje na tvom računu u igri dok ga tamo ne promijeniš ili obrišeš račun.</li>
+</ul>
+<h2>Popis korisnika (samo uz pristanak)</h2>
+<ul>
+<li>Ako pristaneš na upis u popis korisnika, poslužitelj aplikacije (Cloudflare D1) sprema: ime koje si upisao/la u aplikaciju, imena i pasmine tvojih pasa, jezik, adresu aplikacije (npr. paw-to-paw.com), državu (približno, prema IP adresi), vrstu uređaja i preglednika, je li aplikacija instalirana, vrijeme prvog i zadnjeg korištenja te nasumičnu oznaku ove instalacije. Kad se prijaviš Googleom, dodaju se <b>e-adresa i ime s Google računa</b>, jednosmjerni hash Googleovog identifikatora računa i broj prijava.</li>
+<li>Autoru aplikacije o novom upisu i o prijavi Googleom (najviše jednom u 12 sati) stiže e-mail s tim podacima i približnim gradom, da zna tko koristi aplikaciju i da ti može odgovoriti ili se javiti (npr. pitanje za povratne informacije, važne obavijesti). Podaci se ne dijele ni s kim, ne prodaju se i ne koriste za oglašavanje. Pravna osnova je tvoj pristanak.</li>
+<li>Zapis se ažurira kad promijeniš ime ili pse i najviše jednom dnevno. Kad pristanak isključiš (Postavke), zapis se odmah briše s poslužitelja; e-mailovi koje je autor već primio brišu se na zahtjev. Zapis bez aktivnosti briše se nakon godinu dana.</li>
+<li><b>Bez pristanka:</b> pri prijavi Googleom autoru stiže samo obavijest da se netko prijavio, s jezikom, adresom aplikacije, približnom lokacijom (grad, država) i vrstom uređaja, bez imena i e-adrese (najviše jednom u 12 sati po računu). Za to se sprema samo hash identifikatora računa i vrijeme, 30 dana.</li>
+</ul>
+<h2>Zatvorena beta i pozivnice</h2>
+<ul>
+<li>Dok je aplikacija u zatvorenoj beti, novi korisnici se prijavljuju Google računom, a poslužitelj aplikacije (Cloudflare D1) provjerava ima li račun mjesto. Za to sprema samo <b>jednosmjerni hash</b> Googleovog identifikatora računa, vrstu pristupa (pozivnica, ukućanin, od prije) i vrijeme.</li>
+<li>Kad pozoveš ukućana, sprema se hash njegove e-adrese da bi se mogao prijaviti bez pozivnice.</li>
+<li>Ako mjesta nema, Google tokeni se ne izdaju i odmah se opozivaju.</li>
+</ul>
+<h2>Google dozvole</h2>
+<p>Aplikacija traži najmanje moguće dozvole: pristup <b>samo datotekama koje sama napravi ili koje joj odabereš</b> u Google Driveu (<code>drive.file</code>), a kalendar (samo kalendar koji aplikacija sama napravi, <code>calendar.app.created</code>) tek kad ga uključiš. Upotreba podataka dobivenih od Google API-ja u skladu je s <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, uključujući zahtjeve ograničene upotrebe (Limited Use). Podaci se ne koriste za oglašavanje, ne prodaju se i ne koriste se za treniranje AI modela.</p>
+<h2>Poslužitelj</h2>
+<p>Aplikacija se poslužuje preko Cloudflarea. Osim gore opisanih dijelova, poslužitelj samo zamjenjuje Google prijavni kod za pristupni token i, kad preglednik to ne može izravno, prosljeđuje zahtjeve prema Telegramu, AI pružateljima, Garminu i Googleu. Pritom ne sprema tokene ni sadržaj zahtjeva. Tvoj token za obnovu prijave čuva se na tvom uređaju.</p>
+<h2>Kako opozvati pristup</h2>
+<p>U aplikaciji: Više → Ukućani i Google Drive → Odjava. U Googleu: <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>. Brisanje podataka: Više → Postavke → Obriši podatke s uređaja, te brisanje mape „Šapa po šapa” u Driveu.</p>
+<h2>Djeca</h2>
+<p>Aplikacija nije namijenjena djeci mlađoj od 16 godina bez nadzora roditelja.</p>
+<h2>Kontakt</h2>
+<p>Voditelj obrade: Vedran Papeš, <a href="mailto:vedran.art@gmail.com">vedran.art@gmail.com</a>. Pitanja i zahtjevi (uvid, brisanje): na tu adresu ili obrascem „?” u aplikaciji.</p>
+<hr>
+<h2 lang="en">Privacy policy (English summary)</h2>
+<p lang="en">Paw to Paw (Šapa po šapa) doesn’t store your dog data on its server. Everything you enter is stored on your device and, if you choose, in your own Google Drive folder “Paw to Paw” (or “Šapa po šapa”), shared only with people you invite. The app requests the narrow <code>drive.file</code> scope (only files it creates or you pick), and the optional Calendar scope limited to the calendar the app creates, only when you enable it. When you open the app we ask two optional questions: whether you may be on the <b>user list</b> (your name, your dogs’ names and breeds and, with Google sign-in, your email address; the author gets an email about new entries and sign-ins; deleted when you withdraw consent or after a year without activity) and whether you send <b>anonymous data</b> about usage and training (daily totals only, no device ID). Without consent, the author only gets a notice that someone signed in with Google (language, approximate location, device type), without name or email. During the closed beta the server stores a one-way hash of your Google account ID to check your place. Google user data is used only to provide these features, in compliance with the Google API Services User Data Policy including the Limited Use requirements; it is never sold, used for ads, or used to train AI models. AI and Telegram features send data directly to the provider you connect, with your own key. Optional dog tracking stores locations on the app’s server for up to 30 days; optional MCP stores an encrypted summary of your dog’s data (key only in your secret link) for up to 120 days without a refresh. Optionally linking a dog with the Brodske šape game sends its name, sex, breed, avatar look and total XP to the game server, and afterwards summaries of new walks, training sessions and mastered skills (times, duration, distance, reps; no GPS track) for rewards in the game. Full English version: <a href="/privacy">/privacy</a>. Revoke access at myaccount.google.com/permissions.</p>
+</body></html>

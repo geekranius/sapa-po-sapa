@@ -1,0 +1,14 @@
+{
+  "name": "sapa-po-sapa",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PWA za trening psa nagrađivanjem, šetnje, hranu, zdravlje i dnevnik, za cijelo kućanstvo (Cloudflare Pages + Google Drive).",
+  "type": "module",
+  "scripts": {
+    "check": "node --experimental-vm-modules tests/check.mjs",
+    "test": "node --experimental-vm-modules tests/check.mjs && node tests/smoke.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.49.1"
+  }
+}

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Šapa po šapa</title>
+<meta name="description" content="Trening psa nagrađivanjem, šetnje, hrana, zdravlje i dnevnik za cijelo kućanstvo.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Šapa po šapa">
+<meta property="og:title" content="Šapa po šapa: treniraj psa nagrađivanjem">
+<meta property="og:description" content="Planovi treninga s animacijama i videima, šetnje, hrana, zdravlje i dnevnik. Za cijelo kućanstvo, besplatno.">
+<meta property="og:image" content="/icons/og-hr.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="hr_HR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fffdf7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1420" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Šapa po šapa">
+<link rel="preload" href="/fonts/nunito-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/fonts.css">
+<link rel="stylesheet" href="/css/app.css">
+<script>/* zadnje greške za „Prijavi problem” (tehnički podaci) */
+window.__errs = []; (function () { var k = function (m) { window.__errs.push({m: String(m).slice(0, 300), t: Date.now()}); if (window.__errs.length > 5) window.__errs.shift(); };
+addEventListener("error", function (e) { k((e.message || "error") + (e.filename ? " @" + e.filename.split("/").pop() + ":" + e.lineno : "")); });
+addEventListener("unhandledrejection", function (e) { k("promise: " + (e.reason && e.reason.message || e.reason)); }); })();</script>
+<script type="importmap">{"imports":{"three":"/vendor/three/build/three.module.min.js","three/addons/":"/vendor/three/examples/jsm/"}}</script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="#danas" style="text-decoration:none;color:inherit" aria-label="Šapa po šapa, početna"><i id="logoPaw"></i><span class="logotxt">Šapa po šapa</span></a>
+  <button class="topbtn" id="helpBtn" aria-label="Prijavi problem ili predloži"></button>
+  <button class="topbtn" id="syncBtn" aria-label="Google Drive"></button>
+  <a class="topbtn" href="#trener" id="aiBtn" aria-label="AI trener"></a>
+  <button class="dogchip" id="dogChip" aria-label="Pas" style="display:none"><span class="dogava" id="dogAva"></span><span class="dogname" id="dogName"></span></button>
+</div></header>
+<nav class="nav" id="nav" aria-label="Glavna navigacija"></nav>
+<main id="main"></main>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"><div class="bar"><div class="wrap"><button class="iconbtn" id="sheetBack" aria-label="Natrag"></button><h3 id="sheetTitle"></h3></div></div><div class="body" id="sheetBody"></div></div>
+<div id="toasts" aria-live="polite"></div>
+<noscript>Za rad aplikacije potreban je JavaScript.</noscript>
+<script src="/js/data.js"></script>
+<script src="/js/data-play.js"></script>
+<script src="/js/data-breeds.js"></script>
+<script src="/js/props.js"></script>
+<script src="/js/art.js"></script>
+<script src="/js/mascot.js"></script>
+<script src="/js/dog2.js"></script>
+<script>document.getElementById("aiBtn").innerHTML = window.ic("chat"); document.getElementById("helpBtn").innerHTML = window.ic("help");</script>
+<script type="module" src="/js/main.js"></script>
+</body>
+</html>

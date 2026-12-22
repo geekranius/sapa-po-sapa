@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /private/
+Allow: /private/ok$
+
+User-agent: BadBot
+Disallow: /

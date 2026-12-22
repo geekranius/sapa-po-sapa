@@ -1,0 +1,49 @@
+Paw to Paw (Šapa po šapa)
+Copyright © 2026 Vedran Papeš. All rights reserved. Sva prava pridržana.
+
+ENGLISH
+
+This software, including its source code, design, texts, training content,
+illustrations, icons, logo and the names "Paw to Paw" and "Šapa po šapa",
+is the property of the copyright holder.
+
+No licence is granted. Without the prior written permission of the copyright
+holder you may not copy, modify, translate, distribute, publish, host, sell,
+sublicense or otherwise make available this software or any part of it, use it
+to provide a service to others, or create works based on it.
+
+Using the app at its official addresses (paw-to-paw.com,
+paw-to-paw.geekranius.stream, sapa-po-sapa.geekranius.stream) is permitted
+under the Terms of Use published there (/terms.html, /uvjeti.html).
+
+Requests for permission, partnerships, sponsorship and donations:
+vedran.art@gmail.com
+
+Exceptions:
+- public/mesh/ (the Meshtastic connector) is a separate program licensed under
+  the GNU General Public License v3.0 or later; see public/mesh/LICENSE.txt and
+  public/mesh/README.md.
+- Third-party components keep their own licences; see THIRD-PARTY-NOTICES.md.
+
+HRVATSKI
+
+Ovaj softver, uključujući izvorni kod, dizajn, tekstove, sadržaj o dresuri,
+ilustracije, ikone, logotip i nazive „Paw to Paw” i „Šapa po šapa”, vlasništvo
+je nositelja autorskog prava.
+
+Licenca se ne daje. Bez prethodnog pisanog dopuštenja nositelja prava ne smiješ
+kopirati, mijenjati, prevoditi, distribuirati, objavljivati, postavljati na
+poslužitelj, prodavati, dalje licencirati niti na drugi način učiniti dostupnim
+ovaj softver ili njegov dio, koristiti ga za pružanje usluge drugima niti
+izrađivati djela temeljena na njemu.
+
+Korištenje aplikacije na službenim adresama (paw-to-paw.com,
+paw-to-paw.geekranius.stream, sapa-po-sapa.geekranius.stream) dopušteno je
+prema Uvjetima korištenja objavljenima ondje (/uvjeti.html, /terms.html).
+
+Zahtjevi za dopuštenje, suradnju, sponzorstvo i donacije: vedran.art@gmail.com
+
+Iznimke:
+- public/mesh/ (Meshtastic konektor) zaseban je program pod licencom GNU GPL
+  v3.0 ili novijom; vidi public/mesh/LICENSE.txt i public/mesh/README.md.
+- Komponente trećih strana zadržavaju svoje licence; vidi THIRD-PARTY-NOTICES.md.

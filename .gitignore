@@ -1,0 +1,12 @@
+node_modules/
+test-results/
+.wrangler/
+.dev.vars
+*.log
+tmp-ui/
+tmp-mcp/
+tmp-beta/
+tmp-feedback*
+*.jks
+*.keystore
+.env*

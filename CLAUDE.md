@@ -1,0 +1,50 @@
+# Upute za AI agente (Claude, Codex i sl.)
+
+## STROGO pravilo
+- **Nikad ne pokreći generirane EXE datoteke, PowerShell `.ps1`, `.bat`, `.cmd` skripte, lokalne testove ni izgrađenu aplikaciju na Vedranovom Windows računalu bez njegovog izričitog odobrenja.**
+- Sve buildove, testove i pakiranje radi kroz **GitHub Actions CI**. Ako nešto mora raditi lokalno, prvo pitaj.
+
+## Javni repozitorij
+- Ovaj repozitorij je **javan**: kod, povijest, PR-ovi, komentari i Actions zapisi vidljivi su svima. Bez tajni, ključeva, osobnih podataka i tekstova prijava korisnika, ni privremeno. Jednom objavljeno ne može se pouzdano obrisati.
+- Prijašnja povijest i prijave korisnika su u privatnom `geekranius/sapa-po-sapa-arhiva`; ne prenosi commitove ni grane odande.
+
+## Projekt
+- Statična PWA u `public/` (vanilla JS ES moduli, bez build koraka). Cloudflare Worker (`worker.js`, `wrangler.toml`) poslužuje `public/` i API rute iz `functions/`.
+- Podaci: IndexedDB na uređaju; sinkronizacija preko Google Drive mape „Paw to Paw” (ranije „Šapa po šapa”) (svaki uređaj piše svoju datoteku `sync/<uređaj>.json`, spajanje po zapisu: noviji `u` pobjeđuje).
+- Sadržaj (vještine, problemi, članci, pasmine, novosti) je u `public/js/data.js`; novosti i u `public/news.json`.
+- **Naziv i dvojezičnost (obavezno):** aplikacija se zove „Paw to Paw” (engleski je zadan; glavna adresa paw-to-paw.com s jezikom preglednika, uz nju paw-to-paw.geekranius.stream), a „Šapa po šapa” je naziv samo na hrvatskom (sapa-po-sapa.geekranius.stream ili odabran hrvatski). Svaki novi ili promijenjeni tekst mora odmah imati oba jezika:
+  - izvorni tekst u kodu je hrvatski; novi kod koristi `t("…")` ili `L("hr", "en")` iz `public/js/i18n.js`;
+  - prijevodi sučelja: `node tools/i18n-ui-add.mjs < prijevodi.tsv` (hrvatski<TAB>engleski) → `public/js/i18n/en-ui.js`; uzorci s brojevima/imenima, pasmine i množina u `en-extra.js`;
+  - baza znanja (`data*.js`): `node tools/i18n-extract.mjs --missing` pa `node tools/i18n-add.mjs < prijevodi.tsv` (putanja<TAB>engleski);
+  - `public/news.json`: svaka stavka ima i polje `en` {type, title, summary};
+  - `node tests/i18n.mjs` (u CI-ju) pada ako ijedan tekst nema prijevod ili se u pregledniku na engleskom pojavi hrvatski tekst.
+- Popis korisnika i anonimna statistika samo uz pristanak (pita se pri ulasku; `public/js/reg.js`, `functions/api/users.js`). Ne šalji na poslužitelj ništa osobno bez tog pristanka i svaku novu vrstu podataka upiši u `privatnost.html` i `privacy.html`.
+- Tekst za korisnike piše se na hrvatskom i engleskom. Samo humane metode dresure (AVSAB 2021.): bez prong, šok, sprej i davilica, bez kažnjavanja.
+- Kupnja i cijene (`#kupnja`, `public/js/views/shop.js`, `functions/api/prices.js`, parseri `functions/api/price-parse.js`, pravila `public/js/price-core.js`): korisnik sam dodaje trgovine i proizvode (poveznica), Worker cron čita cijenu (schema.org, Shopify, WooCommerce), poštuje robots.txt, potpisuje zahtjeve (Web Bot Auth, `/.well-known/http-message-signatures-directory`) i šalje Web Push. Službeni cjenici (CSV/XML, NN 101/2026) čitaju se jednom dnevno po šifri ili barkodu; traženje po barkodu u trgovinama korisnika (`/api/prices/find`) uz potvrdu korisnika; skener `public/js/barcode.js` (BarcodeDetector ili ZXing u `public/vendor/zxing/`); zaliha hrane iz obroka (`stock` u shop.js). Stranica za trgovine: `public/bot.html`. Test `tests/prices.mjs` (lažna trgovina, bez stvarnih trgovina).
+- Vodič kroz aplikaciju: `public/js/tour.js` (poglavlja i koraci s CSS selektorima). Kad mijenjaš izgled stranice, provjeri da selektori i dalje postoje: `node tests/tour.mjs` pada ako istaknuti dio ne postoji.
+- Testovi: `node --experimental-vm-modules tests/check.mjs` (sintaksa) i `node tests/smoke.mjs` (Playwright), oba u CI-ju.
+- U testove, primjere i commit poruke nikad ne upisuj podatke iz stvarnih dokumenata, prijava ni razgovora (putovnica, čip, imena, serije): uvijek izmišljene vrijednosti.
+
+## Android aplikacija (`android/`)
+- Kotlin, bez Composea; gradi se samo u CI-ju (`.github/workflows/android.yml`) i objavljuje kao izdanje `android-latest` (PawToPaw.apk). Ne pokreći Gradle na Vedranovom računalu.
+- Prepoznaje hodanje (senzor koraka, usluga u pozadini), pita „U šetnji sa psom?”, snima GPS i predaje šetnju web aplikaciji preko `https://paw-to-paw.com/#setnja&nw=<JSON, deflate-raw, base64url>` (Trusted Web Activity); uvoz je u `public/js/android.js`, test `tests/android.mjs`.
+- `worker.js` poslužuje `/.well-known/assetlinks.json` s otiskom ključa za potpis. Ključ i lozinka su samo u tajnama GitHub Actionsa (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`), nikad u repozitoriju; za Google Play napraviti novi.
+- Tekstovi: `values/strings.xml` (engleski) i `values-hr/strings.xml` (hrvatski), uvijek oba.
+
+## Prijave iz aplikacije („?” u zaglavlju)
+- Obrazac šalje na `/api/feedback` (`functions/api/feedback.js`): zapis u D1, GitHub issue u privatnom repozitoriju `geekranius/sapa-po-sapa-arhiva` (oznake `prijava`, `prijedlog` ili `suradnja` + `iz-aplikacije`, bez e-adrese) i e-mail na vedran.art@gmail.com (s e-adresom za odgovor). Tajne: `GITHUB_TOKEN` (fine-grained, samo Issues) u Cloudflareu; e-mail preko Email Routinga (binding `MAIL`).
+- Kad Vedran kaže „provjeri prijave” (u Claude sesijama radi samo REST, ne GraphQL):
+  - popis: `gh api "repos/geekranius/sapa-po-sapa-arhiva/issues?labels=iz-aplikacije&state=open&per_page=50" --jq '.[] | "#\(.number) [\(.labels|map(.name)|join(","))] \(.title)"'`
+  - jedna prijava: `gh api repos/geekranius/sapa-po-sapa-arhiva/issues/<broj> --jq .body`
+  - odgovor korisniku: `gh api repos/geekranius/sapa-po-sapa-arhiva/issues/<broj>/comments -f body="Odgovor: …"`
+  - oznaka: `gh api repos/geekranius/sapa-po-sapa-arhiva/issues/<broj>/labels -f "labels[]=u-izradi"`; zatvaranje: `gh api -X PATCH repos/geekranius/sapa-po-sapa-arhiva/issues/<broj> -f state=closed -f state_reason=completed` (ili `not_planned`)
+  - `prijava` (problem): reproduciraj, popravi, dodaj test, PR na `main` bez prepisivanja prijave (ovaj repozitorij je javan), pa issue u arhivi zatvori ručno.
+  - `prijedlog`: ne implementiraj sam; kratko predloži Vedranu (isplati li se, trud) i čekaj odluku. Odbijeno: zatvori s `state_reason=not_planned`. Oznake `planirano` i `u-izradi` korisnik vidi kao status.
+  - `suradnja`: ništa ne diraj, to rješava Vedran preko e-maila.
+- Korisnik u aplikaciji („Moje prijave”) vidi status i komentar koji počinje s `Odgovor:` (ili `Reply:`). Piši ga na jeziku prijave (piše u issueu), kratko i ljubazno.
+- Administracija (rezerva ako GitHub ili e-mail ne rade): `GET /api/feedback/admin` s `Authorization: Bearer <ADMIN_TOKEN>`.
+
+## Licenca
+- Aplikacija je vlasnička („sva prava pridržana”, `LICENSE`); ne vraćaj GPL ni drugu otvorenu licencu.
+- Meshtastic je zaseban GPL program u `public/mesh/` (konektor u iframeu). Aplikacija s njim razgovara samo JSON porukama (`postMessage`, opis na vrhu `public/mesh/connector.js`) i **nikad ne uvozi** kod iz `public/mesh/` ni GPL biblioteke. Novi tekst u konektoru: `L("hr", "en")` iz `public/mesh/l10n.js`.
+- Nove biblioteke trećih strana: samo dozvoljavajuće licence (MIT, BSD, Apache, ISC, CC0); upiši ih u `THIRD-PARTY-NOTICES.md`.

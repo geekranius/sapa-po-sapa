@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="hr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Meshtastic konektor · Paw to Paw</title>
+<link rel="stylesheet" href="/css/fonts.css"><style>body{font:17px/1.6 Nunito,'Segoe UI',Roboto,Arial,sans-serif;color:#16213a;max-width:760px;margin:0 auto;padding:24px 18px 60px}h1{font-size:30px;line-height:1.15}h2{font-size:21px;margin-top:28px}a{color:#24335a}table{border-collapse:collapse;font-size:15px}td,th{border-bottom:1px solid #dfe4cf;padding:6px 8px;text-align:left}code,pre{background:#f5f3e8;border-radius:6px;padding:1px 5px}pre{padding:10px;overflow:auto}</style></head><body>
+<p><a href="/">← Paw to Paw</a></p>
+<h1>Meshtastic konektor</h1>
+<p><b>Licenca: GNU GPL-3.0-or-later</b> (<a href="/mesh/LICENSE.txt">cijeli tekst</a>). Copyright © 2026 Vedran Papeš.</p>
+<p>Zaseban program koji se spaja s Meshtastic uređajima preko Bluetootha ili USB-a, postavlja vlasnikov uređaj i ogrlicu te prima lokacije ogrlice. S aplikacijom Paw to Paw razgovara samo JSON porukama (<code>window.postMessage</code>). Aplikacija Paw to Paw nije dio ovog programa i ima vlastitu licencu.</p>
+<h2>Izvorni kod</h2>
+<p>Sve datoteke se poslužuju nesažete i jesu izvorni kod: <a href="/mesh/index.html">index.html</a>, <a href="/mesh/connector.js">connector.js</a>, <a href="/mesh/mesh.js">mesh.js</a>, <a href="/mesh/mesh-config.js">mesh-config.js</a>, <a href="/mesh/l10n.js">l10n.js</a>, <a href="/mesh/source/entry.js">source/entry.js</a>, <a href="/mesh/README.md">README.md</a>.</p>
+<p><a href="/mesh/vendor/meshtastic.js">vendor/meshtastic.js</a> je skup nepromijenjenih paketa:</p>
+<table><tr><th>Paket</th><th>Verzija</th><th>Licenca</th><th>Izvor</th></tr>
+<tr><td>@meshtastic/core</td><td>2.6.7</td><td>GPL-3.0-only</td><td><a href="https://github.com/meshtastic/web">github.com/meshtastic/web</a></td></tr>
+<tr><td>@meshtastic/transport-web-bluetooth</td><td>0.1.5</td><td>GPL-3.0-only</td><td><a href="https://github.com/meshtastic/web">github.com/meshtastic/web</a></td></tr>
+<tr><td>@meshtastic/transport-web-serial</td><td>0.2.5</td><td>GPL-3.0-only</td><td><a href="https://github.com/meshtastic/web">github.com/meshtastic/web</a></td></tr>
+<tr><td>@meshtastic/protobufs</td><td>ovisnost</td><td>GPL-3.0-only</td><td><a href="https://github.com/meshtastic/protobufs">github.com/meshtastic/protobufs</a></td></tr>
+<tr><td>@bufbuild/protobuf</td><td>ovisnost</td><td>Apache-2.0</td><td><a href="https://github.com/bufbuild/protobuf-es">github.com/bufbuild/protobuf-es</a></td></tr>
+<tr><td>ste-simple-events</td><td>ovisnost</td><td>MIT</td><td><a href="https://github.com/KeesCBakker/Strongly-Typed-Events-for-TypeScript">GitHub</a></td></tr></table>
+<p>Izrada:</p>
+<pre>npm install @meshtastic/core@2.6.7 @meshtastic/transport-web-bluetooth@0.1.5 @meshtastic/transport-web-serial@0.2.5 @bufbuild/protobuf esbuild
+npx esbuild public/mesh/source/entry.js --bundle --format=esm --minify --outfile=public/mesh/vendor/meshtastic.js</pre>
+<hr>
+<h2 lang="en">Meshtastic connector (English)</h2>
+<p lang="en"><b>Licence: GNU GPL-3.0-or-later</b> (<a href="/mesh/LICENSE.txt">full text</a>). A separate program that connects to Meshtastic devices over Bluetooth or USB, sets up the owner’s device and the collar and receives the collar’s positions. It talks to the Paw to Paw app only through JSON messages (<code>window.postMessage</code>); the Paw to Paw app is not part of this program and has its own licence. All files above are served unminified and are the source code; <code>vendor/meshtastic.js</code> bundles the unmodified packages listed above and is built with the commands shown.</p>
+<p class="small">Meshtastic® je registrirani zaštitni znak tvrtke Meshtastic LLC; ovaj program s njom nije povezan. Meshtastic® is a registered trademark of Meshtastic LLC; this program is not affiliated with it.</p>
+</body></html>

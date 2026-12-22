@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Privacy policy · Paw to Paw</title>
+<link rel="stylesheet" href="/css/fonts.css"><style>body{font:17px/1.6 Nunito,'Segoe UI',Roboto,Arial,sans-serif;color:#16213a;max-width:760px;margin:0 auto;padding:24px 18px 60px}h1{font-size:32px;line-height:1.15}h2{font-size:21px;margin-top:28px}a{color:#24335a}hr{border:0;border-top:1px solid #dfe4cf;margin:32px 0}</style></head><body>
+<p><a href="/">← Paw to Paw</a> · <a href="/privatnost.html" lang="hr">Hrvatski</a></p>
+<h1>Privacy policy</h1>
+<p>Effective from 20 December 2026. In Croatian the app is called “Šapa po šapa”.</p>
+<h2>In short</h2>
+<p>Paw to Paw doesn’t store your dog data on its server. Everything you enter (dog details, training, walks, food, health, journal, photos and videos) is stored <b>on your device</b> and, if you choose, <b>in your own Google Drive</b>. The app’s author doesn’t receive, see or sell this data.</p>
+<p>When you open the app we ask you two questions, both optional: whether you may be on the <b>user list</b> (your name, your dogs’ names and, with Google sign-in, your email address) and whether you send <b>anonymous data</b> about usage and training. You can change your choice in Settings.</p>
+<h2>What is stored where</h2>
+<ul>
+<li><b>On the device:</b> all data in the browser’s local database (IndexedDB). It is deleted when you clear the app’s or browser’s data.</li>
+<li><b>Google Drive (optional):</b> a folder “Paw to Paw” in your Drive (“Šapa po šapa” if you use the app in Croatian or created it in an earlier version). It is shared only with people you invite.</li>
+<li><b>Google Calendar (optional):</b> a “Paw to Paw” calendar in your account, with reminders. The calendar’s ID is stored with your other household data (your Google Drive) so that all your devices use the same calendar.</li>
+<li><b>AI provider (optional):</b> when you use the AI trainer or document reading (test results, prescriptions, pet passport), the text of your question, your dog’s details and the documents you choose are sent directly to the provider you connected (e.g. Anthropic, OpenAI, Google, xAI), with your API key. The key stays only on your device.</li>
+<li><b>Android app (optional):</b> if you turn on walk detection, the app on your phone counts steps (step sensor) and checks your location now and then only to know whether you are at a place where it should not ask. The places you enter stay on the phone; when you pick them on the map, map tiles come from OpenStreetMap, which therefore sees the area you are viewing. When you confirm a walk, it records the GPS route until the walk ends and hands it to this app in the page address; none of it goes to the server.</li>
+<li><b>Garmin (optional):</b> if you connect a Garmin watch, your personal Garmin API key is stored only on this device. The app uses it to fetch the list of your recent activities and the files of the selected walks (time, duration, distance, GPS route) and saves them as walks, like your other data. Garmin doesn’t allow direct calls from the browser, so the requests pass through the app’s server, which only forwards them and stores nothing. Disconnecting deletes the key from the device; you can also delete it on Garmin Connect.</li>
+<li><b>Your own AI without a key (Markdown):</b> the export creates a text with your dog’s data on your device; you copy, download or share it to the AI you choose. The app doesn’t send it anywhere. The answer you bring back is read on your device and nothing is recorded without your confirmation.</li>
+<li><b>Telegram (optional):</b> messages you choose are sent to your group through your bot.</li>
+</ul>
+<h2>Shared part on the server (only when you act)</h2>
+<ul>
+<li><b>Anonymous training data (only with consent):</b> breed group, size, the dog’s age in months, week of the year, skill, level, number of attempts and successes, duration. No name, email, location, photos, IP address or device ID; records can’t be linked to you or to each other. They are shown only in aggregate and only once there are at least 5. You withdraw consent in Settings.</li>
+<li><b>Anonymous usage data (same consent):</b> once a day, the fact that the app was used, the language, the type of device (e.g. Android, iOS, Windows), whether the app is installed, and which parts of the app you opened and which actions you used (e.g. training, walk, AI). The server only increases daily totals; it doesn’t store a device ID, name, IP address or location, so the data can’t be linked to you. Totals are deleted after two years.</li>
+<li><b>Partner challenges (only when you send an entry):</b> a link to your public post, your profile handle, your email if you enter it and how many programmes you completed. Only the partner store running the challenge and the administrator see them. The discount code is sent by the partner. Entries are deleted 6 months after the decision. The partner sets the reward terms.</li>
+<li><b>Problem reports, ideas and partnership enquiries (only when you send one):</b> the description you write, the type, language, the screen you were on, your email if you enter it and, if you leave it switched on, technical details (app version, screen size, browser and recent errors, without names or data about your dog). They are stored on the app’s server (Cloudflare D1), and the description without your email becomes an issue in the app’s private GitHub repository (GitHub, Inc.). The app’s author receives an email with the description and your email address so they can reply. Your IP address is not stored, only a one-way digest that changes every day (to prevent abuse). Reports are deleted after one year; to have yours deleted sooner, use the contact below.</li>
+</ul>
+<h2>Dog tracking (optional)</h2>
+<ul>
+<li><b>Locations from tracking devices</b> (Meshtastic collar, Google Find Hub if an extra program such as FindHub Guard forwards them, PawTrack, Traccar/OsmAnd or a phone) are sent to the app’s server (Cloudflare D1) so that zones, alerts and movement history work. They are kept for at most <b>30 days</b> and then deleted automatically.</li>
+<li>Only someone with the device’s secret key can access the locations (your household, via Google Drive). A location sharing link (e.g. when your dog is lost) is valid until the expiry you choose and can be revoked.</li>
+<li>For phone notifications the browser’s subscription address (Web Push) is stored, and for Telegram the bot token and group ID you enter.</li>
+<li>You delete a device and all its locations in the app: Tracking → device → Delete.</li>
+</ul>
+<h2>Shopping and prices (optional, with consent)</h2>
+<ul>
+<li>When you turn on price tracking, the <b>addresses of the products you track</b> and your <b>notification rules</b> (e.g. “notify me when it drops 5%”) are sent to the app’s server (Cloudflare D1), linked to a random identifier of this device. If you turn notifications on, the browser’s subscription address (Web Push) is stored too. Your name, email and dog details are not sent. Otherwise your list of shops and products stays on the device and in your Google Drive.</li>
+<li>The server opens those shop pages itself (usually every 8 to 10 hours) and stores public data: product name, price, sale, anchor price and availability. Price history is kept for <b>180 days</b> and isn’t linked to you; a product tracked by several people is fetched once.</li>
+<li>When you search for a product by barcode, the barcode, the product name and the addresses of your shops are sent to the server; it uses them only for that search and doesn’t store them. The server keeps shops’ official price lists (public data) in temporary memory for a few hours at most. The app gets the name and brand for a barcode from the open Open Pet Food Facts database.</li>
+<li>A subscription that doesn’t check in for <b>90 days</b> is deleted automatically, and notifications after <b>14 days</b>. You can delete everything at once in the app: More → Shopping and prices → “Turn tracking off and delete data from the server”.</li>
+<li>Shops see a request from our bot (PawToPawPriceBot), not you. <a href="/bot">How we track shops</a>.</li>
+</ul>
+<h2>AI via MCP (optional)</h2>
+<ul>
+<li>When you turn on MCP (More → AI and MCP), the app creates a secret link and sends a summary of your dog’s data to the app’s server (Cloudflare D1): profile and health details, training, health, food and weight, walks, journal and reminders. The summary is <b>encrypted on your device</b> (AES-GCM) with a key that is part of the link; the server stores only the encrypted record and a hash of the key, never the key itself.</li>
+<li>The data is unlocked only when the AI you connected (e.g. Claude or ChatGPT) calls the link. That AI then receives the data under its own privacy policy. Anyone with the link can read the data, so don’t post it publicly; “New link” immediately invalidates the old one.</li>
+<li>Entries your AI proposes are stored encrypted until you review them; nothing is recorded without your confirmation. Unreviewed proposals are deleted after <b>30 days</b>, and the data after <b>120 days</b> without a refresh or immediately when you turn MCP off.</li>
+</ul>
+<h2>Brodske šape game (optional)</h2>
+<ul>
+<li>When you link your dog with the Brodske šape game using a code from the game (More → Brodske Šape → Link with the game), the app sends the game server (brodske-sape.paw-to-paw.com, Cloudflare D1 in the EU) your <b>dog’s name, sex, breed, size and avatar look</b> and its <b>total XP</b> in the app. Afterwards it sends <b>summaries of new activities</b> from the last 7 days: for a walk the start and end time, duration, distance and number of GPS points (no track or places), for a training session the time, duration, number of reps and exercise name, and for a mastered skill its name. The game server checks them (time, speed, overlaps, daily limits), turns them into rewards (XP and bones) and keeps them for up to a year or until the link is removed. Health data, GPS tracks, locations and the journal are not sent.</li>
+<li>If you play on the same device and in the same browser as the app, the game (only brodske-sape.paw-to-paw.com) can see your dogs’ names, breeds and XP through a hidden app page, to offer them for linking. This stays in the browser; only the dog you pick is sent to the game server.</li>
+<li>The app fetches a summary of the dog’s progress from the game. The secret link token stays only on your device. “Unlink” in the app or in the game revokes it immediately; the dog character stays on your game account until you change it there or delete the account.</li>
+</ul>
+<h2>User list (only with consent)</h2>
+<ul>
+<li>If you agree to be on the user list, the app’s server (Cloudflare D1) stores: the name you entered in the app, your dogs’ names and breeds, the language, the app address (e.g. paw-to-paw.com), your country (approximate, from the IP address), the type of device and browser, whether the app is installed, the time of first and last use, and a random ID of this installation. When you sign in with Google, your <b>email address and Google account name</b>, a one-way hash of the Google account identifier and the number of sign-ins are added.</li>
+<li>The app’s author receives an email with these details and your approximate city about each new entry and each Google sign-in (at most once every 12 hours), so he knows who uses the app and can reply or get in touch (e.g. asking for feedback, important notices). The data is not shared with anyone, not sold and not used for advertising. The legal basis is your consent.</li>
+<li>The entry is updated when you change your name or dogs and at most once a day. When you turn the consent off (Settings), the entry is deleted from the server immediately; emails the author has already received are deleted on request. An entry without activity is deleted after one year.</li>
+<li><b>Without consent:</b> when you sign in with Google, the author only receives a notice that someone signed in, with the language, the app address, the approximate location (city, country) and the type of device, without name or email (at most once every 12 hours per account). For this only a hash of the account identifier and the time are stored, for 30 days.</li>
+</ul>
+<h2>Closed beta and invitations</h2>
+<ul>
+<li>While the app is in closed beta, new users sign in with their Google account and the app’s server (Cloudflare D1) checks whether the account has a place. For this it stores only a <b>one-way hash</b> of the Google account identifier, the type of access (invitation, household member, existing user) and the time.</li>
+<li>When you invite a household member, a hash of their email address is stored so they can sign in without an invitation.</li>
+<li>If there is no place, Google tokens are not issued and are revoked immediately.</li>
+</ul>
+<h2>Google permissions</h2>
+<p>The app requests the narrowest possible permissions: access to <b>only the files it creates itself or that you pick</b> in Google Drive (<code>drive.file</code>), and Calendar (only the calendar the app creates itself, <code>calendar.app.created</code>) only when you turn it on. Use of data obtained from Google APIs complies with the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements. The data is not used for advertising, not sold and not used to train AI models.</p>
+<h2>Server</h2>
+<p>The app is served through Cloudflare. Apart from the optional tracking and community features above, the server only exchanges the Google sign-in code for an access token and, when the browser can’t do it directly, forwards requests to Telegram, AI providers, Garmin and Google. It doesn’t store tokens or the content of requests in the process. Your sign-in refresh token is kept on your device.</p>
+<h2>How to revoke access</h2>
+<p>In the app: More → Household and Google Drive → Sign out. In Google: <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>. Deleting data: More → Settings → Delete data from this device, and deleting the “Paw to Paw” (or “Šapa po šapa”) folder in Drive.</p>
+<h2>Children</h2>
+<p>The app isn’t intended for children under 16 without parental supervision.</p>
+<h2>Contact</h2>
+<p>Controller: Vedran Papeš, <a href="mailto:vedran.art@gmail.com">vedran.art@gmail.com</a>. Questions and requests (access, deletion): at that address or through the “?” form in the app.</p>
+</body></html>

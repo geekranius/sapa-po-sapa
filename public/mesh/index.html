@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Meshtastic · Paw to Paw</title>
+<!-- Paw to Paw Meshtastic konektor · GPL-3.0-or-later. Izvorni kod: /mesh/ (vidi /mesh/about.html i /mesh/LICENSE). -->
+<style>
+:root{--ink:#1b2541;--mute:#4e5870;--line:#e6e3d3;--card:#f5f3e8;--coral:#e4502e;--ok:#2f7d4f;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--ink:#eef0f6;--mute:#a7afc4;--line:#2a3350;--card:#1a2236;--coral:#ff7a5c;--ok:#7fd3a0}}
+*{box-sizing:border-box}
+html,body{margin:0;background:transparent;color:var(--ink);font:16px/1.5 Nunito,"Segoe UI",Roboto,Arial,sans-serif}
+#app{padding:2px}
+h2,h3{margin:4px 0 8px;font-size:18px}
+label{display:block;font-weight:800;margin:12px 0 6px}
+select{width:100%;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;padding:0 10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 18px;border-radius:22px;border:0;background:var(--coral);color:#fff;font:inherit;font-weight:800;cursor:pointer;text-decoration:none;margin-top:8px}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px;margin-top:0}
+.btn:disabled{opacity:.5;cursor:default}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:40px;padding:0 14px;border-radius:20px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.small{font-size:14px}.mute{color:var(--mute)}
+.tag{display:inline-block;font-size:13px;font-weight:800;border-radius:10px;padding:2px 9px;background:var(--ok);color:#fff}
+.log{white-space:pre-wrap;background:var(--card);border-radius:12px;padding:10px;margin-top:10px;max-height:14em;overflow:auto;font-size:13px}
+.log:empty{display:none}
+.warn{background:var(--card);border-left:4px solid var(--coral);padding:10px 12px;border-radius:10px}
+.ok{background:var(--card);border-left:4px solid var(--ok);padding:10px 12px;border-radius:10px;font-weight:800}
+.warn:empty,.small:empty{display:none}
+.end{margin-left:auto}.tag.off{background:var(--coral)}
+.dog{border-top:1px solid var(--line);margin-top:10px;padding-top:6px}.dog p{margin:4px 0}
+details{margin-top:12px}summary{cursor:pointer;font-weight:700;min-height:28px}details ul{margin:6px 0;padding-left:20px}
+progress{width:100%;accent-color:var(--coral)}progress[hidden]{display:none}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:600}.chk input{width:20px;height:20px;flex:none}
+.steps{display:flex;gap:6px;list-style:none;margin:0 0 10px;padding:0;counter-reset:s}
+.steps li{flex:1;border-top:4px solid var(--line);padding-top:4px;font-size:13px;font-weight:700;color:var(--mute);counter-increment:s}.steps li:before{content:counter(s) ". "}
+.steps .done{border-color:var(--ok)}.steps .done:before{content:"✓ "}.steps [aria-current]{border-color:var(--coral);color:var(--ink)}
+.lic{font-size:11px;color:var(--mute);margin:8px 2px 0}.lic a{color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<p class="lic">Meshtastic · <a href="/mesh/about.html" target="_blank" rel="noopener">GPL-3.0</a></p>
+<script type="module" src="/mesh/connector.js"></script>
+</body>
+</html>
