@@ -5,6 +5,7 @@ const PR = () => window.PROPS;
 export const DX = -14, SCALE = .86;
 const G = 142, MARK = /^(da|yes)!$/i, ease = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const BACKS = new Set(["mat", "door", "crate", "car", "grass", "bowl", "box"]);
+const POSE2 = {up: "paw", side: "down"}, p2 = x => POSE2[x] || x;   // poze koje postoje samo u 3D-u
 const STILL = /^(pusti|drop|let go|release)/i;
 
 /* posebnosti pojedinih vještina (gesta, točka, loptica, poslastica, osoba) — ostalo se zaključuje iz koraka */
@@ -82,7 +83,7 @@ function dogPts0(rig, look, pose) {
   let p = null;
   if (rig && rig.isD3) { const q = rig.pts || (rig.points && rig.points()); if (q && q.nose) p = {nose: q.nose, top: q.top, mouth: q.mouth || q.nose, head: q.head || q.top, collar: [(q.head || q.top)[0] - 6, (q.head || q.top)[1] + 18], paw: [q.nose[0] - 16, (q.ground || G) - 2], gy: q.ground && q.ground > 90 && q.ground < 156 ? q.ground : G, d3: true}; }
   if (!p) {
-    const raw = rig && !rig.isD3 && rig.pts && rig.pts.nose ? rig.pts : window.DOG.points({look}, pose);
+    const raw = rig && !rig.isD3 && rig.pts && rig.pts.nose ? rig.pts : window.DOG.points({look}, p2(pose));
     const L = window.DOG.normLook({look}), sc = ((rig && rig.o && rig.o.scale) || SCALE) * (rig && rig.L ? rig.L.fit : L.fit || 1);
     const T = q => q ? [120 * (1 - sc) + q[0] * sc, G * (1 - sc) + q[1] * sc] : null;
     const nose = T(raw.nose), top = T(raw.top), mouth = T(raw.mouth) || nose;
@@ -130,7 +131,7 @@ export class Scene {
     const p = dogPts(this.rig, this.look, (this.steps[i] || {}).pose);
     if (this.cur) { const prevSt = this.state(now, p); this.from = {x: prevSt.x, c: prevSt.c, hand: prevSt.hand, g: prevSt.g}; }
     this.i = i; this.cur = this.steps[i]; this.t0 = now;
-    if (this.rig) this.rig.setPose(this.cur.pose, "", {dur: 800});
+    if (this.rig) this.rig.setPose(this.rig.isD3 ? this.cur.pose : p2(this.cur.pose), "", {dur: 800});
   }
   state(now, p) {
     const d = this.cur, t = now - this.t0, k = this.reduce ? 1 : ease(clamp(t / 750, 0, 1)), to = this.stance(d, p), fr = this.from || to;
@@ -207,7 +208,7 @@ export function thumbSVG(skill, look) {
   const fallback = () => window.dogSVG ? window.dogSVG({look, pose: (skill && skill.pose) || "stand", prop: (skill && skill.prop) || "", scale: SCALE}) : "";
   if (!skill || !window.PROPS || !window.PROPS.person || !window.dogSVG) return fallback();
   try {
-    const frames = skillFrames(skill), i = pickFrame(skill, frames), pose = frames[i][0];
+    const frames = skillFrames(skill), i = pickFrame(skill, frames), pose = p2(frames[i][0]);
     const layers = staticScene(skill, frames, look, i, null);
     const dog = String(window.dogSVG({look, pose, prop: "", scale: SCALE, label: ""})).replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "");
     const label = String(skill.name || "").replace(/[&<>"']/g, m => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[m]));

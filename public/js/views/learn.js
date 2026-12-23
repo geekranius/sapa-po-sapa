@@ -38,7 +38,7 @@ export function doSearch() {
   const words = t.split(/\s+/).filter(w => w.length > 1).map(w => w.length > 5 ? w.slice(0, w.length - 2) : w);
   const rank = (title, rest) => { const a = norm(title), b = norm(rest); return words.reduce((s, w) => s + (a.includes(w) ? 3 : b.includes(w) ? 1 : 0), 0); };
   const pick = (arr, f) => arr.map(x => [x, f(x)]).filter(x => x[1] > 0).sort((x, y) => y[1] - x[1]).slice(0, 6).map(x => x[0]);
-  const sk = pick(D.skills, s => rank(s.name, s.why + " " + s.cat + " " + s.levels.map(l => l.t + " " + l.s.join(" ")).join(" ")));
+  const sk = pick(D.skills, s => rank(s.name, (D.skillTags[s.id] || "") + " " + s.why + " " + s.cat + " " + s.levels.map(l => l.t + " " + l.s.join(" ")).join(" ")));
   const pr = pick(D.problems, p => rank(p.name, p.why + " " + p.steps.join(" ")));
   const ar = pick(D.articles, a => rank(a.title + " " + a.tags, a.body.join(" ")));
   const nw = pick(newsAll(), n => rank(n[2], n[3]));
