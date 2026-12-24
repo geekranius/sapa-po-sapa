@@ -66,6 +66,8 @@
     <string name="clk_start">Turn the clicker on</string>
     <string name="clk_stop">Turn the clicker off</string>
     <string name="clk_ready">On. Lock your phone and press a volume button.</string>
+    <string name="clk_watch">Garmin watch: open Paw to Paw Clicker on the watch while the clicker is on here. START is YES, DOWN is NO. You can get the watch app from the Clicker page in Paw to Paw.</string>
+    <string name="clk_watch_on">The Garmin watch is connected.</string>
     <string name="clk_sound">Sound: %1$s (tap to change)</string>
     <string name="clk_sound_title">Clicker sound</string>
     <string name="clk_volume">Volume</string>
