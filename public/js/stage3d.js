@@ -29,50 +29,54 @@ export const PEOPLE = [
 ];
 const GUEST = {hair: "HairLong", Skin: "#f0c6a4", Shirt: "#8e5bd6", ShirtTrim: "#6a40a8", Hair: "#c98b3c", Pants: "#3d4350"};
 const MESH = {lure: "pinch", feed: "pinch", palm: "open", touch: "open", cover: "open", open: "open", toss: "open", point: "point", fist: "fist", grip: "fist", tool: "fist", muzzle: "fist", cup: "cup", ball: "cup", rest: "cup"};
-const GRIP = {pinch: [.055, .39, -.09], point: [.075, .47, 0], fist: [0, .24, -.06], cup: [0, .25, -.09], open: [0, .24, -.05]};
+const GRIP = {pinch: [.045, .35, -.12], point: [.064, .37, 0], fist: [0, .22, -.06], cup: [0, .24, -.075], open: [0, .24, -.04]};
 class Person {
   constructor(gltf, style) {
     this.root = skClone(gltf.scene); this.b = {}; this.hands = {}; this.m = {};
     this.root.traverse(o => { if (o.isBone) this.b[o.name] = o; });
-    this.root.traverse(o => { if (!o.isMesh) return; o.frustumCulled = false; o.castShadow = o.receiveShadow = true; o.material = stylize(o.material.clone()); (this.m[o.material.name] ||= []).push(o.material);
+    this.root.traverse(o => { if (!o.isMesh) return; o.frustumCulled = false; o.castShadow = o.receiveShadow = true; o.material = stylize(o.material.clone()); (this.m[o.material.name] ||= []).push(o.material); if (/^(Skin|EyeWhite|Iris|Mouth)$/.test(o.material.name)) o.receiveShadow = false;
       const n = /^Hand([LR])_(\w+)/.exec(o.name) || /^Hand([LR])_(\w+)/.exec(o.parent && o.parent.name || ""); if (n) (this.hands[n[1]] ||= {})[n[2]] = o; if (/^Hair/.test(o.name)) (this.hair ||= {})[o.name] = o; });
     this.rest = Object.entries(this.b).map(([k, b]) => [b, b.quaternion.clone(), b.position.clone()]);
+    this.root.updateMatrixWorld(true); this.pouch = this.b.Hips.worldToLocal(this.root.localToWorld(V(.48, 2, .06)));
     this.style(style); this.gest = {};
   }
-  style(s) { for (const [k, c] of Object.entries(s)) (this.m[k] || []).forEach(m => m.color.set(c)); for (const k in this.hair) this.hair[k].visible = k === s.hair; }
+  /* koža dobije malo vlastite svjetline, da lice ne bude u oštroj sjeni kose */
+  style(s) { for (const [k, c] of Object.entries(s)) (this.m[k] || []).forEach(m => { m.color.set(c); if (k === "Skin") { m.emissive.set(c); m.emissiveIntensity = .3; } }); for (const k in this.hair) this.hair[k].visible = k === s.hair; }
   hand(side, g) { const w = MESH[g] || "cup"; if (this.gest[side] === w) return; this.gest[side] = w; for (const k in this.hands[side]) this.hands[side][k].visible = k === w; }
   /* s: {x, z, yaw, c (čučanj 0–1), walk (faza | null), wide, R|L: {t: točka, g: gesta}, gaze} */
   pose(s) {
     const B = this.b, c = clamp(s.c || 0, 0, 1); for (const [b, q, p] of this.rest) { b.quaternion.copy(q); b.position.copy(p); }
     this.root.position.set(s.x, 0, s.z); this.root.rotation.set(0, s.yaw, 0); this.root.updateMatrixWorld(true);
     const L = (x, y, z) => this.root.localToWorld(V(x, y, z)), right = X.clone().applyQuaternion(this.root.quaternion), fwd = V(0, 0, 1).applyQuaternion(this.root.quaternion);
-    const w = s.walk, bob = w == null ? 0 : Math.abs(Math.sin(w)) * .05, hipY = 2.02 - c * 1.2 - (s.wide ? .12 : 0) - (s.stride ? .16 : 0) + bob - .03;
+    const w = s.walk, bob = w == null ? 0 : Math.abs(Math.sin(w)) * .05, hipY = 2.095 - c * 1.22 - (s.wide ? .1 : 0) - (s.stride ? .16 : 0) - (w == null ? 0 : .07) + bob;
     B.Hips.position.copy(B.Hips.parent.worldToLocal(L(0, hipY, -c * .3))); B.Hips.updateMatrixWorld(true);
-    const lean = c * 26 + (s.lean || 0); rotWorld(B.Hips, right, lean * .35); rotWorld(B.Spine, right, lean * .45); rotWorld(B.Chest, right, lean * .4);
+    /* kad ruka mora nisko ili daleko, osoba se prirodno nagne iz kukova */
+    let need = 0; for (const [S, sg] of [["L", 1], ["R", -1]]) if (s[S] && s[S].g !== "rest") need = Math.max(need, L(sg * .4, hipY + 1.06, -c * .3).distanceTo(s[S].t) - 1.58);
+    const lean = c * 20 + Math.min(34, need * 62) + (s.lean || 0); rotWorld(B.Hips, right, lean * .35); rotWorld(B.Spine, right, lean * .45); rotWorld(B.Chest, right, lean * .4);
     /* noge */
     for (const [S, sg] of [["L", 1], ["R", -1]]) {
-      const hip = B["Thigh" + S].getWorldPosition(V()); let fx = sg * (s.wide ? .62 : .23 + c * .1), fz = 0, fy = .24, heel = 0;
+      const hip = B["Thigh" + S].getWorldPosition(V()); let fx = sg * (s.wide ? .62 : .2 + c * .08), fz = 0, fy = .22, heel = 0;
       if (w != null) { const p = w + (sg > 0 ? 0 : PI); fz = Math.sin(p) * .5; fy += Math.max(0, Math.cos(p)) * .22; heel = Math.sin(p) < -.3 ? 22 : 0; }
       else if (s.stride) { fz = sg * .75; heel = sg < 0 ? 24 : 0; if (sg < 0) fy += .1; }
       else if (c > .05) { fz = sg > 0 ? c * .28 : -c * .5; if (sg < 0) { fy += c * .2; heel = c * 48; } }
-      const an = L(fx, fy, fz), d = hip.distanceTo(an), a = .87, b = .87, dd = Math.min(d, a + b - .002), dir = an.clone().sub(hip).normalize();
-      const cs = clamp((a * a + dd * dd - b * b) / (2 * a * dd), -1, 1), pole = fwd.clone().addScaledVector(right, sg * .18).addScaledVector(dir, -fwd.dot(dir)).normalize();
+      const an = L(fx, fy, fz), d = hip.distanceTo(an), a = .94, b = .901, dd = Math.min(d, a + b - .002), dir = an.clone().sub(hip).normalize();
+      const cs = clamp((a * a + dd * dd - b * b) / (2 * a * dd), -1, 1), pole = fwd.clone().addScaledVector(right, sg * .1).addScaledVector(dir, -fwd.dot(dir)).normalize();
       const kn = hip.clone().addScaledVector(dir, a * cs).addScaledVector(pole, a * Math.sqrt(1 - cs * cs));
       aimBone(B["Thigh" + S], kn); aimBone(B["Shin" + S], an);
-      aimBone(B["Foot" + S], an.clone().add(fwd.clone().multiplyScalar(.46)).add(V(0, -.16, 0))); if (heel) rotWorld(B["Foot" + S], right, heel);
+      aimBone(B["Foot" + S], an.clone().add(fwd.clone().multiplyScalar(.46)).add(V(0, -.15, 0))); if (heel) rotWorld(B["Foot" + S], right, heel);
     }
     /* pogled */
-    if (s.gaze) { const h = B.Head.getWorldPosition(V()).add(V(0, .4, 0)), d = s.gaze.clone().sub(h), f = V(d.dot(right), d.y, d.dot(fwd)), pitch = clamp(-Math.atan2(f.y, Math.hypot(f.x, f.z)) * 57.3 - lean * .9, -15, 38), yaw = clamp(Math.atan2(f.x, f.z) * 57.3, -60, 60);
-      rotWorld(B.Neck, right, pitch * .4); rotWorld(B.Head, right, pitch * .6); rotWorld(B.Head, UP, yaw); }
+    if (s.gaze) { const h = B.Head.getWorldPosition(V()).add(V(0, .3, 0)), d = s.gaze.clone().sub(h), f = V(d.dot(right), d.y, d.dot(fwd)), pitch = clamp(-Math.atan2(f.y, Math.hypot(f.x, f.z)) * 57.3 - lean, -18, 23), yaw = clamp(Math.atan2(f.x, f.z) * 57.3, -60, 60);
+      rotWorld(B.Neck, right, pitch * .25); rotWorld(B.Head, right, pitch * .75); rotWorld(B.Neck, UP, yaw * .35); rotWorld(B.Head, UP, yaw * .65); }
     /* ruke */
     this.grip = {};
     for (const [S, sg] of [["L", 1], ["R", -1]]) {
       const sh = B["UpperArm" + S].getWorldPosition(V()); let h = s[S];
-      if (!h) { const sw = w == null ? 0 : Math.sin(w + (sg > 0 ? PI : 0)) * .3; h = {t: c > .45 ? L(sg * .42, hipY - .1, .5) : sh.clone().addScaledVector(right, sg * .24).addScaledVector(fwd, .1 + sw).add(V(0, -1.42 + Math.abs(sw) * .15, 0)), g: "rest"}; }
+      if (!h) { const sw = w == null ? 0 : Math.sin(w + (sg > 0 ? PI : 0)) * .3; h = {t: c > .45 ? L(sg * .34, hipY + .02, .56) : sh.clone().addScaledVector(right, sg * .15).addScaledVector(fwd, .1 + sw).add(V(0, -1.585 + Math.abs(sw) * .12, 0)), g: "rest"}; }
       this.hand(S, h.g); const gr = V(...GRIP[MESH[h.g] || "cup"]); if (sg < 0) gr.x *= 1;
       let q = null, W = h.t.clone();
       for (let i = 0; i < 3; i++) {
-        const el = this.elbow(sh, W, right, fwd, sg), fdir = W.clone().sub(el).normalize(); q = this.handQ(h.g, fdir, fwd, right, sg);
+        const el = this.elbow(sh, W, right, fwd, sg), fdir = W.clone().sub(el).normalize(); q = this.handQ(h.g, fdir, fwd, right, sg, c > .45);
         W = h.t.clone().sub(gr.clone().applyQuaternion(q));
       }
       const el = this.elbow(sh, W, right, fwd, sg); aimBone(B["UpperArm" + S], el); aimBone(B["ForeArm" + S], W);
@@ -82,16 +86,16 @@ class Person {
   }
   elbow(sh, W, right, fwd, sg) {
     const a = .72, b = .68, d = W.clone().sub(sh), l = Math.min(d.length(), a + b - .01), dir = d.normalize(), cs = clamp((a * a + l * l - b * b) / (2 * a * l), -1, 1);
-    const pole = V(0, -1, 0).addScaledVector(right, sg * .45).addScaledVector(fwd, -.35); pole.addScaledVector(dir, -pole.dot(dir)).normalize();
+    const pole = V(0, -1, 0).addScaledVector(right, sg * .22).addScaledVector(fwd, -.4); pole.addScaledVector(dir, -pole.dot(dir)).normalize();
     return sh.clone().addScaledVector(dir, a * cs).addScaledVector(pole, a * Math.sqrt(1 - cs * cs));
   }
-  handQ(g, f, fwd, right, sg) {   // prsti = Y, nadlanica = Z
+  handQ(g, f, fwd, right, sg, c1) {   // prsti = Y, nadlanica = Z
     let y = f.clone(), z = UP.clone();
     if (g === "palm") { y = UP.clone().addScaledVector(fwd, .12); z = fwd.clone().negate(); }
     else if (g === "cup") { y = fwd.clone().addScaledVector(f, .4); z = V(0, -1, 0); }
     else if (g === "cover" || g === "touch") { y = fwd.clone().addScaledVector(UP, -.15); }
     else if (g === "ball") { z = V(0, -1, 0); y = fwd.clone().addScaledVector(f, .6); }
-    else if (g === "rest") z = right.clone().multiplyScalar(sg).addScaledVector(UP, .1);
+    else if (g === "rest") z = c1 ? UP.clone() : right.clone().multiplyScalar(sg).addScaledVector(fwd, .25);
     else if (g === "point") y = f.clone();
     else if (g === "lure" || g === "feed") z = UP.clone().addScaledVector(right, sg * .5);
     y.normalize(); z.addScaledVector(y, -z.dot(y)); if (z.lengthSq() < .01) z = fwd.clone().addScaledVector(y, -fwd.dot(y)); z.normalize();
@@ -239,7 +243,7 @@ export class Stage3D {
     const S = Object.assign({}, s, {walk: walkP, gaze: d.lookAt ? V(...d.lookAt) : p.head});
     const side = (x, y, z) => V(s.x, 0, s.z).add(V(x, y, z).applyAxisAngle(UP, s.yaw));
     if (hand) S[act] = {t: hand, g: k < .45 && fr && fr.g ? fr.g : G};
-    else if (d.leash) S[act] = {t: side(act === "R" ? -.36 : .42, d.leash === "taut" ? 2.3 : 2.15, d.leash === "taut" ? .75 : .3), g: "grip"};
+    else if (d.leash) S[act] = {t: side(act === "R" ? -.36 : .42, d.leash === "taut" ? 2.15 : 1.86, d.leash === "taut" ? .95 : .42), g: "grip"};
     else if (G === "palm") S[act] = {t: side(act === "R" ? -.4 : .4, 2.45, .85), g: "palm"};
     else if (G === "point") S[act] = {t: d.point ? pointFrom(side(0, 2.9, 0), V(...d.point)) : side(act === "R" ? -.5 : .5, 2.3, 1), g: "point"};
     else if (G === "open") S[act] = {t: side(act === "R" ? -.75 : .75, 2.5, .7), g: "open"}; else if (G === "toss") S[act] = {t: side(act === "R" ? -.5 : .5, 2.2 + Math.sin(clamp(t * 3, 0, PI)) * .9, 1), g: "toss"};
@@ -256,7 +260,7 @@ export class Stage3D {
   /* pas pogledom prati ruku ili lice osobe */
   gaze(d, dt) {
     const B = this.rig.bones, on = !["sniff", "run", "side", "eat"].includes(this.pose) && d.look !== "none", h = B.Head.getWorldPosition(V()); let y = 0, x = 0;
-    if (on) { const T = d.look ? V(...d.look) : this.lastHand && this.cur.at !== "none" && this.cur.g !== "rest" ? this.lastHand : this.last ? V(this.last.x, 3.5 - this.last.c, this.last.z) : null;
+    if (on) { const T = d.look ? V(...d.look) : this.lastHand && this.cur.at !== "none" && this.cur.g !== "rest" ? this.lastHand : this.last ? V(this.last.x, 3.75 - this.last.c * 1.2, this.last.z) : null;
       if (T) { const v = T.clone().sub(h).applyAxisAngle(UP, -this.dogG.rotation.y); y = clamp(Math.atan2(v.x, v.z) * 57.3, -58, 58); x = clamp(-Math.atan2(v.y, Math.hypot(v.x, v.z)) * 57.3 * .55, -30, 26); } }
     this.gy = mixN(this.gy ?? y, y, this.reduce ? 1 : Math.min(1, dt * 7)); this.gx = mixN(this.gx ?? x, x, this.reduce ? 1 : Math.min(1, dt * 7));
     const ax = X.clone().applyAxisAngle(UP, this.dogG.rotation.y), out = []; for (const [b, w] of [[B.Neck1, .45], [B.Head, .55]]) { const q0 = b.quaternion.clone(); rotWorld(b, UP, this.gy * w); rotWorld(b, ax, this.gx * w); out.push([b, q0.invert().multiply(b.quaternion)]); } this.lookQ = out;
@@ -298,7 +302,7 @@ export class Stage3D {
   frame(d, p, s, dt) {
     const pts = [], add = (x, y, z) => pts.push(V(x, y, z)), D = this.dogG.position; const f = p.fwd;
     if (!d.move || !d.move.wide) add(D.x - f.x * 1.25, .05, D.z - f.z * 1.25); add(p.top.x, p.top.y + .25, p.top.z); add(p.nose.x, 0, p.nose.z);
-    if (this.pr && this.pr.root.visible) { const h = this.pr.b.Head.getWorldPosition(V()); add(h.x, h.y + 1.12, h.z); add(s.x + .5, 0, s.z + .45); add(s.x + .5, 0, s.z - .4); }
+    if (this.pr && this.pr.root.visible) { const h = this.pr.b.Head.getWorldPosition(V()); add(h.x, h.y + .78, h.z); add(s.x + .5, 0, s.z + .45); add(s.x + .5, 0, s.z - .4); }
     else add(p.nose.x, 3.1, p.nose.z + .8); (d.fit || []).forEach(q => add(...q)); const box = new THREE.Box3().setFromPoints(pts), c = box.getCenter(V());
     const yaw = (d.camYaw ?? (d.stand === "side" ? -64 : -92)) + this.yaw, pit = clamp((d.camPitch ?? (d.stand === "side" ? 16 : 11)) + this.pitch, 3, 55), dir = V(Math.sin(yaw * PI / 180) * Math.cos(pit * PI / 180), Math.sin(pit * PI / 180), Math.cos(yaw * PI / 180) * Math.cos(pit * PI / 180));
     const rt = UP.clone().cross(dir).normalize(), up = dir.clone().cross(rt), th = Math.tan(this.cam.fov * PI / 360), asp = this.cam.aspect; let x0 = 9, x1 = -9, y0 = 9, y1 = -9, near = 0; for (const q of pts) { const v = q.clone().sub(c), a = v.dot(rt), b = v.dot(up); x0 = Math.min(x0, a); x1 = Math.max(x1, a); y0 = Math.min(y0, b); y1 = Math.max(y1, b); near = Math.max(near, v.dot(dir)); }
@@ -317,13 +321,15 @@ export class Stage3D {
     c.lineJoin = "round";
     if (d.bad || d.good) { const x = 22 * u, y = 22 * u; c.fillStyle = d.bad ? RED : OKG; c.beginPath(); c.arc(x, y, 14 * u, 0, 7); c.fill(); c.strokeStyle = "#fff"; c.lineWidth = 3.4 * u; c.lineCap = "round"; c.beginPath(); if (d.bad) { c.moveTo(x - 5 * u, y - 5 * u); c.lineTo(x + 5 * u, y + 5 * u); c.moveTo(x + 5 * u, y - 5 * u); c.lineTo(x - 5 * u, y + 5 * u); } else { c.moveTo(x - 6 * u, y); c.lineTo(x - 1.5 * u, y + 5 * u); c.lineTo(x + 6.5 * u, y - 5 * u); } c.stroke(); if (!o.thumb) { c.font = F(14); const tx = LABEL(d.bad ? "bad" : "good"), tw = c.measureText(tx).width; c.fillStyle = "rgba(255,255,255,.94)"; rr(x + 18 * u, y - 13 * u, tw + 16 * u, 26 * u, 13 * u); c.fill(); c.fillStyle = d.bad ? RED : OKG; c.textBaseline = "middle"; c.textAlign = "left"; c.fillText(tx, x + 26 * u, y + 1 * u); } taken.push([0, 0, 130 * u, 40 * u]); }
     if (d.say) {
-      const vis = this.pr.root.visible, hd = vis ? this.proj(this.pr.b.Head.getWorldPosition(V()).add(V(0, .45, 0))) : [.8, .3], fs = o.thumb ? 21 : 17; c.font = F(fs); const tw = c.measureText(d.say).width, bw = Math.max(tw + 26 * u, 46 * u), bh = (fs + 15) * u, pop = this.reduce ? 1 : clamp(.75 + this.t, .75, 1);
+      const vis = this.pr.root.visible, hd = vis ? this.proj(this.pr.b.Head.getWorldPosition(V()).add(V(0, .3, 0))) : [.8, .3], fs = o.thumb ? 21 : 17; c.font = F(fs); const tw = c.measureText(d.say).width, bw = Math.max(tw + 26 * u, 46 * u), bh = (fs + 15) * u, pop = this.reduce ? 1 : clamp(.75 + this.t, .75, 1);
       let x = hd[0] * w - bw - 22 * u, y = hd[1] * h - bh * .8; if (x < 6 * u) x = 6 * u; if (d.bad || d.good) y = Math.max(y, 44 * u); y = clamp(y, 6 * u, h - bh); c.save(); c.translate(x + bw, y + bh / 2); c.scale(pop, pop); c.translate(-bw, -bh / 2);
       c.fillStyle = d.mark ? LIME : "#fff"; c.strokeStyle = INK; c.lineWidth = 2.4 * u; rr(0, 0, bw, bh, bh / 2); c.fill(); c.stroke(); c.beginPath(); c.moveTo(bw - 16 * u, bh * .42); c.lineTo(bw + 11 * u, bh * .72); c.lineTo(bw - 20 * u, bh * .82); c.closePath(); c.fill(); c.beginPath(); c.moveTo(bw - 5 * u, bh * .4); c.lineTo(bw + 11 * u, bh * .72); c.lineTo(bw - 10 * u, bh * .86); c.stroke();
       c.fillStyle = INK; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(d.say, bw / 2, bh / 2 + 1.5 * u); c.restore(); taken.push([x, y, bw + 12 * u, bh]);
     }
     if (o.thumb || !this.labels || !(this.t > .7 || this.reduce)) return;
     c.font = F(12.5); c.textBaseline = "middle"; c.textAlign = "left";
+    /* natpisi ne prekrivaju glavu psa, glavu osobe ni šake */
+    for (const [v, r] of [...(this.pr.root.visible && this.pr.grip ? ["L", "R"].map(s => [this.pr.grip[s], .2]) : []), [this.p.head.clone().lerp(this.p.nose, .5), .42], ...(this.pr.root.visible ? [[this.pr.b.Head.getWorldPosition(V()).add(V(0, .28, 0)), .32]] : [])]) { const q = this.proj(v), e = this.proj(v.clone().add(V(0, r, 0))), a = Math.abs(q[1] - e[1]) * h; taken.push([q[0] * w - a, q[1] * h - a, a * 2, a * 2]); }
     for (const [key, v] of this.marks(d)) { const q = this.proj(v), x = q[0] * w, y = q[1] * h; if (x < 0 || x > w || y < 0 || y > h) continue; const tx = LABEL(key), tw = c.measureText(tx).width + 16 * u, th = 23 * u; let best = null;
       for (const [ox, oy] of [[-tw - 20, -34], [20, -34], [-tw - 26, 22], [20, 26], [-tw / 2, -58], [-tw / 2, 42], [-tw - 40, -70], [30, -70]]) { const bx = clamp(x + ox * (ox < -30 ? 1 : u), 4 * u, w - tw - 4 * u), by = clamp(y + oy * u, 4 * u, h - th - 4 * u); if (taken.some(r => bx < r[0] + r[2] + 5 * u && bx + tw > r[0] - 5 * u && by < r[1] + r[3] + 4 * u && by + th > r[1] - 4 * u)) continue; best = [bx, by]; break; }
       if (!best) continue; const [bx, by] = best; taken.push([bx, by, tw, th], [x - 6 * u, y - 6 * u, 12 * u, 12 * u]); c.strokeStyle = "#fff"; c.lineWidth = 4 * u; const ex = clamp(x, bx + 8 * u, bx + tw - 8 * u), ey = y > by + th / 2 ? by + th : by; c.beginPath(); c.moveTo(ex, ey); c.lineTo(x, y); c.stroke(); c.strokeStyle = INK; c.lineWidth = 1.8 * u; c.beginPath(); c.moveTo(ex, ey); c.lineTo(x, y); c.stroke(); c.fillStyle = INK; c.beginPath(); c.arc(x, y, 3 * u, 0, 7); c.fill(); rr(bx, by, tw, th, 8 * u); c.fill(); c.fillStyle = "#fff"; c.fillText(tx, bx + 8 * u, by + th / 2 + 1 * u); }
@@ -335,6 +341,9 @@ export class Stage3D {
     if (d.leash && gr) m.push([d.leash === "taut" ? "taut" : d.leash === "long" ? "long" : "loose", this.p.neck.clone().add(V(0, .12, 0)).lerp(gr, .5).add(V(0, d.leash === "taut" ? 0 : d.leash === "long" ? -.9 : -.2, 0))]);
     this.set.forEach(o => { const p = o.userData.p; if (p.k !== 0 && !m.some(q => q[0] === (p.k || p.n))) m.push([p.k || p.n, o.localToWorld(V(...(p.kp || [0, .3, 0])))]); });
     if (d.bell) m.push(["Bell", V(...d.bell)]); if (d.dog2 && this.dog2) m.push(["dog2", this.dog2.g.position.clone().add(V(0, 1.6, 0))]);
+    /* loptica, frizbi, igračka ili poslastica na podu; ako nema ničega, torbica, da „Što je što” uvijek nešto pokaže */
+    if (!m.length) for (const [n, k] of [["Ball", "Ball"], ["Frisbee", "Frisbee"], ["RopeToy", "RopeToy"], ["Treat#0", "treat"], ["Treat", "treat"]]) if (this.pool[n] && this.pool[n].visible) { m.push([k, this.pool[n].position.clone()]); break; }
+    if (!m.length && P.root.visible && d.person !== "guest") m.push(["pouch", P.b.Hips.localToWorld(P.pouch.clone())]);
     return m.slice(0, 3);
   }
   /* --- petlja i ručno okretanje --- */
