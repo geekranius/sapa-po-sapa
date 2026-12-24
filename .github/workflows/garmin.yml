@@ -22,6 +22,11 @@ jobs:
         run: docker run --rm -v "$PWD/garmin:/app" -w /app "$IMAGE" instinct2
       - name: Izgradnja za sve satove
         run: docker run --rm -v "$PWD/garmin:/app" -w /app --entrypoint /bin/bash "$IMAGE" ./build.sh
+      - name: Slike zaslona iz simulatora
+        run: docker run --rm -v "$PWD/garmin:/app" -w /app --entrypoint /bin/bash "$IMAGE" ./shots.sh instinct2 instinct2s fenix7 venu3
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: garmin-slike, path: garmin/bin/shots, if-no-files-found: ignore }
       - uses: actions/upload-artifact@v4
         with: { name: garmin-kliker, path: garmin/bin/*.prg }
   release:

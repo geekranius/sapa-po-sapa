@@ -33,7 +33,8 @@ class Clicker {
     }
 
     function start() as Void {
-        watchSound = Application.Storage.getValue("watchSound") == true;
+        var saved = Application.Storage.getValue("watchSound");
+        watchSound = saved instanceof Boolean && saved;
         if (!watchSound) { send("hi"); }
         _timer = new Timer.Timer();
         (_timer as Timer.Timer).start(method(:tick), 1000, true);
@@ -85,9 +86,10 @@ class Clicker {
         if (code == Communications.BLE_CONNECTION_UNAVAILABLE || code == Communications.BLE_HOST_TIMEOUT || code == Communications.BLE_SERVER_TIMEOUT) { return NO_PHONE; }
         if (code != 200 || !(data instanceof Dictionary)) { return OFF; }
         var r = (data as Dictionary)["r"];
-        if ("late".equals(r)) { return LATE; }
-        if ("nooff".equals(r)) { return NO_IS_OFF; }
-        return "ok".equals(r) ? READY : OFF;
+        if (!(r instanceof String)) { return OFF; }
+        if (r.equals("late")) { return LATE; }
+        if (r.equals("nooff")) { return NO_IS_OFF; }
+        return r.equals("ok") ? READY : OFF;
     }
 
     /* uvijek ista visina i trajanje; DA visoko i kratko, NE dublje i dulje */

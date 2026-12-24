@@ -21,8 +21,8 @@ class ClickerView extends WatchUi.View {
 
         var sub = WatchUi has :getSubscreen ? WatchUi.getSubscreen() : null;
         if (sub != null) {
-            var cx = sub.x + sub.width / 2, cy = sub.y + sub.height / 2;
-            dc.fillCircle(cx, cy, sub.width / 2);
+            var r = (sub.width as Number) / 2, cx = (sub.x as Number) + r, cy = (sub.y as Number) + r;
+            dc.fillCircle(cx, cy, r);
             dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
             dc.drawText(cx, cy, Graphics.FONT_MEDIUM, str(Rez.Strings.Yes), Graphics.TEXT_JUSTIFY_CENTER | mid);
             dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
