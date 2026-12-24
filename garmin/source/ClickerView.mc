@@ -12,33 +12,42 @@ class ClickerView extends WatchUi.View {
         _clicker = clicker;
     }
 
+    /* svi natpisi: [tekst, font, x, y sredine, poravnanje]; Tests.mc provjerava da se ne preklapaju i da stanu na zaslon */
+    static function layout(w as Number, h as Number, sub as Array<Number>?, yes as String, no as String, title as String, status as String) as Array<Array> {
+        var c = Graphics.TEXT_JUSTIFY_CENTER;
+        var items = [
+            sub != null ? [yes, Graphics.FONT_MEDIUM, sub[0], sub[1], c] : [yes, Graphics.FONT_MEDIUM, w * 90 / 100, h * 27 / 100, Graphics.TEXT_JUSTIFY_RIGHT],
+            [no, Graphics.FONT_MEDIUM, w * 15 / 100, h * 82 / 100, Graphics.TEXT_JUSTIFY_LEFT],
+            [title, Graphics.FONT_LARGE, sub != null ? w * 33 / 100 : w / 2, h * 42 / 100, c]
+        ] as Array<Array>;
+        var cut = status.find("\n");
+        items.add([cut == null ? status : status.substring(0, cut), Graphics.FONT_XTINY, w / 2, h * 58 / 100, c]);
+        if (cut != null) { items.add([status.substring(cut + 1, status.length()), Graphics.FONT_XTINY, w / 2, h * 68 / 100, c]); }
+        return items;
+    }
+    /* okrugli prozorčić Instincta: [x sredine, y sredine, polumjer] */
+    static function window() as Array<Number>? {
+        var sub = WatchUi has :getSubscreen ? WatchUi.getSubscreen() : null;
+        if (sub == null) { return null; }
+        var r = (sub.width as Number) / 2;
+        return [(sub.x as Number) + r, (sub.y as Number) + r, r];
+    }
+
     function onUpdate(dc as Graphics.Dc) as Void {
-        var w = dc.getWidth(), h = dc.getHeight(), mid = Graphics.TEXT_JUSTIFY_VCENTER;
-        var now = _clicker.flash(), yes = now.equals("yes"), no = now.equals("no");
+        var now = _clicker.flash(), sub = window();
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
         dc.clear();
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-
-        var sub = WatchUi has :getSubscreen ? WatchUi.getSubscreen() : null;
-        if (sub != null) {
-            var r = (sub.width as Number) / 2, cx = (sub.x as Number) + r, cy = (sub.y as Number) + r;
-            dc.fillCircle(cx, cy, r);
-            dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
-            dc.drawText(cx, cy, Graphics.FONT_MEDIUM, str(Rez.Strings.Yes), Graphics.TEXT_JUSTIFY_CENTER | mid);
-            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-        } else {
-            dc.drawText(w * 0.90, h * 0.27, Graphics.FONT_MEDIUM, str(Rez.Strings.Yes), Graphics.TEXT_JUSTIFY_RIGHT | mid);
+        if (sub != null) { dc.fillCircle(sub[0], sub[1], sub[2]); }
+        var title = now.equals("yes") ? Rez.Strings.Yes : (now.equals("no") ? Rez.Strings.No : Rez.Strings.Title);
+        var items = layout(dc.getWidth(), dc.getHeight(), sub, str(Rez.Strings.Yes), str(Rez.Strings.No), str(title), status());
+        for (var i = 0; i < items.size(); i++) {
+            var t = items[i];
+            dc.setColor(i == 0 && sub != null ? Graphics.COLOR_BLACK : Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+            dc.drawText(t[2] as Number, t[3] as Number, t[1] as Graphics.FontDefinition, t[0] as String, (t[4] as Number) | Graphics.TEXT_JUSTIFY_VCENTER);
         }
-        dc.drawText(w * 0.14, h * 0.79, Graphics.FONT_MEDIUM, str(Rez.Strings.No), Graphics.TEXT_JUSTIFY_LEFT | mid);
-
-        var x = sub != null ? w * 0.33 : w * 0.5;
-        dc.drawText(x, h * 0.40, Graphics.FONT_LARGE, str(yes ? Rez.Strings.Yes : (no ? Rez.Strings.No : Rez.Strings.Title)), Graphics.TEXT_JUSTIFY_CENTER | mid);
-        lines(dc, w / 2, h * 0.60, status());
     }
 
-    private function lines(dc as Graphics.Dc, x as Numeric, y as Numeric, text as String) as Void {
-        dc.drawText(x, y, Graphics.FONT_XTINY, text, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
-    }
     private function status() as String {
         if (System.getTimer() - ClickerDelegate.backAt < 2500) { return str(Rez.Strings.Again); }
         if (_clicker.watchSound) { return str(Rez.Strings.BeepOn); }

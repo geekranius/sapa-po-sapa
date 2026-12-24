@@ -18,8 +18,9 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - name: Testovi u simulatoru (Instinct 2)
-        run: docker run --rm -v "$PWD/garmin:/app" -w /app "$IMAGE" instinct2
+      - name: Testovi u simulatoru (svaki oblik zaslona)
+        run: |
+          r=0; for d in instinct2 instinct2s instinct3amoled45mm fenix7 venu3 fr55; do echo "== $d"; docker run --rm -v "$PWD/garmin:/app" -w /app "$IMAGE" $d || r=1; done; exit $r
       - name: Izgradnja za sve satove
         run: docker run --rm -v "$PWD/garmin:/app" -w /app --entrypoint /bin/bash "$IMAGE" ./build.sh
       - name: Slike zaslona iz simulatora
