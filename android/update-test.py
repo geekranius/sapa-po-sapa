@@ -40,6 +40,12 @@ try:
     sdk = int(sh("getprop", "ro.build.version.sdk"))
     sh("appops", "set", PKG, "REQUEST_INSTALL_PACKAGES", "allow")
 
+    # mreža emulatora proradi tek koju sekundu nakon pokretanja
+    for _ in range(60):
+        if " 0% packet loss" in sh("ping", "-c", "1", "-W", "2", "10.0.2.2", ok=False): break
+        time.sleep(1)
+    else: print("Upozorenje: emulator ne vidi računalo")
+
     # 1. datoteka koja ne odgovara opisu ne smije se instalirati
     open(props, "w").write(re.sub(r"sha256=\w+", "sha256=" + "0" * 64, good))
     start(); find(r"^New version: "); tap(find(r"^Update now"))
@@ -57,13 +63,14 @@ try:
 
     # 3. nova verzija radi i zna da je najnovija
     time.sleep(3); start()
-    for _ in range(12):
+    w, h = map(int, re.findall(r"(\d+)x(\d+)", sh("wm", "size"))[-1])
+    for _ in range(25):
         hit = [n for n in nodes() if n.get("text") == "Check for a new version"]
         if hit: break
-        sh("input", "swipe", "300", "1000", "300", "200", "150")
+        sh("input", "swipe", str(w // 2), str(h * 3 // 4), str(w // 2), str(h // 4), "200")
     else: raise SystemExit("Nema gumba za provjeru verzije")
     time.sleep(1); tap(find(r"^Check for a new version$")); find(r"^You have the latest version")
     print("OK: nova verzija radi")
 except BaseException:
-    print(adb("logcat", "-d", "-t", "400", "update:V", "AndroidRuntime:E", "PackageInstaller:V", "PackageInstallerSession:V", "*:S", ok=False))
+    print(adb("logcat", "-d", "update:V", "AndroidRuntime:E", "PackageInstaller:V", "PackageInstallerSession:V", "*:S", ok=False))
     raise
