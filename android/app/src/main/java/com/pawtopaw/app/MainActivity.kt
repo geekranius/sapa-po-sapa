@@ -133,11 +133,13 @@ class MainActivity : Activity() {
 
     private fun draw() {
         root.removeAllViews()
-        root.addView(text(getString(R.string.title), 26f, true))
+        root.addView(text(getString(R.string.app_name), 26f, true))
+        root.addView(text(getString(R.string.addon)))
         /* nova verzija stoji na vrhu, inače je broj verzije na dnu */
         val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(8), 0, dp(12)) }; updateBox = box
         updateOnTop = Updater.available(this) != null
         if (updateOnTop) root.addView(box)
+        root.addView(text(getString(R.string.title), 20f, true))
         root.addView(text(getString(R.string.intro)))
         root.addView(button(getString(R.string.open_app)) { startActivity(Intent(this, HandoffActivity::class.java)) })
 
