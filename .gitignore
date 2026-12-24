@@ -10,3 +10,4 @@ tmp-feedback*
 *.jks
 *.keystore
 .env*
+__pycache__/

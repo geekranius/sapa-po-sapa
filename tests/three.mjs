@@ -24,7 +24,9 @@ for (let i = 0; i < 4; i++) { await pg.click("#wForm button[type=submit]"); awai
 await pg.goto(U + "#danas"); await pg.waitForTimeout(3000);
 if (!(await pg.locator("#main canvas.dog3d").count())) errs.push("3D pas se ne prikazuje na početnoj");
 await pg.goto(U + "#trening");
-await pg.waitForFunction(() => document.querySelectorAll("#main img.d3img").length >= 10, null, {timeout: 15000}).catch(() => {});
+// sličice se crtaju tek kad se približe zaslonu, pa prođi kroz popis
+for (let i = 0; i < 24; i++) { await pg.mouse.wheel(0, 700); await pg.waitForTimeout(120); }
+await pg.waitForFunction(() => document.querySelectorAll("#main img.d3img").length >= 15, null, {timeout: 30000}).catch(() => {});
 await pg.waitForTimeout(800);
 const th = await pg.locator("#main img.d3img").count(); if (th < 10) errs.push("premalo 3D sličica: " + th);
 const thInfo = await pg.evaluate(() => { const im = [...document.querySelectorAll("#main img.d3img")], src = im.map(i => i.src); return {n: im.length, loaded: im.filter(i => i.complete && i.naturalWidth > 0).length, uniq: new Set(src).size}; });

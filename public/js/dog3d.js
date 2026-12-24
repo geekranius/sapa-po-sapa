@@ -9,7 +9,7 @@ import { clone as skClone } from "three/addons/utils/SkeletonUtils.js";
 const W0 = 240, H0 = 156;
 const MODELS = {shiba: "/models/shiba.glb", husky: "/models/husky.glb"};
 const cache = {};
-const loadModel = k => cache[k] ||= new GLTFLoader().loadAsync(MODELS[k]).then(g => {
+export const loadModel = k => cache[k] ||= new GLTFLoader().loadAsync(MODELS[k]).then(g => {
   g.animations.forEach(c => { c.tracks = c.tracks.filter(t => !t.name.endsWith(".scale")); });
   g.scene.traverse(o => { if (o.isMesh) o.geometry = soften(o.geometry); });
   return g;
@@ -34,7 +34,7 @@ export const hasWebGL = (() => { let r = null; return () => { if (r !== null) re
 
 /* ---------- izgled ---------- */
 const NORDIC = new Set(["fluffy", "giant"]);
-function modelFor(L) {
+export function modelFor(L) {
   if (L.model) return L.model;
   if (NORDIC.has(L.build) || (L.build === "athletic" && L.coat === "fluffy")) return "husky";
   return "shiba";
@@ -54,7 +54,7 @@ const hx = c => new THREE.Color(c || "#b07a45");
 const lighten = (c, k) => hx(c).lerp(new THREE.Color("#ffffff"), k);
 
 /* ---------- mekani crtani izgled: rubno svjetlo (obris svjetla oko tijela) i blago „toon” sjenčanje ---------- */
-function stylize(m) {
+export function stylize(m) {
   const prev = m.onBeforeCompile, key = m.customProgramCacheKey ? m.customProgramCacheKey.bind(m) : () => "";
   m.onBeforeCompile = (sh, r) => {
     if (prev) prev.call(m, sh, r);
@@ -70,7 +70,7 @@ function stylize(m) {
   return m;
 }
 const OUTLINE = new Map();
-function outlineMat(color) {
+export function outlineMat(color) {
   const k = color.getHexString(); if (OUTLINE.has(k)) return OUTLINE.get(k);
   const m = new THREE.MeshBasicMaterial({color, side: THREE.BackSide});
   m.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace("#include <skinning_vertex>", "#include <skinning_vertex>\n transformed += normalize(objectNormal) * .018;")
@@ -122,7 +122,7 @@ function solve2(a, b, J, T, bendForward) {
   return new THREE.Vector3(J.x, J.y + a * Math.sin(ang), J.z + a * Math.cos(ang));
 }
 const _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _v = new THREE.Vector3(), _v2 = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
-function aimBone(bone, worldTarget) {   // okreni kost tako da joj os Y gleda prema točki (u svijetu)
+export function aimBone(bone, worldTarget) {   // okreni kost tako da joj os Y gleda prema točki (u svijetu)
   bone.updateMatrixWorld(true);
   const p = bone.getWorldPosition(new THREE.Vector3()), wq = bone.getWorldQuaternion(new THREE.Quaternion());
   const cur = Y.clone().applyQuaternion(wq), want = worldTarget.clone().sub(p).normalize();
@@ -131,7 +131,7 @@ function aimBone(bone, worldTarget) {   // okreni kost tako da joj os Y gleda pr
   bone.quaternion.copy(pq.invert().multiply(nq)); bone.updateMatrixWorld(true);
 }
 function rotLocal(bone, axis, deg) { bone.quaternion.multiply(_q.setFromAxisAngle(axis, deg * Math.PI / 180)); bone.updateMatrixWorld(true); }
-function rotWorld(bone, axis, deg) {   // okretanje oko osi zadane u svijetu
+export function rotWorld(bone, axis, deg) {   // okretanje oko osi zadane u svijetu
   const wq = bone.getWorldQuaternion(new THREE.Quaternion()), r = new THREE.Quaternion().setFromAxisAngle(axis, deg * Math.PI / 180);
   const pq = bone.parent.getWorldQuaternion(new THREE.Quaternion()).invert();
   bone.quaternion.copy(pq.multiply(r.multiply(wq))); bone.updateMatrixWorld(true);
@@ -145,9 +145,15 @@ export class Rig {
     this.root.traverse(o => { if (o.isBone) this.bones[o.name.replace(/\./g, "")] = o; if (o.isMesh) { o.frustumCulled = false; } });
     this.rest = {}; for (const [k, b] of Object.entries(this.bones)) this.rest[k] = {q: b.quaternion.clone(), p: b.position.clone()};
     this.root.updateMatrixWorld(true); this.restBox = new THREE.Box3().setFromObject(this.root);
-    this.mixer = new THREE.AnimationMixer(this.root); this.clips = {};
+    this.mixer = new THREE.AnimationMixer(this.root); this.findTip(); this.clips = {};
     gltf.animations.forEach(c => this.clips[c.name] = c);
     this.applyLook(L);
+  }
+  /* vrh njuške, usta i tjeme u koordinatama kosti glave: najisturenija točka mreže u početnoj pozi */
+  findTip() {
+    const h = this.bones.Head, v = new THREE.Vector3(), best = new THREE.Vector3(0, 0, -1e9), hp = h.getWorldPosition(new THREE.Vector3());
+    this.root.traverse(o => { if (!o.isSkinnedMesh) return; o.skeleton.update(); const P = o.geometry.attributes.position; for (let i = 0; i < P.count; i++) { o.getVertexPosition(i, v).applyMatrix4(o.matrixWorld); if (v.z > best.z) best.copy(v); } });
+    const L = p => h.worldToLocal(p); this.tip = {nose: L(best.clone()), mouth: L(new THREE.Vector3(0, best.y - .16, best.z - .1)), top: L(new THREE.Vector3(0, hp.y + .55, hp.z))};
   }
   applyLook(L) {
     this.L = L; const pr = PROP[L.build] || PROP.medium, pat = new Set(String(L.pattern || "solid").split("+"));
@@ -269,6 +275,23 @@ export class Rig {
       const sho = this.wpos("FrontUpperLegL"); this.legFront("L", new THREE.Vector3(sho.x + .05, sho.y - (this.len.fa + this.len.fb) * .35 * S.y, sho.z + (this.len.fa + this.len.fb) * .62 * S.z));
       rotWorld(this.bones.IKFrontLegL, X, -40); rotWorld(B.Head, X, 8);
       return;
+    } else if (kind === "up") {   // prednje šape na povišenju
+      tilt(-17, .16, -.05);
+      for (const s of ["L", "R"]) {
+        const sho = this.wpos("FrontUpperLeg" + s), ikb = this.wpos("IKBackLeg" + s), lo = this.wpos("BackLowerLeg" + s);
+        this.legFront(s, new THREE.Vector3(sho.x, fy + .33, sho.z + .16 * S.z)); this.legBack(s, ikb, lo);
+      }
+      rotWorld(B.Neck1, X, 8);
+    } else if (kind === "sniff") {   // njuška tik iznad tla
+      tilt(9, -.1, 0);
+      for (const s of ["L", "R"]) { const sho = this.wpos("FrontUpperLeg" + s), ikb = this.wpos("IKBackLeg" + s), lo = this.wpos("BackLowerLeg" + s); this.legFront(s, new THREE.Vector3(sho.x, fy, sho.z + .12 * S.z)); this.legBack(s, ikb, lo); }
+      rotWorld(B.Neck1, X, 62); rotWorld(B.Head, X, -8);
+    } else if (kind === "side") {   // leži na boku: cijelo tijelo i šape okrenuti oko uzdužne osi
+      const Z = new THREE.Vector3(0, 0, 1), piv = this.wpos("Body"), q = new THREE.Quaternion().setFromAxisAngle(Z, -80 * Math.PI / 180), drop = piv.y - .4 * S.x;
+      const feet = Object.keys(B).filter(k => k.startsWith("IK")).map(k => [k, this.wpos(k).sub(piv).applyQuaternion(q).add(piv).add(new THREE.Vector3(0, -drop, 0)), B[k].getWorldQuaternion(new THREE.Quaternion()).premultiply(q)]);
+      rotWorld(B.Body, Z, -80); B.Body.position.copy(B.Body.parent.worldToLocal(piv.clone().add(new THREE.Vector3(0, -drop, 0)))); B.Body.updateMatrixWorld(true);
+      for (const [k, w, wq] of feet) { this.placeFoot(k, w); B[k].quaternion.copy(B[k].parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(wq)); B[k].updateMatrixWorld(true); }
+      if (B.Head) rotWorld(B.Head, Z, 14);
     }
   }
   snapshotClip(name, dur = 2.4) {   // trenutna poza → isječak s disanjem i mahanjem repom
@@ -285,13 +308,13 @@ export class Rig {
   }
   buildPoses() {
     this.root.updateMatrixWorld(true); this.measure();
-    for (const k of ["sit", "down", "bow", "paw"]) { this.makePose(k); this.clips["P_" + k] = this.snapshotClip("P_" + k); }
+    for (const k of ["sit", "down", "bow", "paw", "up", "side", "sniff"]) { this.makePose(k); this.clips["P_" + k] = this.snapshotClip("P_" + k); }
     this.resetPose(); this.mixer.stopAllAction(); this.actions = {}; this.cur = null;
     this.earQ = this.earOffsets(); this.earOn = false;
   }
   action(name) { return this.actions[name] ||= this.mixer.clipAction(this.clips[name]); }
   play(pose, fade = .55) {
-    const map = {stand: "Idle", walk: "Walk", run: "Gallop", sniff: "Idle_2_HeadLow", sit: "P_sit", down: "P_down", bow: "P_bow", paw: "P_paw", eat: "Eating"};
+    const map = {stand: "Idle", walk: "Walk", run: "Gallop", sniff: "P_sniff", sit: "P_sit", down: "P_down", bow: "P_bow", paw: "P_paw", up: "P_up", side: "P_side", eat: "Eating"};
     const name = map[pose] || "Idle"; if (!this.clips[name]) return;
     const a = this.action(name); if (this.cur === a) return;
     a.reset().setEffectiveWeight(1).fadeIn(this.cur ? fade : 0).play();
@@ -312,7 +335,7 @@ export class Rig {
     this.tt = (this.tt || 0) + dt;
     const low = t !== "sickle" && t !== "plume", wag = Math.sin(this.tt * (this.cur && /Gallop/.test(this.cur.getClip().name) ? 13 : 8)) * (low ? .32 : .22);
     const body = this.root.getWorldQuaternion(new THREE.Quaternion()), cn = this.cur ? this.cur.getClip().name : "";
-    const rest = /P_(sit|down|paw)/.test(cn);
+    const rest = /P_(sit|down|paw|side)/.test(cn);
     const segs = rest ? (low ? [[-.55, -.83], [-.3, -.95], [-.35, -.94]] : [[.3, -.95], [.7, -.7], [.8, .2]])
       : low ? [[-.62, -.78], [-.84, -.54], [-.86, -.5]] : [[.55, -.83], [.9, -.3], [.6, .75]];
     let prev = B.Tail1;
@@ -395,8 +418,8 @@ export class Dog3D {
   project(v) { const p = v.clone().project(this.cam); return [(p.x + 1) / 2 * W0, (1 - p.y) / 2 * H0]; }
   points() {
     if (!this.rig) return null; const B = this.rig.bones, h = B.Head.getWorldPosition(new THREE.Vector3());
-    const nose = B.Head.localToWorld(new THREE.Vector3(0, .05, .55)), top = B.Head.localToWorld(new THREE.Vector3(0, .45, 0));
-    return {nose: this.project(nose), top: this.project(top), head: this.project(h), mouth: this.project(B.Head.localToWorld(new THREE.Vector3(0, -.12, .45))), ground: this.project(new THREE.Vector3(h.x, 0, h.z))[1]};
+    const T = this.rig.tip, nose = B.Head.localToWorld(T.nose.clone()), top = B.Head.localToWorld(T.top.clone());
+    return {nose: this.project(nose), top: this.project(top), head: this.project(h), mouth: this.project(B.Head.localToWorld(T.mouth.clone())), ground: this.project(new THREE.Vector3(h.x, 0, h.z))[1]};
   }
   renderNow() { if (!this.rig) return; this.renderer.render(this.scene, this.cam); this.pts = this.points(); }
   step(dt) { if (this.rig) { this.rig.update(dt); this.renderNow(); } }
@@ -439,31 +462,12 @@ export function thumb(look, pose = "stand", w = 360) {
   while (thumbs.size > 120) thumbs.delete(thumbs.keys().next().value);   // ogranicena predmemorija slika poza
   return p;
 }
-/* Sličica vježbe: 3D pas u pozi iz stvarnog koraka + scena (vlasnik, ruka, rekviziti, poslastica, oblačić). */
-let sceneShot = null;
+/* Sličica vježbe: najjasniji korak na 3D pozornici (stage3d.js) */
 export async function skillThumb(look, skill, w = 360) {
   if (!skill) return null;
-  const ww = w || 360, key = JSON.stringify(["sk", look, skill.id, ww]);
-  if (thumbs.has(key)) return thumbs.get(key);
-  const p = queue = queue.then(async () => {
-    const scene = await import("./scene.js");
-    const frames = scene.skillFrames(skill), i = scene.pickFrame(skill, frames), pose = frames[i][0];
-    if (!sceneShot) sceneShot = new Dog3D(document.createElement("div"), {offscreen: true, keep: true, look, scale: scene.SCALE});
-    if (JSON.stringify(sceneShot.o.look) !== JSON.stringify(look) || sceneShot.o.scale !== scene.SCALE) { sceneShot.o.look = look; sceneShot.o.scale = scene.SCALE; sceneShot.loadP = sceneShot.load(); }
-    const res = await sceneShot.poseCanvas(pose, ww); if (!res) return null;
-    const layers = scene.staticScene(skill, frames, look, i, res.pts);
-    const h = Math.round(ww * H0 / W0), cv = document.createElement("canvas"); cv.width = ww; cv.height = h;
-    const ctx = cv.getContext("2d");
-    const svgImg = src => new Promise((resolve, reject) => { const im = new Image(); im.onload = () => resolve(im); im.onerror = reject; im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 156" width="${ww}" height="${h}">${src}</svg>`); });
-    const draw = async src => { if (!src) return; try { ctx.drawImage(await svgImg(src), 0, 0, ww, h); } catch (e) {} };
-    await draw(layers.back);
-    ctx.drawImage(res.canvas, scene.DX * (ww / 240), 0, ww, h);
-    await draw(layers.front);
-    return cv.toDataURL("image/png");
-  }).catch(() => null);
-  thumbs.set(key, p);
-  while (thumbs.size > 120) thumbs.delete(thumbs.keys().next().value);
-  return p;
+  const [st, sc] = await Promise.all([import("./stage3d.js"), import("./scene.js")]), frames = sc.skillFrames(skill);
+  let who = 0; try { who = JSON.parse(localStorage.getItem("sapa.trainer") || "0") || 0; } catch (e) {}
+  return st.stepShot(skill, frames, look, sc.pickFrame(skill, frames), w, Math.round(w * .65), true, who);
 }
 export const stopAll = () => LIVE.forEach(d => { if (!d.o.offscreen && !d.host.isConnected) d.stop(); });
 window.stopDog3d = stopAll;

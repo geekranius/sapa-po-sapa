@@ -5,7 +5,7 @@
 import fs from "node:fs"; import vm from "node:vm"; import path from "node:path"; import { fileURLToPath } from "node:url";
 import { walkData, DATA_SKIP, isText, hash } from "../public/js/i18n-core.js";
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
-export const DATA_FILES = ["public/js/data.js", "public/js/data-play.js", "public/js/data-breeds.js"];
+export const DATA_FILES = ["public/js/data.js", "public/js/data-play.js", "public/js/data-more.js", "public/js/data-breeds.js"];
 export function loadD() {
   const ctx = vm.createContext({console}); ctx.window = ctx;
   for (const f of DATA_FILES) vm.runInContext(fs.readFileSync(path.join(root, f), "utf8"), ctx, {filename: f});

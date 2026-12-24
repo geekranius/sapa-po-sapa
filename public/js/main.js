@@ -6,7 +6,7 @@ import { openAvatar } from "./views/avatar.js";
 import * as SY from "./sync.js";
 import { startCalendar } from "./gcal.js";
 import { sysShare } from "./share.js";
-import { vTrening, trainEvents, socToggle, openSkill, startSession, openProblem, vProblemi, sessAttach, inSession } from "./views/train.js";
+import { vTrening, trainEvents, socToggle, openSkill, startSession, openProblem, vProblemi, sessAttach, inSession, setTQ } from "./views/train.js";
 import { vZnanje, znanjeEvents, setQ, doSearch, openArt, vNovosti, newsEvents, loadNews, vNapredak, vTrener, bindChat, vIzvori, checkAch, progressText } from "./views/learn.js";
 import { vSetnja, bindWalk, walkEvents, walkAttach, openWalk, resumeIfActive, walking } from "./views/walk.js";
 import { vHrana, bindHrana, careEvents, mealSheet, vZdravlje, bindZdravlje, vKarta, bindKarta, vPodsjetnici, bindPodsjetnici } from "./views/care.js";
@@ -83,6 +83,9 @@ function dogMenu() {
 /* 3D pas: učitava se u pozadini; dok se ne učita (ili bez WebGL-a) prikazuje se 2D crtež */
 const GL = (() => { try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")) && local.get("dog2d", false) !== true; } catch (e) { return false; } })();
 let D3 = null; const d3p = GL ? import("./dog3d.js").then(m => (D3 = m)).catch(() => null) : Promise.resolve(null);
+window.HAS3D = GL;
+const nearIO = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { nearIO.unobserve(e.target); const f = e.target._near; e.target._near = null; f && f(); } }), {rootMargin: "500px 0px"}) : null;
+const nearView = (el, fn) => { if (!nearIO) return fn(); const t = el.firstElementChild || el; t._near = fn; nearIO.observe(t); };   // .d3t nema vlastiti okvir (display: contents)
 window.makeRig = (host, o) => D3 ? new D3.Dog3D(host, o) : new window.DogRig(host, o);
 window.dog3dReady = () => d3p;
 window.initRigs = root => {
@@ -93,11 +96,14 @@ window.initRigs = root => {
     d3p.then(m => { if (!m || !el.isConnected) return; const old = el._rig; const n = new m.Dog3D(el, Object.assign({}, o, {pose: old.pose, prop: old.prop})); old.stop(); el._rig = n; });
   });
   (root || document).querySelectorAll("[data-d3t]:not([data-d3t-on])").forEach(el => {
-    el.setAttribute("data-d3t-on", "1"); d3p.then(m => { if (!m) return; let o = {}; try { o = JSON.parse(el.dataset.d3t); } catch (e) {}
-      const sk = o.k && window.CORE && window.CORE.SK ? window.CORE.SK[o.k] : null;
-      const p = sk ? m.skillThumb(o.look, sk, o.w || 360) : m.thumb(o.look, o.pose || "stand", o.w || 360);
-      p.then(u => { if (u && el.isConnected) el.innerHTML = `<img class="dog d3img ${o.cls || ""}" src="${u}" alt="${(o.label || "Ilustracija psa").replace(/"/g, "")}">`; }); });
+    el.setAttribute("data-d3t-on", "1"); let o = {}; try { o = JSON.parse(el.dataset.d3t); } catch (e) {}
+    const sk = o.k && window.CORE && window.CORE.SK ? window.CORE.SK[o.k] : null;
+    const go = () => d3p.then(m => { if (!m || !el.isConnected) return; const p = sk ? m.skillThumb(o.look, sk, o.w || 360) : m.thumb(o.look, o.pose || "stand", o.w || 360);
+      p.then(u => { if (u && el.isConnected) el.innerHTML = `<img class="dog d3img ${sk ? "sk3" : ""} ${o.cls || ""}" src="${u}" alt="${(o.label || "Ilustracija psa").replace(/"/g, "")}">`; }); });
+    if (sk) nearView(el, go); else go();   // slike vježbi crtaju se tek kad se približe zaslonu
   });
+  (root || document).querySelectorAll("[data-shot]:not([data-shot-on])").forEach(el => { el.setAttribute("data-shot-on", "1"); if (!GL) return; const [id, i] = el.dataset.shot.split(":"), sk = window.CORE.SK[id];
+    nearView(el, () => import("./stage3d.js").then(m => m.stepShot(sk, sk.a, D.lookFor(dog()), +i, 360, 240, false, local.get("trainer", 0))).then(u => { if (u && el.isConnected) el.innerHTML = `<img src="${u}" alt="">`; }).catch(() => {})); });
 };
 window.addEventListener("online", () => hubFlush()); setTimeout(() => { hubFlush(); usageFlush(); }, 4000);
 /* Garmin: nove šetnje sa sata pri otvaranju, povratku na zaslon i kad se vrati internet (najviše svakih 15 min) */
@@ -108,7 +114,7 @@ window.APP = { render: () => render(true), pendingAttach: null };
 
 /* ---------- događaji ---------- */
 document.addEventListener("click", e => {
-  const el = e.target.closest("[data-go],[data-skill],[data-start],[data-prob],[data-art],[data-close],[data-seg],[data-cat],[data-enr],[data-acat],[data-ntype],[data-walk],[data-wq],[data-food],[data-meal],[data-meal-plan],[data-meal-new],[data-vet],[data-vet-new],[data-rem],[data-day],[data-view],[data-share-media],[data-ytlink],[data-yt],[data-chal],[data-progcard],[data-achcard],[data-copy],[data-consent],[data-avatar]");
+  const el = e.target.closest("[data-go],[data-skill],[data-start],[data-prob],[data-art],[data-close],[data-seg],[data-cat],[data-tf],[data-tprog],[data-enr],[data-acat],[data-ntype],[data-walk],[data-wq],[data-food],[data-meal],[data-meal-plan],[data-meal-new],[data-vet],[data-vet-new],[data-rem],[data-day],[data-view],[data-share-media],[data-ytlink],[data-yt],[data-chal],[data-progcard],[data-achcard],[data-copy],[data-consent],[data-avatar]");
   if (!el || el.tagName === "INPUT") return;
   const ds = el.dataset;
   if (ds.go) { location.hash = "#" + ds.go; return; }
@@ -158,7 +164,7 @@ async function ytLink(key) {
   const m = save({c:"media", kind:"yt", yt: id, note: v.n || "", at: Date.now(), dog: dog().id, ctx: key});
   routeAttach(key, [m.id]); toast("check", "YouTube video dodan");
 }
-document.addEventListener("input", e => { if (e.target.id === "q") setQ(e.target.value); });
+document.addEventListener("input", e => { if (e.target.id === "q") setQ(e.target.value); else if (e.target.id === "tq") setTQ(e.target.value); });
 document.addEventListener("focusout", () => setTimeout(() => { if (pendingRender && !$("#main").contains(document.activeElement)) render(true); }, 50));
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !closeTopBox() && sheetOpen()) closeSheet(); });
 window.addEventListener("popstate", onBack);

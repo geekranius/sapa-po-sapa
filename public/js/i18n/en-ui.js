@@ -1260,5 +1260,6 @@ export default {
   "Uspjeh je ispod 60%. Malo olakšaj zadatak; cilj je 8 od 10.": "Success is below 60%. Make the task a little easier; the goal is 8 out of 10.",
   "Nekoliko dana pauze. Kratka sesija od 3 minute vraća ritam; počni nečim što pas zna.": "A few days off. A short 3-minute session brings the rhythm back; start with something your dog knows.",
   "Obrisati sve podatke s ovog uređaja (pse, napredak, fotografije, prijavu i postavke)? Ostali uređaji i Google Drive kućanstva ostaju netaknuti; pri ponovnom spajanju na isto kućanstvo podaci se vrate. Za brisanje psa svima koristi „Obriši psa”.": "Delete all data from this device (dogs, progress, photos, sign-in and settings)? Other devices and the household’s Google Drive stay untouched; when you reconnect to the same household the data comes back. To delete a dog for everyone, use “Delete dog”.",
-  "je obavezna jer objavu radiš za nagradu; ako mreža nudi oznaku „Plaćeno partnerstvo”, uključi i nju.": "is required because you’re posting for a reward; if the network offers a “Paid partnership” label, turn that on too."
+  "je obavezna jer objavu radiš za nagradu; ako mreža nudi oznaku „Plaćeno partnerstvo”, uključi i nju.": "is required because you’re posting for a reward; if the network offers a “Paid partnership” label, turn that on too.",
+  "Trikovi": "Tricks"
 };
