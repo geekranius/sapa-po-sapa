@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Šapa po šapa</string>
+    <string name="app_name">Paw to Paw Suputnik</string>
+    <string name="icon_name">Suputnik</string>
+    <string name="addon">Dodatak za Android uz Šapa po šapa (Paw to Paw). Radi ono što glavna aplikacija ne može u pozadini: prepoznaje šetnje, sluša pucnjavu i klika tipkama za glasnoću.</string>
     <string name="title">Prepoznavanje šetnje</string>
     <string name="intro">Kad hodaš 5 minuta ili dulje, aplikacija pita jesi li u šetnji sa psom. Ako kažeš da, snima šetnju GPS-om i zatim je dodaje u Šapa po šapa. Koraci i lokacija ostaju na ovom mobitelu.</string>
     <string name="auto">Automatski prepoznaj šetnju</string>
