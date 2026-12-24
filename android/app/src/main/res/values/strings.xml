@@ -75,5 +75,13 @@
     <string name="clk_test">Click</string>
     <string name="clk_on">Clicker is ready</string>
     <string name="clk_on_text">A volume button is a click</string>
-    <string-array name="clk_sounds"><item>Classic clicker</item><item>Button clicker</item><item>Soft clicker</item><item>Ballpoint pen</item><item>Tongue click</item><item>Wood click</item><item>Low tone</item><item>Bell</item><item>Short whistle</item></string-array>
+    <string-array name="clk_sounds"><item>Classic clicker</item><item>Button clicker</item><item>Soft clicker</item><item>Ballpoint pen</item><item>Tongue click</item><item>Wood click</item><item>Low tone</item><item>Bell</item><item>Short whistle</item><item>High click</item><item>Chirp</item><item>Squeaky toy</item><item>Piercing peep</item><item>Trilling whistle</item><item>Two high notes</item><item>Kissing sound</item><item>Water drop</item><item>Marimba</item><item>Low “uh-uh”</item><item>Dull knock</item><item>Short hum</item></string-array>
+    <string name="clk_yes">YES</string>
+    <string name="clk_no">NO</string>
+    <string name="clk_on_two">Volume up is YES, volume down is NO</string>
+    <string name="clk_two">Two clickers: volume up is YES, volume down is NO</string>
+    <string name="clk_two_intro">YES always means a treat. NO calmly says: no treat this time, try again. NO is not a punishment and is only for exercises your dog already knows.</string>
+    <string name="clk_sound_yes">Sound for YES: %1$s (tap to change)</string>
+    <string name="clk_sound_no">Sound for NO: %1$s (tap to change)</string>
+    <string name="clk_volume_no">Volume for NO (compared with YES)</string>
 </resources>

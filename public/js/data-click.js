@@ -1,4 +1,4 @@
-/* Vježbe s klikerom: 21 vježba, tri programa, cilj i članak. Kliker u aplikaciji: clicker.js i views/clicker.js.
+/* Vježbe s klikerom: 22 vježbe, tri programa, cilj i članak. Kliker u aplikaciji: clicker.js i views/clicker.js.
    Koraci su vlastiti opis općepoznatih metoda (hvatanje, oblikovanje, meta), bez sile. Prostorne upute za 3D prizor: stage-plan.js. */
 D.cats.push("Kliker");
 
@@ -223,6 +223,17 @@ D.skills.push(
  tips:["Ukoči li se neki pas ili zareži oko hrane, vježbajte odvojeno i potraži trenera koji radi bez sile"],
  a:[["sit","","none","","Svaki pas ima svoju prostirku"],["sit","","none","Rex!","Reci ime psa koji je na redu"],["paw","","none","Klik!","Klik za psa koji radi"],["sit","","nose","","Nagrada za obojicu"]]},
 
+{id:"klne",name:"DA i NE: probaj ponovno, bez kazne",en:"no reward marker gentle try again",cat:"Kliker",pose:"stand",prop:"",minW:16,diff:3,req:["klupoznaj","kluhvati"],
+ why:"DA kaže: to je to, nagrada stiže. NE mirno kaže: ovaj put bez nagrade, probaj ponovno. Radi samo kod vježbi koje pas već zna.",
+ gear:"Kliker s uključenim NE, poslastice, vježba koju pas već zna",
+ levels:[
+  {t:"Što znači NE",s:["Drži poslasticu u zatvorenoj šaci. Pas je gura njuškom: jedan tihi NE i mirno čekaj.","Čim odmakne njušku: DA i nagrada iz druge ruke."],c:"Na NE se sam odmakne 8 od 10 puta",h:"Budi tiši i čekaj dulje. Čim se pas na trenutak smiri: DA."},
+  {t:"Odmah nova prilika",s:["Zatraži poznatu vježbu, npr. sjedi. Pogriješi li pas, jedan NE i dvije sekunde tišine.","Zatraži opet, malo lakše. Uspije: DA i nagrada."],c:"Nakon NE idući pokušaj uspije 8 od 10 puta",h:"Dva NE zaredom znače da je preteško. Olakšaj i završi s DA."},
+  {t:"U svakodnevici",s:["Pas krene prema tvom tanjuru na stolu: jedan NE.","Zastane ili te pogleda: DA i nagrada daleko od stola."],c:"Zastane na prvi NE 8 od 10 puta",h:"Makni ono što ga mami dalje i vježbaj s manje zanimljivim stvarima."}],
+ mistakes:["NE dok pas uči nešto novo: tada greške samo prešuti","Više NE zaredom ili ljutit glas"],
+ tips:["Na svaki NE neka dođe barem pet DA","Spusti li pas uši, liže njušku ili odlazi, isključi NE i radi samo s DA","Opasnost na cesti nije trenutak za NE: tada zovi psa i drži povodac"],
+ a:[["stand","","far","Sjedi","Zatraži vježbu koju pas već zna"],["stand","","far","NE","Pogriješi? Jedan miran NE"],["sit","","none","DA!","Novi pokušaj uspije: DA"],["sit","","nose","","Nakon DA uvijek nagrada"]]},
+
 {id:"klkraj",name:"Od klika do riječi: kako ugasiti kliker",en:"fade the clicker variable reinforcement",cat:"Kliker",pose:"sit",prop:"",minW:12,diff:2,req:["kluhvati"],
  why:"Kliker je alat za učenje, a ne za cijeli život. Kad pas nešto zna, klik više ne treba, ali nagrade i dalje povremeno stižu.",
  gear:"Vježba koju pas već zna, poslastice, igračka",
@@ -238,7 +249,7 @@ D.skills.push(
 D.goals.push({id:"kliker",name:"Učenje klikerom",skills:["klupoznaj","kluhvati","klmeta","klkosara","klstap","klmir"]});
 
 D.programs.unshift(
- {id:"kliker",name:"Kliker od nule",sub:"Prvi klik, dobar tajming i učenje kroz razmišljanje",weeks:"3–5 tjedana",intro:"Dvije do tri minute, dvaput na dan. Prvo pas upozna zvuk, zatim ti uvježbaš tajming, a onda klikom gradite nova ponašanja bez guranja i mamljenja.",steps:["klupoznaj","kltajming","kluhvati","klmeta","klstap","klmir","klkosara","klkraj"]},
+ {id:"kliker",name:"Kliker od nule",sub:"Prvi klik, dobar tajming i učenje kroz razmišljanje",weeks:"3–5 tjedana",intro:"Dvije do tri minute, dvaput na dan. Prvo pas upozna zvuk, zatim ti uvježbaš tajming, a onda klikom gradite nova ponašanja bez guranja i mamljenja.",steps:["klupoznaj","kltajming","kluhvati","klmeta","klstap","klmir","klkosara","klne","klkraj"]},
  {id:"klikzivot",name:"Kliker u stvarnom životu",sub:"Zvukovi, šetnja, golubovi, veterinar i tablete",weeks:"4–8 tjedana",intro:"Odaberi situaciju koja vas muči i kreni od nje, redoslijed nije važan. Uvijek radite na razmaku i jačini na kojima pas još mirno jede.",steps:["klupoznaj","klzvuk","klkoraci","klgolub","klvaga","klstetoskop","kltableta","kldva"]},
  {id:"kliktrik",name:"Kliker trikovi",sub:"Pet trikova za kišne dane",weeks:"3–6 tjedana",intro:"Trikovi od sitnih pokreta koje je bez klikera teško uhvatiti. Radi samo jedan trik u isto vrijeme i završi dok je pas još željan igre.",steps:["klmeta","klglava","klotirac","kligracke","klvrata","klstraznje"]}
 );
@@ -258,12 +269,17 @@ D.articles.push({id:"kliker", cat:"Temelji", title:"Kliker: kako radi i kako ga 
   "- Hvatanje: klikneš nešto što pas sam napravi, npr. legne.",
   "- Oblikovanje: klikaš sve bolje pokušaje, korak po korak, do cilja.",
   "- Meta: pas nosom ili šapom dotakne predmet koji ga vodi kamo treba.",
+  "## DA i NE",
+  "Uz glavni kliker možeš uključiti i drugi, za NE. DA uvijek znači nagradu. NE znači samo „ovaj put bez nagrade, probaj ponovno”.",
+  "U jednom manjem istraživanju s 27 pasa novu su vježbu bolje naučili psi kojima su greške prešućene nego oni koji su čuli i zvuk za pogrešku. Zato NE čuvaj za ono što pas već zna.",
+  "Psi kratke i visoke zvukove lakše shvaćaju kao poticaj, a duge i duboke kao „ne”. Zato je za DA dobar viši, a za NE dublji i tiši zvuk.",
   "## Koji zvuk odabrati",
+  "Visoki i prodorni zvukovi jače bude pažnju i dobri su vani ili uz buku. Isprobaj ih prvo tiho. Uzbudi li se pas previše, uzmi mekši zvuk.",
   "Kreni od klasičnog klika na pola glasnoće. Trgne li se pas, odaberi „Tihi kliker” ili „Coktanje”. Kad odabereš zvuk, drži se njega: pas uči baš taj zvuk.",
   "Neki psi ne vole nijedan klik. Tada je riječ „Da!” jednako dobar izbor, a za gluhe pse palac gore.",
   "## Kliker u aplikaciji",
   "Otvori Trening → Kliker. Uključi kliker iznad aplikacije pa ga povuci kamo ti paše. Ondje je i način rada za zaključan mobitel.",
-  "Izvori: Karen Pryor Clicker Training, VCA Animal Hospitals i PDSA."]});
+  "Izvori: Karen Pryor Clicker Training, VCA Animal Hospitals i PDSA; o znaku NE i visini zvuka: S. Coren, Psychology Today."]});
 
 /* riječi za pretragu (hrvatski i engleski; ne prikazuju se) i mjesto: k = kod kuće, v = vani */
 Object.assign(D.skillTags, {
@@ -287,8 +303,9 @@ Object.assign(D.skillTags, {
  klvaga:"klikner clicker vaganje težina kilaža weight weigh scale",
  klgluh:"klikner clicker gluh nagluh sluh senior deaf hearing thumb sign",
  kldva:"klikner clicker dva psa drugi pas čopor two dogs second dog multi",
+ klne:"klikner clicker da ne krivo greška pogreška ispravi yes no wrong mistake try again marker stop",
  klkraj:"klikner clicker prestati bez poslastica fade treats stop kraj"});
-D.skillPlace.k += " klupoznaj kltajming kluhvati klmir klmeta klstap klvrata klkosara klotirac klglava klstraznje kligracke klzvuk klstetoskop kltableta klvaga klgluh kldva klkraj";
+D.skillPlace.k += " klupoznaj kltajming kluhvati klmir klmeta klstap klvrata klkosara klotirac klglava klstraznje kligracke klzvuk klstetoskop kltableta klvaga klgluh kldva klne klkraj";
 D.skillPlace.v += " kluhvati kltajming klmeta klstap klkoraci klgolub klkraj klgluh";
 D.webSkill.klupoznaj = D.webSkill.kluhvati = [2, 3];
 

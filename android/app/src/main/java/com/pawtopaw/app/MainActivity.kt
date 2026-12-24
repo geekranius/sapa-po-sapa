@@ -52,10 +52,12 @@ class MainActivity : Activity() {
     }
 
     override fun onNewIntent(i: Intent) { super.onNewIntent(i); setIntent(i); link(i) }
-    /* pawtopaw://clicker?snd=…: isti zvuk koji je odabran u web aplikaciji */
+    /* pawtopaw://clicker?snd=…&no=…: isti zvukovi (DA i NE) koji su odabrani u web aplikaciji */
     private fun link(i: Intent?) {
         val u = i?.data ?: return; if (u.host != "clicker") return; toClicker = true
-        val s = u.getQueryParameter("snd"); if (s != null && ClickerService.SOUNDS.any { it.first == s }) { Store.setClickSound(this, s); ClickerService.send(this, ClickerService.A_SOUND) }
+        val s = u.getQueryParameter("snd"); if (s != null && ClickerService.SOUNDS.any { it.first == s }) Store.setClickSound(this, s)
+        val n = u.getQueryParameter("no"); if (n != null) { val ok = ClickerService.SOUNDS.any { it.first == n }; if (ok) Store.setNoSound(this, n); if (ok || n == "off") Store.setNoOn(this, ok) }
+        ClickerService.send(this, ClickerService.A_SOUND)
     }
 
     override fun onResume() { super.onResume(); draw(); if (toClicker) { toClicker = false; scroll.post { clickerTitle?.let { scroll.smoothScrollTo(0, it.top) } } }; BangAlerts.status(this) { runOnUiThread { if (!isFinishing) draw() } } }
@@ -179,14 +181,8 @@ class MainActivity : Activity() {
             root.postDelayed({ if (!isFinishing) draw() }, 600)
         })
         if (on) root.addView(text(getString(R.string.clk_ready), 16f, true, Color.parseColor("#3C7A3A")))
-        val names = resources.getStringArray(R.array.clk_sounds); val cur = ClickerService.SOUNDS.indexOfFirst { it.first == Store.clickSound(this) }.coerceAtLeast(0)
-        root.addView(button(getString(R.string.clk_sound, names[cur]), main = false) {
-            var pick = cur
-            AlertDialog.Builder(this).setTitle(R.string.clk_sound_title)
-                .setSingleChoiceItems(names, cur) { _, i -> pick = i; preview(ClickerService.SOUNDS[i].second) }
-                .setPositiveButton(android.R.string.ok) { _, _ -> Store.setClickSound(this, ClickerService.SOUNDS[pick].first); ClickerService.send(this, ClickerService.A_SOUND); draw() }
-                .setNegativeButton(android.R.string.cancel, null).show()
-        })
+        val two = Store.noOn(this)
+        root.addView(soundButton(if (two) R.string.clk_sound_yes else R.string.clk_sound, Store.clickSound(this), if (two) Store.noSound(this) else "") { Store.setClickSound(this, it) })
         root.addView(text(getString(R.string.clk_volume), 14f))
         root.addView(SeekBar(this).apply {
             max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC); progress = Store.clickVol(this@MainActivity).let { if (it < 0) am.getStreamVolume(AudioManager.STREAM_MUSIC) else it }; contentDescription = getString(R.string.clk_volume); minimumHeight = dp(48)
@@ -196,8 +192,37 @@ class MainActivity : Activity() {
                 override fun onStopTrackingTouch(s: SeekBar) = preview(ClickerService.res(Store.clickSound(this@MainActivity)))
             })
         })
+        /* drugi kliker: tiša tipka je NE */
+        root.addView(Switch(this).apply {
+            text = getString(R.string.clk_two); textSize = 16f; setTextColor(ink); isChecked = two; setPadding(0, dp(14), 0, dp(6))
+            setOnCheckedChangeListener { _, v -> Store.setNoOn(this@MainActivity, v); ClickerService.send(this@MainActivity, ClickerService.A_SOUND); root.post { draw() } }
+        })
+        root.addView(text(getString(R.string.clk_two_intro), 14f))
+        if (!two) return
+        root.addView(soundButton(R.string.clk_sound_no, Store.noSound(this), Store.clickSound(this)) { Store.setNoSound(this, it) })
+        root.addView(text(getString(R.string.clk_volume_no), 14f))
+        root.addView(SeekBar(this).apply {
+            max = 100; progress = Store.noVol(this@MainActivity); contentDescription = getString(R.string.clk_volume_no); minimumHeight = dp(48)
+            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(s: SeekBar, v: Int, user: Boolean) { if (user) Store.setNoVol(this@MainActivity, v.coerceAtLeast(5)) }
+                override fun onStartTrackingTouch(s: SeekBar) {}
+                override fun onStopTrackingTouch(s: SeekBar) = preview(ClickerService.res(Store.noSound(this@MainActivity)), Store.noVol(this@MainActivity) / 100f)
+            })
+        })
     }
-    private fun preview(res: Int) { MediaPlayer.create(this, res, ClickerService.ATTR, AudioManager.AUDIO_SESSION_ID_GENERATE)?.apply { setOnCompletionListener { it.release() }; start() } }
+    /* izbor zvuka; zvuk drugog klikera nije u popisu, da DA i NE nikad ne zvuče isto */
+    private fun soundButton(label: Int, now: String, other: String, save: (String) -> Unit): Button {
+        val all = resources.getStringArray(R.array.clk_sounds); val ids = ClickerService.SOUNDS.map { it.first }.filter { it != other }
+        val names = ids.map { id -> all[ClickerService.SOUNDS.indexOfFirst { it.first == id }] }.toTypedArray(); val cur = ids.indexOf(now).coerceAtLeast(0)
+        return button(getString(label, names[cur]), main = false) {
+            var pick = cur
+            AlertDialog.Builder(this).setTitle(R.string.clk_sound_title)
+                .setSingleChoiceItems(names, cur) { _, i -> pick = i; preview(ClickerService.res(ids[i])) }
+                .setPositiveButton(android.R.string.ok) { _, _ -> save(ids[pick]); ClickerService.send(this, ClickerService.A_SOUND); draw() }
+                .setNegativeButton(android.R.string.cancel, null).show()
+        }
+    }
+    private fun preview(res: Int, vol: Float = 1f) { MediaPlayer.create(this, res, ClickerService.ATTR, AudioManager.AUDIO_SESSION_ID_GENERATE)?.apply { setVolume(vol, vol); setOnCompletionListener { it.release() }; start() } }
 
     @SuppressLint("MissingPermission")
     private fun addPlace() {

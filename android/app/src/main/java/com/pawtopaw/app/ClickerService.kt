@@ -35,7 +35,8 @@ class ClickerService : Service() {
     private var pool: SoundPool? = null
     private var idle: AudioTrack? = null
     private var lock: PowerManager.WakeLock? = null
-    private var sound = 0
+    private var yes = 0
+    private var no = 0
     private var before = -1   // glasnoća medija prije klikera: vraća se kad se isključi
     private val am by lazy { getSystemService(AUDIO_SERVICE) as AudioManager }
     private val limit = Runnable { finish() }
@@ -46,7 +47,8 @@ class ClickerService : Service() {
         when (i?.action) {
             A_STOP -> { finish(); return START_NOT_STICKY }
             A_CLICK -> { if (session != null) click() else stopSelf(); return START_NOT_STICKY }
-            A_SOUND -> { if (session != null) load() else stopSelf(); return START_NOT_STICKY }
+            A_NO -> { if (session != null) click(true) else stopSelf(); return START_NOT_STICKY }
+            A_SOUND -> { if (session != null) { load(); WalkService.nm(this).notify(N_CLICK, note()) } else stopSelf(); return START_NOT_STICKY }
         }
         if (session != null) return START_NOT_STICKY
         try {
@@ -68,13 +70,13 @@ class ClickerService : Service() {
                 override fun onPlay() = click()
                 override fun onPause() = click()
                 override fun onSkipToNext() = click()
-                override fun onSkipToPrevious() = click()
+                override fun onSkipToPrevious() = click(true)
                 override fun onStop() = finish()
                 /* odmah na pritisak: sustav bi inače čekao mogući dvostruki pritisak */
                 override fun onMediaButtonEvent(i: Intent): Boolean {
                     @Suppress("DEPRECATION") val e = i.getParcelableExtra<KeyEvent>(Intent.EXTRA_KEY_EVENT) ?: return super.onMediaButtonEvent(i)
                     if (e.keyCode !in KEYS) return super.onMediaButtonEvent(i)
-                    if (e.action == KeyEvent.ACTION_DOWN && e.repeatCount == 0) click()
+                    if (e.action == KeyEvent.ACTION_DOWN && e.repeatCount == 0) click(e.keyCode == KeyEvent.KEYCODE_MEDIA_PREVIOUS)
                     return true
                 }
             }, h)
@@ -82,7 +84,7 @@ class ClickerService : Service() {
             setPlaybackState(PlaybackState.Builder().setState(PlaybackState.STATE_PLAYING, PlaybackState.PLAYBACK_POSITION_UNKNOWN, 1f)
                 .setActions(PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or PlaybackState.ACTION_PLAY_PAUSE or PlaybackState.ACTION_SKIP_TO_NEXT or PlaybackState.ACTION_SKIP_TO_PREVIOUS or PlaybackState.ACTION_STOP).build())
             setPlaybackToRemote(object : VolumeProvider(VOLUME_CONTROL_RELATIVE, 2, 1) {
-                override fun onAdjustVolume(direction: Int) { val t = SystemClock.uptimeMillis(); h.post { if (gate.press(direction, t)) click() } }
+                override fun onAdjustVolume(direction: Int) { val t = SystemClock.uptimeMillis(); h.post { if (gate.press(direction, t)) click(direction < 0) } }
             })
             isActive = true
         }
@@ -96,9 +98,15 @@ class ClickerService : Service() {
             .build().apply { write(s, 0, n); setLoopPoints(0, n, -1) }
     }
 
-    private fun load() { val p = pool ?: return; if (sound != 0) p.unload(sound); sound = p.load(this, res(Store.clickSound(this)), 1) }
+    private fun load() {
+        val p = pool ?: return; if (yes != 0) p.unload(yes); if (no != 0) p.unload(no)
+        yes = p.load(this, res(Store.clickSound(this)), 1); no = p.load(this, res(Store.noSound(this)), 1)
+    }
     /* pas uči točno jedan zvuk: uvijek ista datoteka, brzina i glasnoća, i kad je nešto drugo u međuvremenu promijenilo glasnoću medija */
-    private fun click() { level(); pool?.let { if (stream != 0) it.stop(stream); stream = it.play(sound, 1f, 1f, 1, 0, 1f) } }
+    private fun click(second: Boolean = false) {
+        val n = second && Store.noOn(this); val v = if (n) Store.noVol(this) / 100f else 1f
+        level(); pool?.let { if (stream != 0) it.stop(stream); stream = it.play(if (n) no else yes, v, v, 1, 0, 1f) }
+    }
     private var stream = 0
     private fun level() {
         val v = Store.clickVol(this); if (v < 0 || am.getStreamVolume(AudioManager.STREAM_MUSIC) == v) return
@@ -108,10 +116,12 @@ class ClickerService : Service() {
     private fun note(): Notification {
         fun act(a: String, code: Int) = PendingIntent.getService(this, code, Intent(this, ClickerService::class.java).setAction(a), PendingIntent.FLAG_IMMUTABLE)
         val ic = Icon.createWithResource(this, R.drawable.ic_paw)
+        val two = Store.noOn(this)
         return Notification.Builder(this, WalkService.CH_REC).setSmallIcon(R.drawable.ic_paw).setOngoing(true).setOnlyAlertOnce(true)
-            .setContentTitle(getString(R.string.clk_on)).setContentText(getString(R.string.clk_on_text)).setContentIntent(WalkService.open(this))
+            .setContentTitle(getString(R.string.clk_on)).setContentText(getString(if (two) R.string.clk_on_two else R.string.clk_on_text)).setContentIntent(WalkService.open(this))
             .setVisibility(Notification.VISIBILITY_PUBLIC)
-            .addAction(Notification.Action.Builder(ic, getString(R.string.clk_test), act(A_CLICK, 20)).build())
+            .addAction(Notification.Action.Builder(ic, getString(if (two) R.string.clk_yes else R.string.clk_test), act(A_CLICK, 20)).build())
+            .apply { if (two) addAction(Notification.Action.Builder(ic, getString(R.string.clk_no), act(A_NO, 22)).build()) }
             .addAction(Notification.Action.Builder(ic, getString(R.string.clk_stop), act(A_STOP, 21)).build())
             .setStyle(Notification.MediaStyle().setMediaSession(session?.sessionToken).setShowActionsInCompactView(0, 1)).build()
     }
@@ -123,7 +133,7 @@ class ClickerService : Service() {
         active = false; h.removeCallbacks(limit)
         session?.let { it.isActive = false; it.release() }; session = null
         try { idle?.stop() } catch (_: Exception) {}
-        idle?.release(); idle = null; pool?.release(); pool = null; sound = 0; stream = 0
+        idle?.release(); idle = null; pool?.release(); pool = null; yes = 0; no = 0; stream = 0
         if (before >= 0) try { am.setStreamVolume(AudioManager.STREAM_MUSIC, before, 0) } catch (_: SecurityException) {}
         before = -1
         lock?.let { if (it.isHeld) it.release() }; lock = null
@@ -131,7 +141,7 @@ class ClickerService : Service() {
     override fun onDestroy() { release(); super.onDestroy() }
 
     companion object {
-        const val A_STOP = "clicker.stop"; const val A_CLICK = "clicker.click"; const val A_SOUND = "clicker.sound"
+        const val A_STOP = "clicker.stop"; const val A_CLICK = "clicker.click"; const val A_NO = "clicker.no"; const val A_SOUND = "clicker.sound"
         const val N_CLICK = 8; const val MAX = 2 * 3600_000L
         val ATTR: AudioAttributes = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
         val KEYS = setOf(KeyEvent.KEYCODE_HEADSETHOOK, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_MEDIA_PLAY, KeyEvent.KEYCODE_MEDIA_PAUSE, KeyEvent.KEYCODE_MEDIA_NEXT, KeyEvent.KEYCODE_MEDIA_PREVIOUS)
@@ -139,7 +149,8 @@ class ClickerService : Service() {
 
         /* isti zvukovi kao u web aplikaciji (tools/clicker-sounds.mjs); redoslijed kao clk_sounds u strings.xml */
         val SOUNDS = listOf("box" to R.raw.click_box, "button" to R.raw.click_button, "soft" to R.raw.click_soft, "pen" to R.raw.click_pen, "tongue" to R.raw.click_tongue,
-            "wood" to R.raw.click_wood, "low" to R.raw.click_low, "bell" to R.raw.click_bell, "whistle" to R.raw.click_whistle)
+            "wood" to R.raw.click_wood, "low" to R.raw.click_low, "bell" to R.raw.click_bell, "whistle" to R.raw.click_whistle,
+            "high" to R.raw.click_high, "chirp" to R.raw.click_chirp, "squeak" to R.raw.click_squeak, "peep" to R.raw.click_peep, "trill" to R.raw.click_trill, "twice" to R.raw.click_twice, "kiss" to R.raw.click_kiss, "drop" to R.raw.click_drop, "marimba" to R.raw.click_marimba, "nope" to R.raw.click_nope, "knock" to R.raw.click_knock, "hum" to R.raw.click_hum)
         fun res(id: String) = (SOUNDS.firstOrNull { it.first == id } ?: SOUNDS[0]).second
 
         fun start(c: Context) = ContextCompat.startForegroundService(c, Intent(c, ClickerService::class.java))
