@@ -9,6 +9,7 @@ export const PLURALS = {
 export const PATTERNS = [
   [/^Procjena za (.+) \(([\d.,]+) kg, (.+)\):$/, (m, t) => `Estimate for ${m[1]} (${m[2]} kg, ${t(m[3])}):`], [/^oko (\d+) kcal dnevno$/, "about $1 kcal a day"], [/^(\d+) g\/dan$/, "$1 g/day"],
   [/^Pojeo dio \((\d+) od (\d+) g\)$/, "Ate some ($1 of $2 g)"], [/^dojeo u (.+)$/, "finished at $1"], [/^(.+): odbio (\d+)×$/, "$1: refused $2×"],
+  [/^Miješanje hrane, (\d+) % nove$/, "Mixing food, $1% new"], [/^Na dan: (\d+) g stare i (\d+) g nove hrane$/, "Per day: $1 g old and $2 g new food"], [/^Na dan: (\d+) g nove hrane$/, "Per day: $1 g new food"],
   [/^(.+) \(rok\)$/, (m, t) => t(m[1]) + " (due)"],
   [/^zadnje (.+)$/, "last $1"], [/^(\d+) (?:dan|dana|day|days) zajedno$/, m => m[1] + (m[1] === "1" ? " day together" : " days together")], [/^Povijest \((\d+)\)$/, "History ($1)"],
   [/^Šetnja (\d[\d:]*.*?) · (.+)$/, "Walk $1 · $2"], [/^Nema rezultata za „(.+)”\. Pitaj AI trenera\.$/, "No results for “$1”. Ask the AI trainer."],

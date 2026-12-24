@@ -70,7 +70,7 @@ if (!process.argv.includes("--static")) {
   await pg.fill("#welN", "Test"); await pg.click("[data-mode=new]"); await pg.waitForTimeout(250); await scan("čarobnjak 1");
   await pg.fill("#wName", "Rex");
   for (let i = 0; i < 4; i++) { await pg.click("#wForm button[type=submit]"); await pg.waitForTimeout(200); await scan("čarobnjak " + (i + 2)); }
-  const routes = ["danas", "trening", "setnja", "dnevnik", "vise", "hrana", "zdravlje", "karta", "podsjetnici", "problemi", "znanje", "novosti", "napredak", "trener", "mcp", "admin", "ukucani", "postavke", "dijeljenje", "izvori", "pracenje", "kupnja", "pucnjava", "trazi"];
+  const routes = ["danas", "trening", "setnja", "dnevnik", "vise", "hrana", "zdravlje", "karta", "podsjetnici", "problemi", "znanje", "novosti", "napredak", "trener", "mcp", "admin", "ukucani", "postavke", "dijeljenje", "izvori", "pracenje", "kupnja", "kartice", "pucnjava", "trazi"];
   for (const r of routes) { await pg.goto(U + "#" + r); await pg.waitForTimeout(350); await scan("#" + r); }
   const sheet = async (where, sel, route) => { try { if (route) { await pg.goto(U + "#" + route); await pg.waitForTimeout(300); } await pg.click(sel, {timeout: 2000}); await pg.waitForTimeout(400); await scan(where); await pg.evaluate(() => window.APP && window.APP.closeAll && window.APP.closeAll()); await pg.keyboard.press("Escape"); await pg.waitForTimeout(150); } catch (e) { warn.push("nije otvoreno: " + where + " (" + sel + ")"); } };
   for (const s of ["marker", "sjedi", "dolazak", "povodac", "mjesto", "ham", "popusti", "dvakraja"]) await sheet("vještina " + s, `[data-skill=${s}] >> nth=0`, "trening");
@@ -83,6 +83,7 @@ if (!process.argv.includes("--static")) {
   await sheet("kupnja: proizvod", "#prAdd", "kupnja");
   await sheet("kupnja: trgovina", "#shopAdd", "kupnja");
   try { await pg.goto(U + "#kupnja"); await pg.waitForTimeout(300); await pg.click("#prAdd"); await pg.waitForTimeout(300); await pg.click("[data-pm=b]"); await pg.waitForTimeout(300); await scan("kupnja: barkod"); await pg.keyboard.press("Escape"); } catch (e) { warn.push("kupnja barkod: " + e.message.split("\n")[0]); }
+  await sheet("kartice: nova", "#cdAdd", "kartice");
   await sheet("pucnjava: prijava", "#bgHear", "pucnjava"); await sheet("pucnjava: primjer", "#bgDemo", "pucnjava");
   await sheet("hrana: obrok", "#mealAdd", "hrana");
   await sheet("hrana: nova hrana", "#foodAdd", "hrana");
@@ -111,9 +112,9 @@ if (!process.argv.includes("--static")) {
     await p.goto(U); await p.waitForFunction(() => window.CORE && window.APP); await p.evaluate(rs => window.CORE.merge(rs), richRecs(months)); await p.waitForTimeout(300);
     for (const r of [...routes, "igra", "vodic"]) { await p.goto(U + "#" + r); await p.waitForTimeout(200); await scan(who + "#" + r, p); }
     await p.goto(U + "#trazi"); for (const q of ["vaccine", "meal", "walk", "session", "today", "reminder", "weight", "achievement", "mood", "breed", "privacy", "husky"]) { await p.fill("#gq", q); await p.waitForTimeout(160); await p.evaluate(() => document.querySelectorAll("[data-gmore]").forEach(b => b.click())); await scan(who + "pretraga: " + q, p); }
-    for (const [r, sel] of [["hrana", "[data-meal]"], ["hrana", "[data-food]"], ["zdravlje", "[data-vet]"], ["podsjetnici", "[data-rem]"], ["setnja", "[data-walk]"], ["dnevnik", ".cday.today"], ["problemi", "[data-prob=povlaci]"], ["trening", "[data-skill=sjedi]"], ["ukucani", "[data-person=p2]"], ["napredak", "[data-achcard]"]]) {
+    for (const [r, sel, sub] of [["hrana", "[data-meal]"], ["hrana", "[data-food]"], ["hrana", "[data-foodsw]"], ["hrana", "[data-food=f1]", "#frRate"], ["hrana", "[data-food=f1]", "#frRx"], ["hrana", "[data-food=f1]", "[data-rx]"], ["kartice", "[data-card]"], ["kartice", "[data-card]", "#cdEdit"], ["zdravlje", "[data-vet]"], ["podsjetnici", "[data-rem]"], ["setnja", "[data-walk]"], ["dnevnik", ".cday.today"], ["problemi", "[data-prob=povlaci]"], ["trening", "[data-skill=sjedi]"], ["ukucani", "[data-person=p2]"], ["napredak", "[data-achcard]"]]) {
       await p.goto(U + "#" + r); await p.waitForTimeout(150);
-      try { await p.locator(sel).first().click({timeout: 2000}); await p.waitForTimeout(250); await scan(who + r + " " + sel, p); } catch (e) { warn.push("nije otvoreno: " + who + r + " " + sel); }
+      try { await p.locator(sel).first().click({timeout: 2000}); await p.waitForTimeout(250); if (sub) { await p.locator(sub).first().click({timeout: 2000}); await p.waitForTimeout(250); } await scan(who + r + " " + sel, p); } catch (e) { warn.push("nije otvoreno: " + who + r + " " + sel + (sub || "")); }
       await p.keyboard.press("Escape"); await p.waitForTimeout(80); }
     await c.close();
   }));

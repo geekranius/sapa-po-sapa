@@ -441,3 +441,8 @@ mark{background:color-mix(in srgb,var(--coral) 24%,transparent);color:inherit;bo
 @media(max-width:350px){.top .wrap{gap:4px}.topbtn{width:40px}}
 .topbtn[hidden],.iconbtn[hidden]{display:none}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .gsn{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+/* Moje kartice i ocjena hrane */
+.ccode{background:#fff;border-radius:16px;padding:12px;margin-top:10px;min-height:60px;overflow:hidden;text-align:center;border:1px solid var(--line)}.ccode[hidden]{display:none}.ccode svg{display:block;margin:0 auto}
+.ccnum{text-align:center;font-size:22px;font-weight:800;letter-spacing:.06em;overflow-wrap:anywhere;margin:12px 0}.ccards button{min-height:64px;font-size:18px}
+.fstar{color:var(--coral);letter-spacing:1px;white-space:nowrap}.frow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:10px}.frow>span{min-width:7.5em;font-weight:700}
+.swcard{display:flex;gap:10px;align-items:center;width:100%;text-align:left;color:inherit;font:inherit;margin-top:12px;cursor:pointer}.swcard .grow{flex:1;min-width:0;overflow-wrap:anywhere}.list .li.now{background:var(--soft);border-radius:12px;padding-left:10px;padding-right:10px}

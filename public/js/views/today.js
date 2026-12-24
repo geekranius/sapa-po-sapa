@@ -7,6 +7,7 @@ import { trackCardToday } from "./track.js";
 import { mcpCardToday } from "./mcp.js";
 import { gameCardToday } from "./game.js";
 import { stockCardToday } from "./shop.js";
+import { switchCard } from "./foods.js";
 import { bangCardToday } from "./bangs.js";
 import { installSlot } from "../install.js";
 import { ic, dogPic } from "../ui.js";
@@ -29,7 +30,7 @@ export function vDanas() {
     else if (r.kind === "walk") { done = walksT.some(w => Math.abs(toMin(hm(w.start)) - toMin(r.time)) < 120); act = `data-go="setnja"`; }
     else if (r.kind === "train") { done = r.sk ? doneToday.has(r.sk) : doneToday.size > 0; act = `data-go="trening"`; }
     else act = `data-rem="${r.id}"`;
-    const late = !done && r.time < nowHM;
+    const late = !done && !r.sw && r.time < nowHM;
     return `<button class="tl ${done?"done":""} ${late?"late":""}" ${act}><span class="timebig">${esc(r.time||"")}</span><span>${esc(r.title)}<br><span class="small mute">${esc(RK[r.kind]||"")}${r.grams ? " · " + r.grams + " g" : ""}${done ? " · gotovo" : late ? " · kasni" : ""}</span></span>${done ? ic("check","sp ok") : ic("next","sp")}</button>`;
   };
   const tasks = fids.map(id => taskRow(SK[id], doneToday.has(id), "Fokus tjedna")).join("") + (rv ? taskRow(rv, doneToday.has(rv.id), "Ponavljanje") : "");
@@ -68,7 +69,7 @@ export function vDanas() {
       <h2 style="margin-bottom:10px">Savjet trenera</h2>
       ${insights(d).map(i => `<div class="card tip" style="margin-bottom:10px">${ic(i[0])}<div>${esc(i[1])}</div></div>`).join("")}
       ${activeProbs(d.id).length ? `<h3 style="margin:16px 0 8px">Aktivni planovi</h3><div class="list">${activeProbs(d.id).map(pp => `<button data-prob="${pp.id}">${ic("help")}<span>${esc(pp.name)}</span><span class="sp mute small">${Math.max(0,Math.floor((Date.now()-pp.rec.start)/DAY))}. dan</span></button>`).join("")}</div>` : ""}
-      ${bangCardToday()}${mcpCardToday()}${trackCardToday()}${stockCardToday()}${gameCardToday()}
+      ${switchCard()}${bangCardToday()}${mcpCardToday()}${trackCardToday()}${stockCardToday()}${gameCardToday()}
       <div class="row wrapr" style="margin-top:14px"><a class="btn ghost" href="#trener">${ic("chat")}Pitaj AI trenera</a><a class="btn ghost" href="#dnevnik">${ic("cal")}Dnevnik</a></div>
     </div>
   </div></section>`;

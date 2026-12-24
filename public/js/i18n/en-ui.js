@@ -1261,5 +1261,8 @@ export default {
   "je obavezna jer objavu radiš za nagradu; ako mreža nudi oznaku „Plaćeno partnerstvo”, uključi i nju.": "is required because you’re posting for a reward; if the network offers a “Paid partnership” label, turn that on too.",
   "Trikovi": "Tricks",
   "Pucnjava koju si čuo": "Bangs you heard",
-  "Traži u cijeloj aplikaciji": "Search the whole app"
+  "Traži u cijeloj aplikaciji": "Search the whole app",
+  "Obroci, težina i ocjene hrane": "Meals, weight and food ratings",
+  "Od danas samo nova hrana": "New food only from today",
+  "Kako podnosi novu hranu?": "How is the new food going?"
 };
