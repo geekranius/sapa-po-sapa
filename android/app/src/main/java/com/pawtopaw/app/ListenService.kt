@@ -88,7 +88,13 @@ class ListenService : Service(), LocationListener {
             val m = model
             val det = BangDetector { c -> if (m.isBang(c.window)) { val t = System.currentTimeMillis(); h.post { heard(t, c.db) } } }
             val buf = ShortArray(3200)
-            while (running) { val n = rec.read(buf, 0, buf.size); if (n < 0) error("mic $n"); det.feed(buf, n) }
+            /* Android 11–13 usluzi pokrenutoj iz pozadine daje potpunu tišinu umjesto greške: ponudi uključivanje dodirom */
+            var silent = 0
+            while (running) {
+                val n = rec.read(buf, 0, buf.size); if (n < 0) error("mic $n")
+                if ((0 until n).all { buf[it].toInt() == 0 }) { silent += n; if (silent > 10 * BangDetector.RATE) { h.post { if (running) { offer(this); finish() } }; break } } else silent = 0
+                det.feed(buf, n)
+            }
         } catch (e: Throwable) {
             android.util.Log.w("bang", e); h.post { if (running) { failed(); finish() } }
         } finally {
@@ -155,7 +161,7 @@ class ListenService : Service(), LocationListener {
         }
         fun walkEnded(c: Context) { if (active && byWalk) stop(c) }
         private fun offer(c: Context) {
-            val go = PendingIntent.getForegroundService(c, 7, intent(c), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+            val go = PendingIntent.getForegroundService(c, 7, intent(c).setAction(A_WALK), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
             WalkService.nm(c).notify(N_OFFER, Notification.Builder(c, WalkService.CH_ASK).setSmallIcon(R.drawable.ic_paw)
                 .setContentTitle(c.getString(R.string.listen_offer)).setContentText(c.getString(R.string.listen_offer_text)).setContentIntent(go).setAutoCancel(true).build())
         }

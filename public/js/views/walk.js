@@ -70,7 +70,7 @@ export function vSetnja() {
       <div class="stats" style="margin-top:12px"><div class="stat"><b id="wTime">${fmtDur(elapsed())}</b><span class="small">vrijeme</span></div><div class="stat"><b id="wDist">${fmtKm(W.dist)}</b><span class="small">udaljenost</span></div><div class="stat"><b>${W.sniffs}</b><span class="small">njuškalica</span></div></div>
       <p class="small" id="wGps" style="margin:6px 0 0"></p>
       <div id="wTrack" style="margin-top:10px">${trackSVG(W.pts, 150)}</div>
-      <div class="row wrapr" style="margin-top:12px"><button class="btn ink" id="wPause">${W.paused ? ic("play") + "Nastavi" : ic("pause") + "Pauza"}</button>${attachBtn("walk", "Foto / video")}<button class="btn ghost" id="wSniff">${ic("paw")}Idi njuškaj (+1)</button><button class="btn" id="wEnd">${ic("check")}Završi šetnju</button></div>
+      <div class="row wrapr" style="margin-top:12px"><button class="btn ink" id="wPause">${W.paused ? ic("play") + "Nastavi" : ic("pause") + "Pauza"}</button>${attachBtn("walk", "Foto / video")}<button class="btn ghost" id="wSniff">${ic("paw")}Idi njuškaj (+1)</button><a class="btn ghost" href="#pucnjava">${ic("speaker")}${L("Pucnjava", "Bangs")}</a><button class="btn" id="wEnd">${ic("check")}Završi šetnju</button></div>
       ${W.media.length ? `<div style="margin-top:10px">${mediaThumbs(W.media)}</div>` : ""}
     </div></section>
     <section class="sec"><div class="wrap"><h2>Trening na šetnji</h2><p class="small mute">Prijedlozi za ovu šetnju, prema tvojoj razini. Nakon svakog pokušaja dodirni ✓ ili ✗. Sve se sprema kad završiš šetnju.</p>

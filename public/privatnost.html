@@ -40,6 +40,13 @@
 <li>Pretplata koja se ne javi <b>90 dana</b> briše se sama, a obavijesti nakon <b>14 dana</b>. Sve brišeš odmah u aplikaciji: Više → Kupnja i cijene → „Isključi praćenje i obriši podatke s poslužitelja”.</li>
 <li>Trgovine vide zahtjev našeg bota (PawToPawPriceBot), ne tebe. <a href="/bot">Kako pratimo trgovine</a>.</li>
 </ul>
+<h2>Pucnjava (po izboru)</h2>
+<ul>
+<li><b>Slušanje u Android aplikaciji:</b> mikrofon radi samo kad ga uključiš, uz stalno vidljivu obavijest. Zvuk se obrađuje u memoriji mobitela, ne snima se i ne šalje nikome. Pamti se samo kada je i koliko puta puklo, je li zvučalo blizu ili daleko i u kojem si području bio/la (oko 1 km). Taj zapis ide u tvoju aplikaciju, a uz Google Drive sinkronizaciju i u tvoj Drive.</li>
+<li><b>Upozorenja u blizini:</b> ako ih uključiš ili otvoriš prikaz prijava, naš poslužitelj dobiva samo kvadrat od oko 8 × 11 km u kojem se nalaziš. Udaljenost i smjer računa tvoj uređaj. Područje ne spremamo. Prijave dolaze sa Šapokalipse (sapokalipsa.com), koja od nas ne dobiva nikakav podatak o tebi.</li>
+<li><b>Prijava pucnja:</b> šalje se samo kad dodirneš „Prijavi na Šapokalipsu”: vrijeme, područje (oko 1 km, ili oko 130 m ako sam/a označiš mjesto na karti), jačina, učestalost i je li pucanj čuo mobitel. Prijava je na Šapokalipsi javna i ne sadrži ime ni oznaku uređaja. Dok veza sa Šapokalipsom nije uključena, ne šalje se ništa.</li>
+<li>Protiv zloupotrebe privremeno (do sat vremena brojanja) čuvamo sažetak IP adrese, kao i za ostale dijelove poslužitelja.</li>
+</ul>
 <h2>AI preko MCP-a (po izboru)</h2>
 <ul>
 <li>Kad uključiš MCP (Više → AI i MCP), aplikacija napravi tajni link i na poslužitelj aplikacije (Cloudflare D1) šalje sažetak podataka o psu: profil i zdravstvene podatke, trening, zdravlje, hranu i težinu, šetnje, dnevnik i podsjetnike. Sažetak se <b>šifrira na tvom uređaju</b> (AES-GCM) ključem koji je dio linka; poslužitelj sprema samo šifrirani zapis i hash ključa, a ključ ne sprema.</li>

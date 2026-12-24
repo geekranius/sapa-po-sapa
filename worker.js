@@ -2,7 +2,7 @@
 import * as config from "./functions/api/config.js";
 import * as token from "./functions/api/google/token.js";
 import * as refresh from "./functions/api/google/refresh.js";
-import * as proxy from "./functions/api/proxy.js"; import * as hub from "./functions/api/hub.js"; import * as track from "./functions/api/track.js"; import * as mcp from "./functions/api/mcp.js"; import * as beta from "./functions/api/beta.js"; import * as feedback from "./functions/api/feedback.js"; import * as users from "./functions/api/users.js"; import * as prices from "./functions/api/prices.js";
+import * as proxy from "./functions/api/proxy.js"; import * as hub from "./functions/api/hub.js"; import * as track from "./functions/api/track.js"; import * as mcp from "./functions/api/mcp.js"; import * as beta from "./functions/api/beta.js"; import * as feedback from "./functions/api/feedback.js"; import * as users from "./functions/api/users.js"; import * as prices from "./functions/api/prices.js"; import * as bangs from "./functions/api/bangs.js";
 
 const ROUTES = { "/api/config": config, "/api/google/token": token, "/api/google/refresh": refresh, "/api/proxy": proxy };
 
@@ -30,6 +30,7 @@ export default {
     if (url.pathname.startsWith("/api/beta/")) { try { return await beta.handle(request, env); } catch (e) { return serverError(e); } }
     if (url.pathname === "/api/feedback" || url.pathname.startsWith("/api/feedback/")) { try { return await feedback.handle(request, env); } catch (e) { return serverError(e); } }
     if (url.pathname.startsWith("/api/prices/")) { try { return await prices.handle(request, env, ctx); } catch (e) { return serverError(e); } }
+    if (url.pathname.startsWith("/api/bangs/")) { try { return await bangs.handle(request, env); } catch (e) { return serverError(e); } }
     if (url.pathname.startsWith("/api/users/")) { try { return await users.handle(request, env); } catch (e) { return serverError(e); } }
     if (url.pathname.startsWith("/api/mcp/")) { try { return await mcp.handle(request, env); } catch (e) { return serverError(e, { "access-control-allow-origin": "*" }); } }
     if (url.pathname.startsWith("/api/hub/")) { try { return await hub.handle(request, env); } catch (e) { return serverError(e); } }

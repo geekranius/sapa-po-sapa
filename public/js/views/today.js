@@ -7,6 +7,7 @@ import { trackCardToday } from "./track.js";
 import { mcpCardToday } from "./mcp.js";
 import { gameCardToday } from "./game.js";
 import { stockCardToday } from "./shop.js";
+import { bangCardToday } from "./bangs.js";
 import { ic, dogPic } from "../ui.js";
 import { focus, review, insights } from "./train.js";
 import { remsToday, RK } from "./care.js";
@@ -64,7 +65,7 @@ export function vDanas() {
       <h2 style="margin-bottom:10px">Savjet trenera</h2>
       ${insights(d).map(i => `<div class="card tip" style="margin-bottom:10px">${ic(i[0])}<div>${esc(i[1])}</div></div>`).join("")}
       ${activeProbs(d.id).length ? `<h3 style="margin:16px 0 8px">Aktivni planovi</h3><div class="list">${activeProbs(d.id).map(pp => `<button data-prob="${pp.id}">${ic("help")}<span>${esc(pp.name)}</span><span class="sp mute small">${Math.max(0,Math.floor((Date.now()-pp.rec.start)/DAY))}. dan</span></button>`).join("")}</div>` : ""}
-      ${mcpCardToday()}${trackCardToday()}${stockCardToday()}${gameCardToday()}
+      ${bangCardToday()}${mcpCardToday()}${trackCardToday()}${stockCardToday()}${gameCardToday()}
       <div class="row wrapr" style="margin-top:14px"><a class="btn ghost" href="#trener">${ic("chat")}Pitaj AI trenera</a><a class="btn ghost" href="#dnevnik">${ic("cal")}Dnevnik</a></div>
     </div>
   </div></section>`;

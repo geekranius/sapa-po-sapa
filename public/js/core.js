@@ -85,6 +85,7 @@ export const mine = () => [...S.recs.values()].filter(r => r.d === S.dev);
 export const PURGE_KINDS = {
   trening: {l: "Trening: vještine, sesije, fokus, socijalizacija, problemi, postignuća", c: ["sk", "ses", "soc", "prob", "ach", "act", "ai", "claim"]},
   setnje: {l: "Šetnje", c: ["walk"]},
+  pucnjava: {l: "Pucnjava koju si čuo", c: ["bang"]},
   dnevnik: {l: "Dnevnik raspoloženja", c: ["mood"]},
   hrana: {l: "Obroci i težina", c: ["meal", "weight"]},
   zdravlje: {l: "Zdravlje i veterinar", c: ["vet"]},

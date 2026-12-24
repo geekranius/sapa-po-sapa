@@ -63,13 +63,14 @@ if (!process.argv.includes("--static")) {
       document.querySelectorAll("[placeholder],[title],[aria-label],[alt]").forEach(e => { if (e.getAttribute("translate") === "no" || skip(e.tagName === "TEXTAREA" ? e.parentElement : e)) return; for (const a of ["placeholder", "title", "aria-label", "alt"]) { const v = e.getAttribute(a); if (v) out.push(v); } });
       return {txt: out, missing: [...(window.__i18nMissing || [])]};
     });
-    for (const t of r.txt.concat(r.missing)) if ((CRO.test(t) || hrWord(t)) && !/^Haski$|Brodske Šape|Ranč Ramarin/.test(t) && !/^(Rex|Test|Kuća Test)$/.test(t) && !/sapa-po-sapa|Šapa po šapa” folder|“Šapa po šapa”|Šapa po šapa in Google Drive|^Jezik \/ Language$|© 2026 Vedran Papeš/.test(t)) { if (!found.has(t)) found.set(t, where); }
+    /* Šapokalipsa je vlastito ime (karta pucnjave) */
+    for (const t of r.txt.concat(r.missing).map(x => x.replace(/Šapokalipsa/g, "").trim())) if ((CRO.test(t) || hrWord(t)) && !/^Haski$|Brodske Šape|Ranč Ramarin/.test(t) && !/^(Rex|Test|Kuća Test)$/.test(t) && !/sapa-po-sapa|Šapa po šapa” folder|“Šapa po šapa”|Šapa po šapa in Google Drive|^Jezik \/ Language$|© 2026 Vedran Papeš/.test(t)) { if (!found.has(t)) found.set(t, where); }
   }
   await pg.goto(U); await pg.waitForTimeout(700); await scan("dobrodošlica");
   await pg.fill("#welN", "Test"); await pg.click("[data-mode=new]"); await pg.waitForTimeout(250); await scan("čarobnjak 1");
   await pg.fill("#wName", "Rex");
   for (let i = 0; i < 4; i++) { await pg.click("#wForm button[type=submit]"); await pg.waitForTimeout(200); await scan("čarobnjak " + (i + 2)); }
-  const routes = ["danas", "trening", "setnja", "dnevnik", "vise", "hrana", "zdravlje", "karta", "podsjetnici", "problemi", "znanje", "novosti", "napredak", "trener", "mcp", "admin", "ukucani", "postavke", "dijeljenje", "izvori", "pracenje", "kupnja"];
+  const routes = ["danas", "trening", "setnja", "dnevnik", "vise", "hrana", "zdravlje", "karta", "podsjetnici", "problemi", "znanje", "novosti", "napredak", "trener", "mcp", "admin", "ukucani", "postavke", "dijeljenje", "izvori", "pracenje", "kupnja", "pucnjava"];
   for (const r of routes) { await pg.goto(U + "#" + r); await pg.waitForTimeout(350); await scan("#" + r); }
   const sheet = async (where, sel, route) => { try { if (route) { await pg.goto(U + "#" + route); await pg.waitForTimeout(300); } await pg.click(sel, {timeout: 2000}); await pg.waitForTimeout(400); await scan(where); await pg.evaluate(() => window.APP && window.APP.closeAll && window.APP.closeAll()); await pg.keyboard.press("Escape"); await pg.waitForTimeout(150); } catch (e) { warn.push("nije otvoreno: " + where + " (" + sel + ")"); } };
   for (const s of ["marker", "sjedi", "dolazak", "povodac", "mjesto", "ham", "popusti", "dvakraja"]) await sheet("vještina " + s, `[data-skill=${s}] >> nth=0`, "trening");
@@ -81,6 +82,7 @@ if (!process.argv.includes("--static")) {
   await sheet("kupnja: proizvod", "#prAdd", "kupnja");
   await sheet("kupnja: trgovina", "#shopAdd", "kupnja");
   try { await pg.goto(U + "#kupnja"); await pg.waitForTimeout(300); await pg.click("#prAdd"); await pg.waitForTimeout(300); await pg.click("[data-pm=b]"); await pg.waitForTimeout(300); await scan("kupnja: barkod"); await pg.keyboard.press("Escape"); } catch (e) { warn.push("kupnja barkod: " + e.message.split("\n")[0]); }
+  await sheet("pucnjava: prijava", "#bgHear", "pucnjava"); await sheet("pucnjava: primjer", "#bgDemo", "pucnjava");
   await sheet("hrana: obrok", "#mealAdd", "hrana");
   await sheet("hrana: nova hrana", "#foodAdd", "hrana");
   await sheet("hrana: težina", "#wAdd", "hrana");
