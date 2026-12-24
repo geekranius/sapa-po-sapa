@@ -22,7 +22,9 @@ def tap(rx):
         sh("uiautomator dump /sdcard/ui.xml", ok=False)
         try: ns = ET.fromstring(adb("exec-out", "cat", "/sdcard/ui.xml", ok=False)).iter("node")
         except ET.ParseError: return None
-        return next((n for n in ns if re.search(rx, n.get("text", ""))), None)
+        n = next((n for n in ns if re.search(rx, n.get("text", ""))), None)
+        if n is None: sh(f"input swipe {W // 2} {H * 6 // 10} {W // 2} {H * 4 // 10} 400")   # manji zaslon: pomakni malo niže
+        return n
     x1, y1, x2, y2 = map(int, re.findall(r"\d+", wait(rx, hit).get("bounds")))
     sh(f"input tap {(x1 + x2) // 2} {(y1 + y2) // 2}")
 seq = 0
@@ -36,6 +38,7 @@ def session(): return any(l.strip().startswith("clicker " + PKG) for l in sh("du
 try:
     sdk = int(sh("getprop ro.build.version.sdk"))
     if sdk >= 33: sh(f"pm grant {PKG} android.permission.POST_NOTIFICATIONS")
+    W, H = map(int, re.findall(r"(\d+)x(\d+)", sh("wm size"))[-1])
     sh("logcat -c"); adb("forward", "tcp:48732", "tcp:48732")
     sh(f"am start -W -a android.intent.action.VIEW -d pawtopaw://clicker -n {PKG}/.MainActivity"); time.sleep(3)
 
