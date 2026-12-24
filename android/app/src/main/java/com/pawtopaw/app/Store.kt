@@ -43,6 +43,10 @@ object Store {
     fun noVol(c: Context) = sp(c).getInt("noVol", 60)
     fun setNoVol(c: Context, v: Int) = sp(c).edit().putInt("noVol", v).apply()
 
+    /* koji kliker okida tipka („up”, „down”, „play”, „next”, „prev”) */
+    fun clickKey(c: Context, key: String) = ClickKeys.kind(noOn(c), sp(c).getString("clickKey_$key", null), key)
+    fun setClickKey(c: Context, key: String, kind: String) = sp(c).edit().putString("clickKey_$key", kind).apply()
+
     /* glasnoća klikera (razina medija); −1 dok je korisnik ne postavi */
     fun clickVol(c: Context) = sp(c).getInt("clickVol", -1)
     fun setClickVol(c: Context, v: Int) = sp(c).edit().putInt("clickVol", v).apply()
