@@ -38,6 +38,7 @@ jobs:
       - run: node tests/train.mjs
       - run: node tests/search.mjs
       - run: node tests/foods.mjs
+      - run: node tests/hygiene.mjs
       - run: node tests/anim.mjs
       - run: node tests/thumbs.mjs
       - run: node tests/smoke.mjs

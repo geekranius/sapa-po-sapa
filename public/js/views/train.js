@@ -1,6 +1,6 @@
 /* Trening: pametni plan, vještine, sesije, animacije, socijalizacija, obogaćivanje, problemi */
 import { clickerToggle } from "./clicker.js";
-import { $, esc, D, SK, PR, AR, DAY, dkey, S, list, get, save, dog, grp, ageM, daysTog, stageOf, sesLen, st, setSt, stBest, reqMet, activeProbs, people, person, weekKey, plural, fmtDur, local, norm } from "../core.js";
+import { $, esc, D, SK, animOf, PR, AR, DAY, dkey, S, list, get, save, dog, grp, ageM, daysTog, stageOf, sesLen, st, setSt, stBest, reqMet, activeProbs, people, person, weekKey, plural, fmtDur, local, norm } from "../core.js";
 import { L as tl, t } from "../i18n.js";
 import { ic, toast, dogPic, openSheet, closeSheet, attachBtn, mediaThumbs } from "../ui.js";
 import { thumbSVG } from "../scene.js";
@@ -109,7 +109,7 @@ export function skillAnim(s) {
 window.initAnims = root => {
   window.initRigs && window.initRigs(root); initHarnessViz(root);
   root.querySelectorAll(".anim").forEach(async el => {
-    const frames = ANIM[el.dataset.anim], s = SK[el.dataset.anim]; if (!frames || el._scene) return; el._scene = 1;
+    const frames = ANIM[el.dataset.anim], s = animOf(el.dataset.anim); if (!frames || el._scene) return; el._scene = 1;
     const look = D.lookFor(dog()), still = matchMedia("(prefers-reduced-motion: reduce)").matches; let three = null;
     if (el.classList.contains("a3")) {
       try { const m = await import("../stage3d.js"); if (!el.isConnected) return; three = new m.Stage3D(el.querySelector(".stage"), {skill: s, frames, look, who: local.get("trainer", 0), labels: local.get("stLabels", true) !== false}); await three.ready; if (three.dead) return; el.querySelector(".stload")?.remove(); }
@@ -142,15 +142,19 @@ window.initAnims = root => {
   });
 };
 /* slikovnica: svi koraci odjednom, dodir otvara taj korak u prizoru */
-function storyHTML(s) {
+export function storyHTML(s) {
   if (s.viz || !s.a) return "";
   return `<h3 style="margin-top:24px">${tl(`Ukratko, u ${s.a.length} slike`, `In short: ${s.a.length} pictures`)}</h3><ol class="story">${s.a.map((f, i) => `<li><button data-story="${i}"><span class="stpic" ${has3D() ? `data-shot="${s.id}:${i}"` : ""}>${thumbSVG(Object.assign({}, s, {a: [f]}), D.lookFor(dog()))}</span><span class="sttx"><i>${i + 1}</i>${esc(f[4])}</span></button></li>`).join("")}</ol>`;
 }
 
+export function bindStory() {
+  $("#sheetBody").querySelectorAll("[data-story]").forEach(b => b.onclick = () => { const an = $("#sheetBody .anim"); if (an && an._show) { an._show(+b.dataset.story); an.scrollIntoView({block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); } });
+}
+
 /* ---------- videi i upute ---------- */
-const ytSearch = q => "https://www.youtube.com/results?search_query=" + encodeURIComponent(q);
+export const ytSearch = q => "https://www.youtube.com/results?search_query=" + encodeURIComponent(q);
 const webSearch = q => "https://www.google.com/search?q=" + encodeURIComponent(q + " (" + D.trust.map(t => "site:" + t).join(" OR ") + ")");
-const vidCards = l => (l||[]).map(v => `<button class="vid" data-yt="${esc(v[1])}" data-title="${esc(v[0])}"><i>${ic("yt")}</i><span><b>${esc(v[0])}</b><span>${v[2] ? esc(v[2]) + " · " : ""}YouTube · na engleskom</span></span></button>`).join("");
+export const vidCards = l => (l||[]).map(v => `<button class="vid" data-yt="${esc(v[1])}" data-title="${esc(v[0])}"><i>${ic("yt")}</i><span><b>${esc(v[0])}</b><span>${v[2] ? esc(v[2]) + " · " : ""}YouTube · na engleskom</span></span></button>`).join("");
 export function mediaSec(title, vids, en, webIdx) {
   const web = (webIdx||[]).map(i => D.web[i]).filter(Boolean);
   return `<h3 style="margin-top:24px">Videi: ${esc(title)}</h3>
@@ -231,7 +235,7 @@ export function openSkill(id) {
   ${galleryFor(id)}
   ${mediaSec(s.name, D.vid[s.id], s.en, D.webSkill[s.id] || [0])}
   <div class="row wrapr" style="margin-top:18px"><span class="small mute">Ručno (tvoja razina):</span><button class="btn ghost sm" data-lv="-1">Razina niže</button><button class="btn ghost sm" data-lv="1">Razina više</button>${x.done?`<button class="btn ghost sm" data-lv="reset">Vrati na trening</button>`:""}</div>`);
-  $("#sheetBody").querySelectorAll("[data-story]").forEach(b => b.onclick = () => { const an = $("#sheetBody .anim"); if (an && an._show) { an._show(+b.dataset.story); an.scrollIntoView({block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); } });
+  bindStory();
   $("#sheetBody").querySelectorAll("[data-lv]").forEach(b => b.onclick = () => { const v = b.dataset.lv, y = st(id);
     if (v === "reset") { y.done = false; y.lvl = s.levels.length-1; } else if (v === "1") { if (y.lvl < s.levels.length-1) y.lvl++; else y.done = true; } else { if (y.done) y.done = false; else y.lvl = Math.max(0, y.lvl-1); }
     setSt(id, y); openSkill(id); });
