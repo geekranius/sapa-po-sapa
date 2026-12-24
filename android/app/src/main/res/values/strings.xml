@@ -64,4 +64,16 @@
     <string name="alert_title">Bangs reported %1$s to the %2$s</string>
     <string name="alert_text">%1$d min ago · source: Šapokalipsa, unverified</string>
     <string-array name="compass"><item>north</item><item>north-east</item><item>east</item><item>south-east</item><item>south</item><item>south-west</item><item>west</item><item>north-west</item></string-array>
+    <string name="clk">Clicker</string>
+    <string name="clk_intro">Turn the clicker on, lock the phone and put it in your pocket: every press of a volume button is a click. Headset buttons work too. While the clicker is on, other music may stop, and it turns itself off after 2 hours. Every click has the same sound and volume.</string>
+    <string name="clk_start">Turn the clicker on</string>
+    <string name="clk_stop">Turn the clicker off</string>
+    <string name="clk_ready">On. Lock your phone and press a volume button.</string>
+    <string name="clk_sound">Sound: %1$s (tap to change)</string>
+    <string name="clk_sound_title">Clicker sound</string>
+    <string name="clk_volume">Volume</string>
+    <string name="clk_test">Click</string>
+    <string name="clk_on">Clicker is ready</string>
+    <string name="clk_on_text">A volume button is a click</string>
+    <string-array name="clk_sounds"><item>Classic clicker</item><item>Button clicker</item><item>Soft clicker</item><item>Ballpoint pen</item><item>Tongue click</item><item>Wood click</item><item>Low tone</item><item>Bell</item><item>Short whistle</item></string-array>
 </resources>

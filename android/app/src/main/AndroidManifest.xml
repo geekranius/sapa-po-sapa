@@ -9,6 +9,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_HEALTH" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
@@ -29,6 +30,13 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- gumb u web aplikaciji: samo prikaže odjeljak Kliker, ništa ne uključuje -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="pawtopaw" android:host="clicker" />
+            </intent-filter>
         </activity>
         <activity android:name=".PlaceMapActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <!-- otvara spremljenu šetnju u Paw to Paw (Chrome, kao instalirana web aplikacija) -->
@@ -37,6 +45,8 @@
         <service android:name=".WalkService" android:exported="false" android:foregroundServiceType="health|location" />
         <!-- slušanje pucnjave: samo kad ga korisnik uključi; zvuk ostaje u memoriji -->
         <service android:name=".ListenService" android:exported="false" android:foregroundServiceType="microphone|location" />
+        <!-- kliker na zaključanom mobitelu: tipke za glasnoću i slušalice, samo dok ga korisnik drži uključenim -->
+        <service android:name=".ClickerService" android:exported="false" android:foregroundServiceType="mediaPlayback" />
         <receiver android:name=".ActionReceiver" android:exported="false" />
         <receiver android:name=".BootReceiver" android:exported="true">
             <intent-filter>

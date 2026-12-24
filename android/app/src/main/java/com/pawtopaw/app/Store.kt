@@ -31,6 +31,13 @@ object Store {
     }
     fun clearPending(c: Context) = sp(c).edit().putString("pending", "[]").apply()
 
+    fun clickSound(c: Context) = sp(c).getString("clickSound", "box")!!
+    fun setClickSound(c: Context, id: String) = sp(c).edit().putString("clickSound", id).apply()
+
+    /* glasnoća klikera (razina medija); −1 dok je korisnik ne postavi */
+    fun clickVol(c: Context) = sp(c).getInt("clickVol", -1)
+    fun setClickVol(c: Context, v: Int) = sp(c).edit().putInt("clickVol", v).apply()
+
     /* ---------- pucnjava ---------- */
     fun listen(c: Context) = sp(c).getBoolean("listen", false)            // slušaj uz svaku šetnju
     fun setListen(c: Context, on: Boolean) = sp(c).edit().putBoolean("listen", on).apply()

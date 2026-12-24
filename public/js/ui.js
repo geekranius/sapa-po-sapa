@@ -86,8 +86,8 @@ export const sheetOpen = () => $("#sheet").classList.contains("open");
 
 /* ---------- prozori preko svega (lightbox): tipka/gesta Natrag ih zatvara ---------- */
 let skipPop = 0;
-function showBox(box, cancel) { saveFocus(); document.body.appendChild(box); box._cancel = cancel || null; history.pushState({lb:1}, ""); focusFirst(box); syncInert(); }
-function hideBox(box) { if (!box.isConnected) return; box.remove(); if (history.state && history.state.lb) { skipPop++; history.back(); } syncInert(); restoreFocus(); }
+export function showBox(box, cancel) { saveFocus(); document.body.appendChild(box); box._cancel = cancel || null; history.pushState({lb:1}, ""); focusFirst(box); syncInert(); }
+export function hideBox(box) { if (!box.isConnected) return; box.remove(); if (history.state && history.state.lb) { skipPop++; history.back(); } syncInert(); restoreFocus(); }
 /* zatvara gornji prozor (Esc ili Natrag); vraća true ako je nešto zatvoreno */
 export function closeTopBox(fromPop) {
   const box = [...document.querySelectorAll(".lightbox")].pop(); if (!box) return false;

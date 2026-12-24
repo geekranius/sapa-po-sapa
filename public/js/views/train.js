@@ -1,4 +1,5 @@
 /* Trening: pametni plan, vještine, sesije, animacije, socijalizacija, obogaćivanje, problemi */
+import { clickerToggle } from "./clicker.js";
 import { $, esc, D, SK, PR, AR, DAY, dkey, S, list, get, save, dog, grp, ageM, daysTog, stageOf, sesLen, st, setSt, stBest, reqMet, activeProbs, people, person, weekKey, plural, fmtDur, local, norm } from "../core.js";
 import { L as tl, t } from "../i18n.js";
 import { ic, toast, dogPic, openSheet, closeSheet, attachBtn, mediaThumbs } from "../ui.js";
@@ -197,7 +198,8 @@ export function vTrening() {
       <div class="card" style="margin-top:16px"><h3>Ideje</h3><ul class="small"><li>Obrok iz konga ili iz kutije s papirom</li><li>Zamrznuta lizalica s jogurtom ili kašom od bundeve</li><li>Šetnja „pas bira”: 15 minuta bez žurbe, dulji povodac</li><li>Kartonske role s poslasticama, savijene na krajevima</li></ul></div>`;
   }
   return `<section class="sec"><div class="wrap"><div class="row wrapr" style="margin-bottom:12px;gap:16px"><h1>Trening</h1><span class="sp">${seg}</span></div>
-  <p class="small mute">Treniraš kao <b>${esc((person()||{}).name||"")}</b>. Napredak se vodi za svakog ukućana posebno.</p>${body}</div></section>`;
+  <p class="small mute">Treniraš kao <b>${esc((person()||{}).name||"")}</b>. Napredak se vodi za svakog ukućana posebno.</p>
+  <a class="btn ghost sm" id="clkOpen" href="#kliker" style="margin-top:10px">${ic("speaker")}${tl("Kliker i vježbe s klikerom", "Clicker and clicker exercises")}</a>${body}</div></section>`;
 }
 export function trainEvents(t, ds) {
   if (ds.seg) { trainSeg = ds.seg; return true; }
@@ -220,7 +222,7 @@ export function openSkill(id) {
   openSheet(s.name, `<div class="run"><div>${skillAnim(s)}</div>
   <div><p>${esc(s.why)}</p><p class="small"><b>Oprema:</b> ${esc(s.gear)}</p>
   ${locked.length ? `<div class="alert">${ic("lock")}<div>Preporuka: prvo uvježbaj ${locked.map(r => `<b>${esc(SK[r].name)}</b>`).join(", ")} (barem 2. razinu). Možeš i odmah početi, ali bit će teže.</div></div>` : ""}
-  <div class="row wrapr" style="margin-top:12px"><button class="btn" data-start="${id}">${ic("timer")}${x.done?"Ponovi vještinu":tl("Vodi me korak po korak · razina ", "Guide me step by step · level ")+(x.lvl+1)}</button></div>
+  <div class="row wrapr" style="margin-top:12px"><button class="btn" data-start="${id}">${ic("timer")}${x.done?"Ponovi vještinu":tl("Vodi me korak po korak · razina ", "Guide me step by step · level ")+(x.lvl+1)}</button>${s.cat === "Kliker" ? clickerToggle() : ""}</div>
   <p class="small mute" style="margin-top:8px">${x.ses} ${plural(x.ses,"sesija","sesije","sesija")} · ${x.n ? Math.round(x.ok/x.n*100) : 0}% ${tl("uspjeha (tvoje)", "success (yours)")}</p></div></div>
   ${storyHTML(s)}
   ${matrix}
@@ -277,7 +279,7 @@ function drawSession() {
     <div class="big2"><button class="yes" id="rYes">${ic("check")}Uspjeh</button><button class="no" id="rNo">${ic("x")}Nije uspjelo</button></div>
     <div class="row"><div class="dots" id="rDots" aria-label="Zadnjih 10 pokušaja"></div><span class="sp small" id="rCnt"></span><button class="iconbtn" id="rUndo" aria-label="Poništi zadnji pokušaj">${ic("undo")}</button></div>
     <div class="fb" id="rFb" style="margin-top:12px"></div>
-    <div class="row wrapr" style="margin-top:14px">${attachBtn("ses", "Snimi foto / video")}<span class="small mute" id="rMed"></span></div>
+    <div class="row wrapr" style="margin-top:14px">${clickerToggle()}${attachBtn("ses", "Snimi foto / video")}<span class="small mute" id="rMed"></span></div>
     <div class="row wrapr" style="margin-top:14px"><button class="btn ink" id="rEnd">Završi sesiju</button></div>
     <details style="margin-top:14px"><summary class="small"><b>Pomoć: greške i savjeti</b></summary><ul class="small">${s.mistakes.concat(s.tips).map(m => `<li>${esc(m)}</li>`).join("")}</ul></details>
   </div></div>`, {keep:true, onClose: () => { if (sess && sess.all.length) { endSession(); return false; } clearInterval(tick); sess = null; }});

@@ -13,6 +13,8 @@ import android.hardware.Sensor
 import android.hardware.SensorManager
 import android.location.Location
 import android.location.LocationManager
+import android.media.AudioManager
+import android.media.MediaPlayer
 import android.os.Build
 import android.os.Bundle
 import android.view.Gravity
@@ -21,6 +23,7 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
+import android.widget.SeekBar
 import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
@@ -33,6 +36,9 @@ class MainActivity : Activity() {
     private val coral = Color.parseColor("#C2462A")
     private val cream = Color.parseColor("#FBF8F1")
     private lateinit var root: LinearLayout
+    private lateinit var scroll: ScrollView
+    private var clickerTitle: View? = null
+    private var toClicker = false
     private var locating = false
     private var listenAfter = false
 
@@ -40,10 +46,19 @@ class MainActivity : Activity() {
         super.onCreate(b)
         WalkService.channels(this)
         root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(28), dp(20), dp(28)) }
-        setContentView(ScrollView(this).apply { setBackgroundColor(cream); addView(root) })
+        scroll = ScrollView(this).apply { setBackgroundColor(cream); addView(root) }
+        setContentView(scroll)
+        if (b == null) link(intent)
     }
 
-    override fun onResume() { super.onResume(); draw(); BangAlerts.status(this) { runOnUiThread { if (!isFinishing) draw() } } }
+    override fun onNewIntent(i: Intent) { super.onNewIntent(i); setIntent(i); link(i) }
+    /* pawtopaw://clicker?snd=…: isti zvuk koji je odabran u web aplikaciji */
+    private fun link(i: Intent?) {
+        val u = i?.data ?: return; if (u.host != "clicker") return; toClicker = true
+        val s = u.getQueryParameter("snd"); if (s != null && ClickerService.SOUNDS.any { it.first == s }) { Store.setClickSound(this, s); ClickerService.send(this, ClickerService.A_SOUND) }
+    }
+
+    override fun onResume() { super.onResume(); draw(); if (toClicker) { toClicker = false; scroll.post { clickerTitle?.let { scroll.smoothScrollTo(0, it.top) } } }; BangAlerts.status(this) { runOnUiThread { if (!isFinishing) draw() } } }
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
     private fun has(p: String) = ContextCompat.checkSelfPermission(this, p) == PackageManager.PERMISSION_GRANTED
@@ -105,6 +120,8 @@ class MainActivity : Activity() {
         root.addView(button(getString(R.string.start_now), main = false) { if (allBase()) WalkService.send(this, WalkService.A_START) else requestPermissions(basePerms(), 1) })
         root.addView(button(getString(R.string.stop_now), main = false) { WalkService.send(this, WalkService.A_STOP) })
 
+        clicker()
+
         /* pucnjava */
         root.addView(text(getString(R.string.bangs), 20f, true).apply { setPadding(0, dp(24), 0, dp(4)) })
         root.addView(text(getString(R.string.bangs_intro), 14f))
@@ -148,6 +165,39 @@ class MainActivity : Activity() {
         root.addView(button(getString(R.string.add_here), main = false) { addPlace() })
         root.addView(View(this).apply { minimumHeight = dp(40) })
     }
+
+    /* kliker: tipke za glasnoću klikaju i kad je mobitel zaključan. Glasnoća se zato mijenja klizačem. */
+    private fun clicker() {
+        val on = ClickerService.active; val am = getSystemService(AUDIO_SERVICE) as AudioManager
+        root.addView(text(getString(R.string.clk), 20f, true).apply { setPadding(0, dp(24), 0, dp(4)) }.also { clickerTitle = it })
+        root.addView(text(getString(R.string.clk_intro), 14f))
+        root.addView(button(getString(if (on) R.string.clk_stop else R.string.clk_start), main = !on) {
+            if (on) ClickerService.send(this, ClickerService.A_STOP) else {
+                if (Build.VERSION.SDK_INT >= 33 && !has(Manifest.permission.POST_NOTIFICATIONS)) requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 4)
+                ClickerService.start(this)
+            }
+            root.postDelayed({ if (!isFinishing) draw() }, 600)
+        })
+        if (on) root.addView(text(getString(R.string.clk_ready), 16f, true, Color.parseColor("#3C7A3A")))
+        val names = resources.getStringArray(R.array.clk_sounds); val cur = ClickerService.SOUNDS.indexOfFirst { it.first == Store.clickSound(this) }.coerceAtLeast(0)
+        root.addView(button(getString(R.string.clk_sound, names[cur]), main = false) {
+            var pick = cur
+            AlertDialog.Builder(this).setTitle(R.string.clk_sound_title)
+                .setSingleChoiceItems(names, cur) { _, i -> pick = i; preview(ClickerService.SOUNDS[i].second) }
+                .setPositiveButton(android.R.string.ok) { _, _ -> Store.setClickSound(this, ClickerService.SOUNDS[pick].first); ClickerService.send(this, ClickerService.A_SOUND); draw() }
+                .setNegativeButton(android.R.string.cancel, null).show()
+        })
+        root.addView(text(getString(R.string.clk_volume), 14f))
+        root.addView(SeekBar(this).apply {
+            max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC); progress = Store.clickVol(this@MainActivity).let { if (it < 0) am.getStreamVolume(AudioManager.STREAM_MUSIC) else it }; contentDescription = getString(R.string.clk_volume); minimumHeight = dp(48)
+            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(s: SeekBar, v: Int, user: Boolean) { if (user) { Store.setClickVol(this@MainActivity, v); try { am.setStreamVolume(AudioManager.STREAM_MUSIC, v, 0) } catch (_: SecurityException) {} } }
+                override fun onStartTrackingTouch(s: SeekBar) {}
+                override fun onStopTrackingTouch(s: SeekBar) = preview(ClickerService.res(Store.clickSound(this@MainActivity)))
+            })
+        })
+    }
+    private fun preview(res: Int) { MediaPlayer.create(this, res, ClickerService.ATTR, AudioManager.AUDIO_SESSION_ID_GENERATE)?.apply { setOnCompletionListener { it.release() }; start() } }
 
     @SuppressLint("MissingPermission")
     private fun addPlace() {
