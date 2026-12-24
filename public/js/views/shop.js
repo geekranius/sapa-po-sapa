@@ -128,7 +128,7 @@ export function stockCardToday() {
 function priceLine(w, it) {
   if (!it || it.price == null) return `<span class="small mute">${it && it.err ? esc(errTxt(it.err)) : L("Cijena se dohvaća…", "Fetching the price…")}</span>`;
   const first = it.hist && it.hist[0] ? it.hist[0][1] : null, ch = first && first !== it.price ? pct(first, it.price) : 0;
-  return `<b>${fmt(it.price, it.cur)}</b>${isSale(it) ? ` <span class="tag c">${L("Akcija", "Sale")} −${pct(it.reg, it.price)} %</span>` : ""}${it.avail === false ? ` <span class="tag a">${L("Nema na zalihi", "Out of stock")}</span>` : ""}${ch ? ` <span class="small mute">${ch > 0 ? "↓" : "↑"} ${Math.abs(ch)} % ${L("od početka praćenja", "since tracking began")}</span>` : ""}`;
+  return `<b>${fmt(it.price, it.cur)}</b>${isSale(it) ? ` <span class="tag c">${L("Akcija", "Sale")}${it.reg > it.price ? ` −${pct(it.reg, it.price)} %` : ""}</span>` : ""}${it.avail === false ? ` <span class="tag a">${L("Nema na zalihi", "Out of stock")}</span>` : ""}${ch ? ` <span class="small mute">${ch > 0 ? "↓" : "↑"} ${Math.abs(ch)} % ${L("od početka praćenja", "since tracking began")}</span>` : ""}`;
 }
 /* usporedba: isti proizvod (barkod ili skupina) u više trgovina */
 function compareHtml(ws) {

@@ -105,9 +105,10 @@ export function detectPlatform(html) {
 /* poveznica „Cjenik / Cjenici / Digitalni cjenik” (službeni cjenik, NN 101/2026) */
 export function pricelistLink(html, base) {
   for (const m of html.matchAll(/<a\b[^>]*href\s*=\s*["']([^"']+)["'][^>]*>([\s\S]{0,200}?)<\/a>/gi)) {
+    if (!/cjeni|price/i.test(m[0])) continue;
     const txt = clean(m[2], 120);
     if (/dostav|isporuk|uslug|shipping|delivery|servis/i.test(txt + " " + m[1])) continue;   /* cjenik dostave ili usluga nije cjenik proizvoda */
-    if (/\b(digitalni\s+)?cjeni(k|ci)\b|price\s*list/i.test(txt) || /\/(cjeni(k|ci)|pricelist)/i.test(m[1])) { try { const u = new URL(decode(m[1]), base); if (/^https?:$/.test(u.protocol)) return u.toString(); } catch (e) {} }
+    if (/(?<!\p{L})cjeni(k|ka|ke|ku|ci|cima)(?!\p{L})|price\s*list/iu.test(txt) || /[\/_-](cjeni[kc]|price-?list)/i.test(m[1])) { try { const u = new URL(decode(m[1]), base); if (/^https?:$/.test(u.protocol)) return u.toString(); } catch (e) {} }
   }
   return null;
 }
@@ -147,10 +148,10 @@ export function parseProduct(html, url) {
 }
 
 /* Shopify: /products/<handle>.js → cijene su u centima; compare_at_price = redovna (precrtana) cijena */
-export function shopifyJson(j, url) {
+export function shopifyJson(j, url, sku) {   /* sku: varijanta koju već pratimo, da se ne promijeni kad je nema na zalihi */
   if (!j || !Array.isArray(j.variants) || !j.variants.length) return null;
   let vid = null; try { vid = new URL(url).searchParams.get("variant"); } catch (e) {}
-  const v = j.variants.find(x => String(x.id) === vid) || j.variants.find(x => x.available) || j.variants[0];
+  const v = j.variants.find(x => String(x.id) === vid) || (sku && j.variants.find(x => x.sku === sku)) || j.variants.find(x => x.available) || j.variants[0];
   const c = x => x == null ? null : typeof x === "number" ? Math.round(x) / 100 : num(x);
   const price = c(v.price), reg = c(v.compare_at_price);
   return {name: clean(j.title + (j.variants.length > 1 && v.title && v.title !== "Default Title" ? " · " + v.title : "")), price, reg: reg && reg > price ? reg : null, avail: v.available !== false,
@@ -193,14 +194,14 @@ const nk = s => String(s ?? "").replace(/^\uFEFF/, "").toLowerCase().normalize("
 /* stupci: prvo točan naziv iz odluke, zatim česte inačice */
 const COLS = {
   sale_price: [/^(mpc|cijena)_(za_vrijeme|tijekom)_posebnog_oblika_prodaje/, /^akcijska_cijena$/, /^cijena_u_akciji$/],
-  name: [/^naziv$/, /^naziv_(proizvoda|robe|artikla)$/, /^proizvod$/, /^name$/],
-  code: [/^sifra$/, /^sifra_(proizvoda|robe|artikla)$/, /^(sku|code|kod)$/],
+  name: [/^naziv$/, /^naziv_(proizvoda|robe|artikla)$/, /^proizvod$/, /^(kratki_naziv|name)$/],
+  code: [/^sifra$/, /^sifra_(proizvoda|robe|artikla)$/, /^(sku|code|kod)$/, /^(pom|pomocna|interna|kataloska)_sifra$/],
   brand: [/^marka$/, /^marka_(proizvoda|robe)$/, /^brand$/],
-  price: [/^maloprodajna_cijena$/, /^(mpc|maloprodajna_cijena_eur|cijena|price)$/],
+  price: [/^maloprodajna_cijena$/, /^(mpc|maloprodajna_cijena|cijena)(_u)?_eura?$/, /^(mpc|cijena|price)$/],
   sale: [/^poseban_oblik_prodaje$/, /^akcija$/],
   sale_name: [/^naziv_posebnog_oblika_prodaje$/],
   anchor: [/^sidrena_cijena/],
-  barcode: [/^barkod$/, /^(barcode|ean|ean13|gtin|bar_kod)$/],
+  barcode: [/^barkod$/, /^(barcode|ean|ean13|gtin|bar_kod|ean_(bar)?kod|ean_barcode)$/],
   avail: [/^dostupnost$/, /^(availability|dostupno)$/]
 };
 function mapCols(headers) {
@@ -208,6 +209,21 @@ function mapCols(headers) {
   for (const [k, res] of Object.entries(COLS)) for (const re of res) { const i = h.findIndex((x, j) => re.test(x) && !Object.values(out).includes(j)); if (i > -1) { out[k] = i; break; } }
   return out;
 }
+/* stupci čije ime vara, pa odlučuju podaci (get(red, i) → vrijednost):
+   „naziv” je naziv kategorije a „kratki_naziv” naziv proizvoda; „sifra” je barkod a „pom_sifra” šifra trgovine */
+function fixCols(cols, headers, rows, get) {
+  const h = headers.map(nk), smp = rows.length > 400 ? rows.filter((r, i) => i % Math.floor(rows.length / 200) === 0) : rows;
+  const uniq = i => new Set(smp.map(r => get(r, i))).size;
+  const short = h.indexOf("kratki_naziv");
+  if (short > -1 && cols.name != null && short !== cols.name && uniq(short) > uniq(cols.name) * 2) cols.name = short;
+  if (cols.code != null && cols.barcode == null && smp.length) {
+    const g = smp.filter(r => { const v = String(get(r, cols.code) ?? "").trim(); return v.length >= 12 && gtin(v); }).length;
+    if (g / smp.length > 0.7) { cols.barcode = cols.code; const own = h.findIndex(x => /^(pom|pomocna|interna|kataloska)_sifra$|^sku$/.test(x)); if (own > -1) cols.code = own; }
+  }
+  return cols;
+}
+/* EAN-13 koji počinje s 2 trgovina dodjeljuje sama (interni kod), pa ne vrijedi među trgovinama */
+const listGtin = v => { const g = gtin(v); return g && g.length === 13 && g[0] === "2" ? null : g; };
 const yes = v => /^(da|yes|true|1|d)$/i.test(String(v ?? "").trim());
 function toRow(get) {
   const price = num(get("price")), sp = num(get("sale_price")), name = clean(get("name"), 200);
@@ -215,19 +231,37 @@ function toRow(get) {
   const sale = yes(get("sale")) || (sp != null && price != null && sp < price);
   const a = String(get("avail") ?? "").trim();
   return {name, code: clean(get("code"), 60) || null, brand: clean(get("brand"), 80) || null, price: sp != null && sale ? sp : price, reg: sp != null && sale && price > sp ? price : null,
-    sale, saleName: clean(get("sale_name"), 80) || null, anchor: num(get("anchor")), gtin: gtin(get("barcode")), avail: a ? availOf(a) ?? !/^ne/i.test(a) : null};
+    sale, saleName: clean(get("sale_name"), 80) || null, anchor: num(get("anchor")), gtin: listGtin(get("barcode")), avail: a ? availOf(a) ?? !/^ne/i.test(a) : null};
 }
 function csvRows(text) {
   text = String(text).replace(/^\uFEFF/, "");
   const first = text.slice(0, text.indexOf("\n") + 1 || text.length);
-  const d = [";", "\t", ",", "|"].map(c => [c, first.split(c).length]).sort((a, b) => b[1] - a[1])[0][0];
-  const rows = []; let row = [], f = "", q = false;
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i];
-    if (q) { if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; continue; }
-    if (c === '"') q = true; else if (c === d) { row.push(f); f = ""; } else if (c === "\n" || c === "\r") { if (c === "\r" && text[i + 1] === "\n") i++; row.push(f); f = ""; if (row.some(x => x !== "")) rows.push(row); row = []; } else f += c;
+  const d = [";", "\t", ",", "|"].map(c => [c, first.split(c).length]).sort((a, b) => b[1] - a[1])[0][0], D = d.charCodeAt(0);
+  /* navodnici su " ili ' (kad njima počinje zaglavlje); navodnik unutar teksta („5" cijev”, „Hill's”) ne zatvara polje */
+  const Q = first[0] === "'" ? "'" : '"', rows = [], N = text.length; let row = [], i = 0;
+  const end = () => { if (row.some(x => x !== "")) rows.push(row); row = []; };
+  while (i < N) {
+    let f = "";
+    if (text[i] === Q) {
+      let j = i + 1, from = j;
+      for (;;) {
+        j = text.indexOf(Q, j); if (j < 0) { j = N; break; }
+        const n = text[j + 1];
+        if (n === Q && !(Q === "'" && (text[j + 2] === d || text[j + 2] === "\n" || text[j + 2] === "\r"))) { f += text.slice(from, j + 1); j += 2; from = j; continue; }
+        if (n === undefined || n === d || n === "\n" || n === "\r") break;
+        j++;
+      }
+      f += text.slice(from, j); i = j + 1;
+    } else {
+      let j = i; while (j < N) { const c = text.charCodeAt(j); if (c === D || c === 10 || c === 13) break; j++; }
+      f = text.slice(i, j); i = j;
+    }
+    row.push(f);
+    if (text[i] === d) { i++; if (i >= N) row.push(""); continue; }
+    if (text[i] === "\r" && text[i + 1] === "\n") i++;
+    i++; end();
   }
-  if (f !== "" || row.length) { row.push(f); if (row.some(x => x !== "")) rows.push(row); }
+  end();
   return rows;
 }
 function xmlRecords(text) {
@@ -245,26 +279,127 @@ export function parsePricelist(text) {
   text = String(text || "");
   if (/^\s*(\uFEFF)?\s*</.test(text)) {
     const recs = xmlRecords(text); if (!recs.length) return [];
-    const keys = Object.keys(recs[0]), cols = mapCols(keys);
+    const keys = [...new Set(recs.slice(0, 50).flatMap(r => Object.keys(r)))], cols = fixCols(mapCols(keys), keys, recs, (r, i) => r[keys[i]]);
     return recs.map(r => toRow(k => cols[k] != null ? r[keys[cols[k]]] : null)).filter(Boolean);
   }
   const rows = csvRows(text); if (rows.length < 2) return [];
-  const cols = mapCols(rows[0]); if (cols.name == null || (cols.price == null && cols.sale_price == null)) return [];
-  return rows.slice(1).map(r => toRow(k => cols[k] != null ? r[cols[k]] : null)).filter(Boolean);
+  /* zaglavlje je obično prvi redak, ali neke datoteke iznad njega imaju naslov ili adresu prodajnog mjesta */
+  const good = c => c.name != null && (c.price != null || c.sale_price != null);
+  const hi = rows.slice(0, 10).findIndex(r => good(mapCols(r))); if (hi < 0) return [];
+  const data = rows.slice(hi + 1), cols = fixCols(mapCols(rows[hi]), rows[hi], data, (r, i) => r[i]);
+  return data.map(r => toRow(k => cols[k] != null ? r[cols[k]] : null)).filter(Boolean);
 }
-/* stranica s popisom cjenika → najnovija CSV/XML datoteka (po datumu u nazivu, inače prva na stranici) */
-export function pricelistFile(html, base) {
-  const files = [];
-  for (const m of String(html).matchAll(/<a\b[^>]*href\s*=\s*["']([^"']+)["']/gi)) {
-    const h = decode(m[1]); if (!/\.(csv|xml)(\?|$)|[?&](format|type)=(csv|xml)/i.test(h)) continue;
-    let u; try { u = new URL(h, base); } catch (e) { continue; } if (!/^https?:$/.test(u.protocol)) continue;
-    const d = h.match(/(20\d{2})[-_.]?([01]\d)[-_.]?([0-3]\d)(?:T?(\d{4,6}))?/) || null, dmy = !d && h.match(/([0-3]\d)[._-]([01]\d)[._-](20\d{2})/);
-    const key = d ? d[1] + d[2] + d[3] + (d[4] || "") : dmy ? dmy[3] + dmy[2] + dmy[1] : "";
-    files.push({url: u.toString(), key, i: files.length});
+/* ---------- stranica s popisom cjenika → datoteka ----------
+   Trgovine popis objavljuju na više načina: obične poveznice, gumbi s data- atributima, padajući izbornik,
+   ili JSON u stranici iz kojeg popis složi skripta (npr. Shopify teme: {base, stores: {PJ1: {p: "PREFIKS", f: [["_0080_20261223_230013.csv", "2026-12-24"]]}}}). */
+const FILE_RE = /\.(csv|xml|zip|gz)([?#]|$)/i, NOT_LIST = /sitemap|opensearch|browserconfig|oembed|\/(rss|feed|atom)\b/i;
+const unesc = s => s.replace(/\\u([0-9a-f]{4})/gi, (m, h) => String.fromCharCode(parseInt(h, 16))).replace(/\\\//g, "/");
+function jsonFiles(o, add, base = "", prefix = "", depth = 0) {
+  if (typeof o === "string") {
+    if (!FILE_RE.test(o)) return;
+    if (/^(https?:)?\/\//i.test(o)) add(o);
+    else if (o[0] === "/") add(o);
+    else { const n = (/^[_-]/.test(o) ? prefix : "") + o; add(base + (/%[0-9a-f]{2}|\?/i.test(n) ? n : encodeURIComponent(n).replace(/%2F/gi, "/"))); }
+    return;
   }
-  if (!files.length) return null;
-  files.sort((a, b) => (b.key > a.key) - (b.key < a.key) || a.i - b.i);
-  return files[0].url;
+  if (!o || typeof o !== "object" || depth > 10) return;
+  if (Array.isArray(o)) { for (const x of o) jsonFiles(x, add, base, prefix, depth + 1); return; }
+  const pick = keys => { for (const k of keys) if (typeof o[k] === "string" && o[k] && !FILE_RE.test(o[k])) return o[k]; return null; };
+  const b = pick(["base", "baseUrl", "base_url", "cdn"]), p = pick(["p", "prefix"]);
+  if (b) base = b.replace(/\/?$/, "/"); if (p) prefix = p;
+  for (const k of Object.keys(o)) jsonFiles(o[k], add, base, prefix, depth + 1);
+}
+/* datum (i vrijeme) iz naziva datoteke: 20261220T020733, 2026-12-20, 20261223_230013, 20.12.2026. */
+function fileKey(h) {
+  const d = h.match(/(?<!\d)(20\d{2})[-_.]?([01]\d)[-_.]?([0-3]\d)(?:[T_-]?(\d{4,6}))?(?!\d)/), dmy = !d && h.match(/(?<!\d)([0-3]\d)[._-]?([01]\d)[._-]?(20\d{2})(?!\d)/);
+  return d ? d[1] + d[2] + d[3] + (d[4] || "") : dmy ? dmy[3] + dmy[2] + dmy[1] : "";
+}
+/* cjenik web trgovine ima prednost pred onim za sve poslovnice, a taj pred cjenikom jedne poslovnice; cjenik usluga je zadnji */
+function fileRank(u) {
+  let n = u.replace(/^https?:\/\/[^/]+/i, "").replace(/\?.*$/, ""); try { n = decodeURIComponent(n); } catch (e) {}
+  n = nk(n.split("/").pop());
+  if (/(^|_)uslug[ea](_|$)/.test(n)) return 3;
+  if (/(^|_)(web|webshop|web_?shop|web_?trgovina|internet|internetska?_\w+|online|e_?trgovina)(_|$)/.test(n)) return 0;
+  return /(^|_)(sva|sve)_(prodajna|prodajne|poslovnice|trgovine)/.test(n) ? 1 : 2;
+}
+/* Shopify datoteke su i na domeni trgovine (/cdn/shop/files/…): isti sadržaj, a vrijedi robots.txt same trgovine */
+const ownCdn = (u, base) => { const m = u.match(/^https:\/\/cdn\.shopify\.com\/s\/files\/(?:\d+\/)+files\/([^/]+)$/); return m ? new URL("/cdn/shop/files/" + m[1], base).toString() : u; };
+/* → [adresa], najbolja prva */
+export function pricelistFiles(html, base) {
+  html = String(html);
+  const files = [], seen = new Set();
+  const add = h => {
+    if (NOT_LIST.test(h)) return;
+    let u; try { u = new URL(h, base); } catch (e) { return; } if (!/^https?:$/.test(u.protocol)) return;
+    const s = u.toString(); if (seen.has(s)) return; seen.add(s);
+    files.push({url: s, key: fileKey(h), rank: fileRank(s), i: files.length});
+  };
+  const plain = html.replace(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi, (m, at, code) => {
+    if (!/\.(csv|xml|zip|gz)\b/i.test(code)) return " ";
+    if (/json/i.test(at)) { try { jsonFiles(JSON.parse(code), add); return " "; } catch (e) {} }
+    /* u ostalim skriptama samo potpune adrese (ili od korijena) */
+    for (const q of unesc(code).matchAll(/["'`]((?:https?:\/\/|\/)[^"'`\s<>]{1,600})["'`]/g)) if (FILE_RE.test(q[1])) add(q[1]);
+    return " ";
+  });
+  for (const m of plain.matchAll(/<a\b[^>]*href\s*=\s*["']([^"']+)["'][^>]*>([\s\S]{0,300}?)<\/a>/gi)) {
+    const h = decode(m[1]);
+    if (FILE_RE.test(h) || /[?&](format|type)=(csv|xml)/i.test(h) || (/\b(csv|xml)\b/i.test(clean(m[2])) && !/^(#|mailto:|tel:|javascript:)/i.test(h))) add(h);
+  }
+  for (const m of plain.matchAll(/\s(?:href|src|value|data-[\w-]+)\s*=\s*(?:"([^"]{4,20000})"|'([^']{4,20000})')/gi)) {
+    const v = decode(m[1] ?? m[2]).trim(); if (!/\.(csv|xml|zip|gz)\b/i.test(v)) continue;
+    if (/^[[{]/.test(v)) { try { jsonFiles(JSON.parse(v), add); } catch (e) {} }
+    else if (FILE_RE.test(v) && !/\s/.test(v)) add(v);
+  }
+  /* zastarjele datoteke ispadaju: web cjenik koji se više ne objavljuje ne smije pobijediti današnji */
+  const day = k => k ? Date.UTC(+k.slice(0, 4), +k.slice(4, 6) - 1, +k.slice(6, 8)) : 0, newest = Math.max(0, ...files.map(f => day(f.key)));
+  const old = f => newest && newest - day(f.key) > 3 * 864e5 ? 1 : 0;
+  files.sort((a, b) => old(a) - old(b) || a.rank - b.rank || (b.key > a.key) - (b.key < a.key) || a.i - b.i);
+  return files.map(f => ownCdn(f.url, base));
+}
+export const pricelistFile = (html, base) => pricelistFiles(html, base)[0] || null;
+/* stranica cjenika bez datoteka: popis je u okviru (iframe) ili na podstranici iste trgovine („Cjenici”, „Arhiva cjenika”) */
+export function pricelistSubpage(html, base) {
+  const host = new URL(base).host.replace(/^www\./, "");
+  const ok = h => { try { const u = new URL(decode(h), base); u.hash = ""; return /^https?:$/.test(u.protocol) && u.host.replace(/^www\./, "") === host && u.toString() !== base.replace(/#.*$/, "") && u.pathname !== new URL(base).pathname ? u.toString() : null; } catch (e) { return null; } };
+  for (const m of String(html).matchAll(/<iframe\b[^>]*\ssrc\s*=\s*["']([^"']+)["']/gi)) if (/cjeni|price-?list/i.test(m[1])) { const u = ok(m[1]); if (u) return u; }
+  for (const m of String(html).matchAll(/<a\b[^>]*href\s*=\s*["']([^"']+)["'][^>]*>([\s\S]{0,200}?)<\/a>/gi)) {
+    const t = clean(m[2], 120); if (!/cjeni|price\s*-?list/i.test(m[1] + " " + t) || /dostav|isporuk|uslug|shipping|delivery|servis/i.test(m[1] + " " + t)) continue;
+    const u = ok(m[1]); if (u) return u;
+  }
+  return null;
+}
+/* bajtovi → tekst: navedeno kodiranje, inače UTF-8, a kad to nije, Windows-1250 (čest izvoz iz domaćih programa) */
+const CP1250 = "€\u0081‚\u0083„…†‡\u0088‰Š‹ŚŤŽŹ\u0090‘’“”•–—\u0098™š›śťžź\u00a0ˇ˘Ł¤Ą¦§¨©Ş«¬\u00ad®Ż°±˛ł´µ¶·¸ąş»Ľ˝ľżŔÁÂĂÄĹĆÇČÉĘËĚÍÎĎĐŃŇÓÔŐÖ×ŘŮÚŰÜÝŢßŕáâăäĺćçčéęëěíîďđńňóôőö÷řůúűüýţ˙";
+export function decodeText(buf, type = "") {
+  const cs = (String(type).match(/charset\s*=\s*["']?([\w-]+)/i) || [])[1] || "";
+  if (buf[0] === 0xff && buf[1] === 0xfe) return new TextDecoder("utf-16le").decode(buf);
+  if (!/1250|8859-2/.test(cs)) { const t = new TextDecoder().decode(buf); const bad = t.indexOf("\uFFFD"); if (/utf-?8/i.test(cs) || bad < 0 || bad >= t.length - 3) return t; }
+  try { return new TextDecoder("windows-1250").decode(buf); } catch (e) {}   /* okruženje bez tog kodiranja: vlastita tablica */
+  const out = []; for (let i = 0; i < buf.length; i += 8192) out.push(String.fromCharCode(...buf.subarray(i, i + 8192)));
+  return out.join("").replace(/[\u0080-\u00ff]/g, c => CP1250[c.charCodeAt(0) - 128]);
+}
+async function inflate(buf, format, max) {
+  const r = new Blob([buf]).stream().pipeThrough(new DecompressionStream(format)).getReader(), parts = []; let n = 0;
+  while (n < max) { const {done, value} = await r.read(); if (done) break; parts.push(value); n += value.length; }
+  try { r.cancel().catch(() => {}); } catch (e) {}
+  const out = new Uint8Array(n); let o = 0; for (const p of parts) { out.set(p, o); o += p.length; } return out;
+}
+/* cjenik smije biti i u arhivi .zip ili .gz (Pravilnik, NN 132/2026) → bajtovi datoteke; nije arhiva → isti bajtovi */
+export async function unpack(buf, max = 8e6) {
+  if (buf[0] === 0x1f && buf[1] === 0x8b) return inflate(buf, "gzip", max);
+  if (!(buf[0] === 0x50 && buf[1] === 0x4b && buf[2] === 3)) return buf;
+  const v = new DataView(buf.buffer, buf.byteOffset, buf.byteLength), files = [];
+  let e = buf.length - 22; while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error("zip");
+  for (let p = v.getUint32(e + 16, true), i = v.getUint16(e + 10, true); i > 0 && v.getUint32(p, true) === 0x02014b50; i--) {
+    const nl = v.getUint16(p + 28, true), name = new TextDecoder().decode(buf.subarray(p + 46, p + 46 + nl));
+    if (/\.(csv|xml)$/i.test(name)) files.push({name, m: v.getUint16(p + 10, true), size: v.getUint32(p + 20, true), at: v.getUint32(p + 42, true), rank: fileRank("/" + encodeURIComponent(name)), key: fileKey(name)});
+    p += 46 + nl + v.getUint16(p + 30, true) + v.getUint16(p + 32, true);
+  }
+  files.sort((a, b) => a.rank - b.rank || (b.key > a.key) - (b.key < a.key));
+  const f = files[0]; if (!f) throw new Error("zip");
+  const s = f.at + 30 + v.getUint16(f.at + 26, true) + v.getUint16(f.at + 28, true), data = buf.subarray(s, s + f.size);
+  return f.m === 0 ? data : inflate(data, "deflate-raw", max);
 }
 /* šifra s teksta stranice („Šifra: HPD605843”, „Šifra proizvoda: …”) kad je nema u schema.org */
 export function skuFromText(html) {
