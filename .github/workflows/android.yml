@@ -55,7 +55,9 @@ jobs:
           api-level: ${{ matrix.api }}
           arch: x86_64
           disable-animations: true
-          script: python3 android/update-test.py "$RUNNER_TEMP/upd"
+          script: |
+            python3 android/update-test.py "$RUNNER_TEMP/upd"
+            python3 android/clicker-test.py "$RUNNER_TEMP/upd"
   apk:
     needs: [test, update]
     if: github.event_name != 'pull_request'
