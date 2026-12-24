@@ -67,16 +67,16 @@ class ClickerService : Service() {
         idle = quiet().also { it.play() }
         session = MediaSession(this, "clicker").apply {
             setCallback(object : MediaSession.Callback() {
-                override fun onPlay() = click()
-                override fun onPause() = click()
-                override fun onSkipToNext() = click()
-                override fun onSkipToPrevious() = click(true)
+                override fun onPlay() = key("play")
+                override fun onPause() = key("play")
+                override fun onSkipToNext() = key("next")
+                override fun onSkipToPrevious() = key("prev")
                 override fun onStop() = finish()
                 /* odmah na pritisak: sustav bi inače čekao mogući dvostruki pritisak */
                 override fun onMediaButtonEvent(i: Intent): Boolean {
                     @Suppress("DEPRECATION") val e = i.getParcelableExtra<KeyEvent>(Intent.EXTRA_KEY_EVENT) ?: return super.onMediaButtonEvent(i)
                     if (e.keyCode !in KEYS) return super.onMediaButtonEvent(i)
-                    if (e.action == KeyEvent.ACTION_DOWN && e.repeatCount == 0) click(e.keyCode == KeyEvent.KEYCODE_MEDIA_PREVIOUS)
+                    if (e.action == KeyEvent.ACTION_DOWN && e.repeatCount == 0) key(when (e.keyCode) { KeyEvent.KEYCODE_MEDIA_PREVIOUS -> "prev"; KeyEvent.KEYCODE_MEDIA_NEXT -> "next"; else -> "play" })
                     return true
                 }
             }, h)
@@ -84,7 +84,7 @@ class ClickerService : Service() {
             setPlaybackState(PlaybackState.Builder().setState(PlaybackState.STATE_PLAYING, PlaybackState.PLAYBACK_POSITION_UNKNOWN, 1f)
                 .setActions(PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or PlaybackState.ACTION_PLAY_PAUSE or PlaybackState.ACTION_SKIP_TO_NEXT or PlaybackState.ACTION_SKIP_TO_PREVIOUS or PlaybackState.ACTION_STOP).build())
             setPlaybackToRemote(object : VolumeProvider(VOLUME_CONTROL_RELATIVE, 2, 1) {
-                override fun onAdjustVolume(direction: Int) { val t = SystemClock.uptimeMillis(); h.post { if (gate.press(direction, t)) click(direction < 0) } }
+                override fun onAdjustVolume(direction: Int) { val t = SystemClock.uptimeMillis(); h.post { if (gate.press(direction, t)) key(if (direction > 0) "up" else "down") } }
             })
             isActive = true
         }
@@ -102,6 +102,7 @@ class ClickerService : Service() {
         val p = pool ?: return; if (yes != 0) p.unload(yes); if (no != 0) p.unload(no)
         yes = p.load(this, res(Store.clickSound(this)), 1); no = p.load(this, res(Store.noSound(this)), 1)
     }
+    private fun key(k: String) { val a = Store.clickKey(this, k); if (a != ClickKeys.OFF) click(a == ClickKeys.NO) }
     /* pas uči točno jedan zvuk: uvijek ista datoteka, brzina i glasnoća, i kad je nešto drugo u međuvremenu promijenilo glasnoću medija */
     private fun click(second: Boolean = false) {
         val n = second && Store.noOn(this); val v = if (n) Store.noVol(this) / 100f else 1f

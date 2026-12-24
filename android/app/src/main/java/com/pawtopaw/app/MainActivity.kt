@@ -192,7 +192,7 @@ class MainActivity : Activity() {
                 override fun onStopTrackingTouch(s: SeekBar) = preview(ClickerService.res(Store.clickSound(this@MainActivity)))
             })
         })
-        /* drugi kliker: tiša tipka je NE */
+        /* drugi kliker, NE */
         root.addView(Switch(this).apply {
             text = getString(R.string.clk_two); textSize = 16f; setTextColor(ink); isChecked = two; setPadding(0, dp(14), 0, dp(6))
             setOnCheckedChangeListener { _, v -> Store.setNoOn(this@MainActivity, v); ClickerService.send(this@MainActivity, ClickerService.A_SOUND); root.post { draw() } }
@@ -209,6 +209,18 @@ class MainActivity : Activity() {
                 override fun onStopTrackingTouch(s: SeekBar) = preview(ClickerService.res(Store.noSound(this@MainActivity)), Store.noVol(this@MainActivity) / 100f)
             })
         })
+        root.addView(text(getString(R.string.clk_keys_intro), 14f))
+        val names = resources.getStringArray(R.array.clk_keys); ClickKeys.DEFAULTS.keys.forEachIndexed { i, k -> root.addView(keyButton(k, names[i])) }
+    }
+    /* koji kliker okida tipka */
+    private fun keyButton(key: String, name: String): Button {
+        val kinds = listOf(ClickKeys.YES, ClickKeys.NO, ClickKeys.OFF); val labels = arrayOf(getString(R.string.clk_yes), getString(R.string.clk_no), getString(R.string.clk_nothing))
+        val cur = kinds.indexOf(Store.clickKey(this, key))
+        return button(getString(R.string.clk_key, name, labels[cur]), main = false) {
+            AlertDialog.Builder(this).setTitle(name)
+                .setSingleChoiceItems(labels, cur) { d, i -> Store.setClickKey(this, key, kinds[i]); d.dismiss(); draw() }
+                .setNegativeButton(android.R.string.cancel, null).show()
+        }
     }
     /* izbor zvuka; zvuk drugog klikera nije u popisu, da DA i NE nikad ne zvuče isto */
     private fun soundButton(label: Int, now: String, other: String, save: (String) -> Unit): Button {
