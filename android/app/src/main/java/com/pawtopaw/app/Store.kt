@@ -76,6 +76,16 @@ object Store {
     fun bangs(c: Context): List<JSONObject> { val m = bangMap(c); return m.keys().asSequence().map { m.getJSONObject(it) }.sortedBy { it.getLong("start") }.toList() }
     fun clearBangs(c: Context) = sp(c).edit().putString("bangs", "{}").apply()
 
+    /* ---------- nadogradnja aplikacije ---------- */
+    fun update(c: Context) = sp(c).getString("upd", "")!!                 // opis zadnjeg poznatog izdanja
+    fun setUpdate(c: Context, s: String) = sp(c).edit().putString("upd", s).apply()
+    fun updateAt(c: Context) = sp(c).getLong("updAt", 0L)
+    fun setUpdateAt(c: Context, t: Long) = sp(c).edit().putLong("updAt", t).apply()
+    fun updateTold(c: Context) = sp(c).getLong("updTold", 0L)
+    fun setUpdateTold(c: Context, code: Long) = sp(c).edit().putLong("updTold", code).apply()
+    fun updating(c: Context) = sp(c).getBoolean("updating", false)
+    fun setUpdating(c: Context, on: Boolean) { sp(c).edit().putBoolean("updating", on).commit() }   // odmah na disk: sustav uskoro gasi aplikaciju
+
     /* zadnje pitanje ili odbijanje: da ne pita stalno */
     fun quietUntil(c: Context) = sp(c).getLong("quietUntil", 0L)
     fun setQuietUntil(c: Context, t: Long) = sp(c).edit().putLong("quietUntil", t).apply()

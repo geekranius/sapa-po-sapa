@@ -87,4 +87,23 @@
     <string name="clk_keys_intro">Odaberi što klikne koja tipka.</string>
     <string-array name="clk_keys"><item>Glasnije</item><item>Tiše</item><item>Glavna tipka slušalica</item><item>Sljedeća pjesma</item><item>Prethodna pjesma</item></string-array>
     <string name="clk_volume_no">Glasnoća za NE (u odnosu na DA)</string>
+    <string name="ch_update">Nadogradnja aplikacije</string>
+    <string name="upd_new">Nova verzija: %1$s</string>
+    <string name="upd_tap">Dodirni da otvoriš aplikaciju i nadogradiš je.</string>
+    <string name="upd_install">Nadogradi sada (%1$d MB)</string>
+    <string name="upd_loading">Preuzimam… %1$d %%</string>
+    <string name="upd_installing">Instaliram… Aplikacija će se zatvoriti. Otvori je ponovno za koji trenutak.</string>
+    <string name="upd_walk">Upravo se snima šetnja. Prvo je završi, pa nadogradi.</string>
+    <string name="upd_failed">Nadogradnja nije uspjela. Provjeri internet i slobodan prostor pa pokušaj ponovno.</string>
+    <string name="upd_browser">Preuzmi u pregledniku</string>
+    <string name="upd_version">Verzija %1$s</string>
+    <string name="upd_check">Provjeri ima li nove verzije</string>
+    <string name="upd_checking">Provjeravam…</string>
+    <string name="upd_latest">Imaš najnoviju verziju.</string>
+    <string name="upd_offline">Provjera nije uspjela. Pokušaj ponovno kad imaš internet.</string>
+    <string name="upd_allow_title">Dopusti nadogradnju</string>
+    <string name="upd_allow">Da se aplikacija može sama nadograditi, na sljedećem zaslonu uključi „Dopusti iz ovog izvora”. To radiš samo jednom.</string>
+    <string name="upd_allow_open">Otvori postavke</string>
+    <string name="upd_done">Nadograđeno na %1$s</string>
+    <string name="upd_done_text">Dodirni da otvoriš aplikaciju.</string>
 </resources>

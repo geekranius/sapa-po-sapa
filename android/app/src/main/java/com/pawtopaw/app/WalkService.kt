@@ -166,7 +166,7 @@ class WalkService : Service(), SensorEventListener, LocationListener {
         val w = Walk("and-" + java.lang.Long.toString(from, 36) + "-" + (Math.random() * 1e6).toInt(), from)
         /* koraci od početka hodanja do „Da”: iz uzoraka zadnjih minuta */
         w.extraSteps = stepsLast(System.currentTimeMillis() - from + 60_000, System.currentTimeMillis()).toInt()
-        walk = w; walkStepBase = -1; lastFix = null; lastStepAt = System.currentTimeMillis()
+        walk = w; recording = true; walkStepBase = -1; lastFix = null; lastStepAt = System.currentTimeMillis()
         foreground(); startSteps()
         ListenService.startWithWalk(this)
         if (has(Manifest.permission.ACCESS_FINE_LOCATION)) try {
@@ -186,6 +186,7 @@ class WalkService : Service(), SensorEventListener, LocationListener {
     private fun onTick() {
         val now = System.currentTimeMillis()
         val w = walk
+        Updater.auto(this, true)
         if (BangAlerts.due(this, w != null, now)) withLocation { l -> if (l != null) BangAlerts.check(this, l) }
         if (w != null) {
             foreground()
@@ -196,7 +197,7 @@ class WalkService : Service(), SensorEventListener, LocationListener {
 
     private fun finishWalk(end: Long) {
         val w = walk ?: return
-        walk = null
+        walk = null; recording = false
         try { lm?.removeUpdates(this) } catch (_: Exception) {}
         w.end = maxOf(w.end, minOf(end, System.currentTimeMillis()))
         if (w.end - w.start >= 3 * 60_000) {
@@ -226,6 +227,7 @@ class WalkService : Service(), SensorEventListener, LocationListener {
     }
 
     override fun onDestroy() {
+        recording = false
         h.removeCallbacks(tick); sm?.unregisterListener(this)
         try { lm?.removeUpdates(this) } catch (_: Exception) {}
         super.onDestroy()
@@ -236,8 +238,10 @@ class WalkService : Service(), SensorEventListener, LocationListener {
         const val A_NO = "com.pawtopaw.app.NO"
         const val A_START = "com.pawtopaw.app.START"
         const val A_STOP = "com.pawtopaw.app.STOP"
-        const val CH_WATCH = "watch"; const val CH_ASK = "ask"; const val CH_REC = "rec"; const val CH_BANG = "bang"
+        const val CH_WATCH = "watch"; const val CH_ASK = "ask"; const val CH_REC = "rec"; const val CH_BANG = "bang"; const val CH_UPDATE = "update"
         const val N_SVC = 1; const val N_ASK = 2; const val N_DONE = 3
+        /* šetnja se upravo snima (u memoriji): tada se aplikacija ne nadograđuje */
+        @Volatile var recording = false; private set
 
         fun nm(c: Context) = c.getSystemService(NOTIFICATION_SERVICE) as NotificationManager
         fun channels(c: Context) {
@@ -246,6 +250,7 @@ class WalkService : Service(), SensorEventListener, LocationListener {
             m.createNotificationChannel(NotificationChannel(CH_ASK, c.getString(R.string.ch_ask), NotificationManager.IMPORTANCE_HIGH))
             m.createNotificationChannel(NotificationChannel(CH_REC, c.getString(R.string.ch_rec), NotificationManager.IMPORTANCE_LOW))
             m.createNotificationChannel(NotificationChannel(CH_BANG, c.getString(R.string.ch_bang), NotificationManager.IMPORTANCE_HIGH))
+            m.createNotificationChannel(NotificationChannel(CH_UPDATE, c.getString(R.string.ch_update), NotificationManager.IMPORTANCE_DEFAULT))
         }
         fun open(c: Context): PendingIntent = PendingIntent.getActivity(c, 0, Intent(c, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         fun watch(c: Context) = ContextCompat.startForegroundService(c, Intent(c, WalkService::class.java))
