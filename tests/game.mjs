@@ -37,6 +37,21 @@ try {
     await pg.goto(`http://localhost:8796/?lang=${lang}`); await pg.waitForTimeout(600);
     await pg.fill("#welN", "Test"); await pg.click("[data-mode=new]"); await pg.waitForTimeout(200); await pg.fill("#wName", "Roxy");
     for (let i = 0; i < 4; i++) { await pg.click("#wForm button[type=submit]"); await pg.waitForTimeout(150); }
+    // najava igre na vrhu stranice Danas dok igra nije povezana
+    await pg.goto("http://localhost:8796/#danas"); await pg.waitForTimeout(400);
+    const promo = pg.locator("#gamePromo"), box = await promo.boundingBox().catch(() => null);
+    ok(box && box.y < 160 && box.height <= 64, `[${lang}] najava igre: na vrhu i niska (${JSON.stringify(box)})`);
+    ok(await promo.getAttribute("href") === "https://brodske-sape.paw-to-paw.com" + (lang === "en" ? "/en/" : "/") && await promo.getAttribute("target") === "_blank", `[${lang}] najava igre: otvara igru`);
+    if (process.env.SHOTS) for (const [w, h, theme] of [[390, 844, "light"], [390, 844, "dark"], [320, 640, "light"], [1200, 800, "light"]]) { await pg.setViewportSize({width: w, height: h}); await pg.emulateMedia({colorScheme: theme}); await pg.waitForTimeout(300); await pg.screenshot({path: join(process.env.SHOTS, `najava-${lang}-${w}-${theme}.png`)}); }
+    await pg.setViewportSize({width: 390, height: 860});
+    // povezivanje u drugoj kartici (igra) makne najavu bez osvježavanja; bez veze se vraća
+    const tab = await ctx.newPage(); await tab.goto("http://localhost:8796/icons/mark.svg");
+    const key = "sapa.gameLink_" + await pg.evaluate(() => window.CORE.dog().id);
+    await tab.evaluate(k => localStorage.setItem(k, JSON.stringify({base: "http://localhost:8796", token: "x", gameDog: "moj", at: Date.now(), syncAt: Date.now()})), key); await pg.waitForTimeout(300);
+    ok(await promo.count() === 0, `[${lang}] najava igre: nestaje čim se igra poveže`);
+    await pg.reload(); await pg.waitForSelector(".quick"); ok(await promo.count() === 0, `[${lang}] najava igre: povezana, ni poslije je nema`);
+    await tab.evaluate(k => localStorage.removeItem(k), key); await tab.close();
+    await pg.reload(); await pg.waitForSelector(".quick"); ok(await promo.count() === 1, `[${lang}] najava igre: bez veze se vraća`);
     await pg.goto("http://localhost:8796/#vise"); await pg.waitForTimeout(300);
     ok(await pg.locator('a.tile[href="#igra"]').count() === 1, `[${lang}] Više: pločica Brodske Šape`);
     await pg.goto("http://localhost:8796/#igra"); await pg.waitForTimeout(400);

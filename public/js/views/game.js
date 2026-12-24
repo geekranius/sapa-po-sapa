@@ -38,6 +38,17 @@ export function gameCardToday() {
   return `<a class="card w" href="#igra" style="display:flex;gap:10px;align-items:center;text-decoration:none;color:inherit;margin-top:12px">${ic("play")}<span class="grow"><b>${L("Brodske Šape", "Brodske Šape")} · ${esc(l.t)}</b><br><span class="small mute">${g.bones} ${L("kosti", "bones")} · ${g.quests} ${L("questova", "quests")} · ${g.achievements.length} ${L("postignuća", "achievements")}</span></span>${ic("next")}</a>`;
 }
 
+/* Najava igre na vrhu stranice Danas: samo dok korisnik nije povezao nijednog psa s igrom.
+   Veza (token) je na ovom uređaju, a zapis o napretku stiže sinkronizacijom pa vrijedi i na ostalim uređajima kućanstva. */
+const gameLinked = () => dogs().some(d => gameLink(d) || gameRec(d));
+export function gamePromo() {
+  if (gameLinked()) return "";
+  return `<a class="gamepromo" id="gamePromo" href="${GAME_URL}${L("/", "/en/")}" target="_blank" rel="noopener"><img src="/icons/brodske-sape.jpg" alt="" width="44" height="44">
+    <span class="grow"><b translate="no">Brodske Šape</b><span class="small">${L("Besplatna igra: ti si pas u Brodu", "Free game: you are the dog")}</span></span><span class="go">${ic("play")}${L("Igraj", "Play")}</span></a>`;
+}
+/* igra u drugoj kartici poveže psa (most.html): najava nestaje odmah, bez osvježavanja stranice */
+window.addEventListener("storage", e => { const el = $("#gamePromo"); if (el && String(e.key).includes("gameLink_") && gameLinked()) el.remove(); });
+
 /* knjiga bodova: što je poslužitelj igre priznao (pravila su na poslužitelju, ovdje samo prikaz) */
 const REASON = {buducnost: ["vrijeme je u budućnosti", "time is in the future"], staro: ["starije od 7 dana", "older than 7 days"], prekratko: ["prekratko", "too short"], predugo: ["predugo", "too long"],
   nemoguce: ["podaci nisu mogući", "the data isn't possible"], prebrzo: ["prebrzo za šetnju sa psom", "too fast for a dog walk"], preklapanje: ["preklapa se s drugom aktivnošću", "overlaps another activity"], strop: ["dnevna granica je dosegnuta", "daily limit reached"]};
