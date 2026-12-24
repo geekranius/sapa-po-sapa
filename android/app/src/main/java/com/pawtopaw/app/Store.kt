@@ -54,18 +54,6 @@ object Store {
     /* ---------- pucnjava ---------- */
     fun listen(c: Context) = sp(c).getBoolean("listen", false)            // slušaj uz svaku šetnju
     fun setListen(c: Context, on: Boolean) = sp(c).edit().putBoolean("listen", on).apply()
-    fun alerts(c: Context) = sp(c).getBoolean("alerts", false)
-    fun setAlerts(c: Context, on: Boolean) = sp(c).edit().putBoolean("alerts", on).apply()
-    fun alertRadius(c: Context) = sp(c).getInt("alertRadius", 2000)
-    fun setAlertRadius(c: Context, r: Int) = sp(c).edit().putInt("alertRadius", r).apply()
-    fun sapoOn(c: Context) = sp(c).getBoolean("sapoOn", false)
-    fun setSapoOn(c: Context, on: Boolean) = sp(c).edit().putBoolean("sapoOn", on).apply()
-    fun alertChecked(c: Context) = sp(c).edit().putLong("alertAt", System.currentTimeMillis()).apply()
-    fun alertNext(c: Context, every: Long) = sp(c).getLong("alertAt", 0L) + if (sapoOn(c)) every else 6 * 3600_000L
-    fun seen(c: Context): List<String> { val a = JSONArray(sp(c).getString("bangSeen", "[]")); return (0 until a.length()).map { a.getString(it) } }
-    fun setSeen(c: Context, l: List<String>) = sp(c).edit().putString("bangSeen", JSONArray(l.takeLast(200)).toString()).apply()
-    /* usluga u pozadini treba raditi (prepoznavanje šetnje ili upozorenja) */
-    fun keep(c: Context) = auto(c) || (alerts(c) && sapoOn(c))
 
     /* epizode koje je mobitel čuo i čekaju web aplikaciju (najviše 20, ista se dopunjuje) */
     private fun bangMap(c: Context) = JSONObject(sp(c).getString("bangs", "{}")!!)

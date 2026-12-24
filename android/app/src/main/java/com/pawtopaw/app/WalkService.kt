@@ -58,7 +58,7 @@ class WalkService : Service(), SensorEventListener, LocationListener {
             A_STOP -> finishWalk(System.currentTimeMillis())
             else -> {}
         }
-        if (walk == null && !Store.keep(this)) { stopForeground(STOP_FOREGROUND_REMOVE); stopSelf(); return START_NOT_STICKY }
+        if (walk == null && !Store.auto(this)) { stopForeground(STOP_FOREGROUND_REMOVE); stopSelf(); return START_NOT_STICKY }
         startSteps()
         h.removeCallbacks(tick); h.postDelayed(tick, 60_000)
         return START_STICKY
@@ -187,7 +187,6 @@ class WalkService : Service(), SensorEventListener, LocationListener {
         val now = System.currentTimeMillis()
         val w = walk
         Updater.auto(this, true)
-        if (BangAlerts.due(this, w != null, now)) withLocation { l -> if (l != null) BangAlerts.check(this, l) }
         if (w != null) {
             foreground()
             if (now - lastStepAt > 8 * 60_000 && now - w.start > 10 * 60_000) finishWalk(lastStepAt)
@@ -212,7 +211,7 @@ class WalkService : Service(), SensorEventListener, LocationListener {
         Store.setQuietUntil(this, System.currentTimeMillis() + 20 * 60_000)
         burstStart = 0
         ListenService.walkEnded(this)
-        if (Store.keep(this)) { foreground(); startSteps() } else { stopForeground(STOP_FOREGROUND_REMOVE); stopSelf() }
+        if (Store.auto(this)) { foreground(); startSteps() } else { stopForeground(STOP_FOREGROUND_REMOVE); stopSelf() }
     }
 
     private fun recNote(): Notification {

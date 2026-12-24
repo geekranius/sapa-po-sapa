@@ -56,13 +56,7 @@
     <string name="bang_near">Puca se blizu</string>
     <string name="bang_far">Puca se u daljini</string>
     <string name="bang_count">Čuo sam: %1$d.</string>
-    <string name="bang_tap">Dodirni za pregled i prijavu.</string>
-    <string name="alerts">Upozori me kad je prijavljena pucnjava u blizini</string>
-    <string name="alert_radius">Udaljenost za upozorenje: %1$d km (dodirni za promjenu)</string>
-    <string name="alert_here">Prijavljena pucnjava u tvom području</string>
-    <string name="alert_title">Prijavljena pucnjava %1$s, smjer %2$s</string>
-    <string name="alert_text">prije %1$d min · izvor: Šapokalipsa, neprovjereno</string>
-    <string-array name="compass"><item>sjever</item><item>sjeveroistok</item><item>istok</item><item>jugoistok</item><item>jug</item><item>jugozapad</item><item>zapad</item><item>sjeverozapad</item></string-array>
+    <string name="bang_tap">Dodirni za pregled.</string>
     <string name="clk">Kliker</string>
     <string name="clk_intro">Uključi kliker, zaključaj mobitel i stavi ga u džep: svaki pritisak tipke za glasnoću je klik. Rade i tipke na slušalicama. Dok je kliker uključen, druga glazba može stati, a sam se isključuje nakon 2 sata. Svaki klik ima isti zvuk i istu glasnoću.</string>
     <string name="clk_start">Uključi kliker</string>

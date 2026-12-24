@@ -26,7 +26,7 @@ import org.json.JSONObject
 
 /* Slušanje pucnjave (uključuje korisnik, vidljiva obavijest cijelo vrijeme, najviše 4 sata).
    Zvuk se obrađuje u memoriji i ne sprema se ni ne šalje. Pamti se samo: kada, koliko puta, koliko glasno i u kojem
-   području (oko 1 km). Ništa se ne prijavljuje samo: obavijest otvara pripremljenu prijavu koju korisnik potvrdi. */
+   području (oko 1 km). Obavijest otvara bilješku u web aplikaciji; nikome se ništa ne dojavljuje. */
 class ListenService : Service(), LocationListener {
     private val h = Handler(Looper.getMainLooper())
     @Volatile private var running = false

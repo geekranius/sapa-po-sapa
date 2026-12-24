@@ -26,7 +26,6 @@ import { vKupnja, bindKupnja } from "./views/shop.js";
 import { vKartice, bindKartice } from "./views/cards.js";
 import { vPucnjava, bindPucnjava } from "./views/bangs.js";
 import { vTrazi, bindTrazi, openSearch, setGQ } from "./views/search.js";
-import { startAlerts } from "./bangs.js";
 import { vKliker, bindKliker } from "./views/clicker.js";
 import { vHigijena, bindHigijena, openCare, careTabs, setHQ } from "./views/hygiene.js";
 import { startClicker } from "./clicker.js";
@@ -224,7 +223,6 @@ function checkReminders() {
   setTimeout(gameSyncAll, 6000); setInterval(gameSyncAll, 15 * 60 * 1000);   // povezani psi: novi XP u igru, napredak iz igre
   setInterval(checkReminders, 20000); checkReminders();
   startCalendar();
-  startAlerts(notify);
   startClicker();
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("/sw.js").catch(() => {});
 })();

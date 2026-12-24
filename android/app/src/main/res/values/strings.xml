@@ -57,13 +57,7 @@
     <string name="bang_near">Bangs close by</string>
     <string name="bang_far">Bangs in the distance</string>
     <string name="bang_count">Heard: %1$d.</string>
-    <string name="bang_tap">Tap to review and report.</string>
-    <string name="alerts">Alert me when bangs are reported nearby</string>
-    <string name="alert_radius">Alert distance: %1$d km (tap to change)</string>
-    <string name="alert_here">Bangs reported in your area</string>
-    <string name="alert_title">Bangs reported %1$s to the %2$s</string>
-    <string name="alert_text">%1$d min ago · source: Šapokalipsa, unverified</string>
-    <string-array name="compass"><item>north</item><item>north-east</item><item>east</item><item>south-east</item><item>south</item><item>south-west</item><item>west</item><item>north-west</item></string-array>
+    <string name="bang_tap">Tap to review.</string>
     <string name="clk">Clicker</string>
     <string name="clk_intro">Turn the clicker on, lock the phone and put it in your pocket: every press of a volume button is a click. Headset buttons work too. While the clicker is on, other music may stop, and it turns itself off after 2 hours. Every click has the same sound and volume.</string>
     <string name="clk_start">Turn the clicker on</string>
