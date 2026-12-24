@@ -34,6 +34,7 @@ addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); windo
 <body>
 <header class="top"><div class="wrap">
   <a class="logo" href="#danas" style="text-decoration:none;color:inherit" aria-label="Šapa po šapa, početna"><i id="logoPaw"></i><span class="logotxt">Šapa po šapa</span></a>
+  <button class="topbtn" id="searchBtn" aria-label="Traži u cijeloj aplikaciji" hidden></button>
   <button class="topbtn" id="helpBtn" aria-label="Prijavi problem ili predloži"></button>
   <button class="topbtn" id="syncBtn" aria-label="Google Drive"></button>
   <a class="topbtn" href="#trener" id="aiBtn" aria-label="AI trener"></a>
@@ -52,7 +53,7 @@ addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); windo
 <script src="/js/art.js"></script>
 <script src="/js/mascot.js"></script>
 <script src="/js/dog2.js"></script>
-<script>document.getElementById("aiBtn").innerHTML = window.ic("chat"); document.getElementById("helpBtn").innerHTML = window.ic("help");</script>
+<script>document.getElementById("aiBtn").innerHTML = window.ic("chat"); document.getElementById("searchBtn").innerHTML = window.ic("search"); document.getElementById("helpBtn").innerHTML = window.ic("help");</script>
 <script type="module" src="/js/main.js"></script>
 </body>
 </html>

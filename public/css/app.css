@@ -428,3 +428,16 @@ canvas.dog3d{display:block;width:100%;height:auto;aspect-ratio:240/156}
 .inststeps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;background:var(--card);border-radius:16px;padding:12px}
 .inststeps .instic{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--band);color:var(--bandink)}
 .inststeps li span:last-child .ic{width:18px;height:18px;vertical-align:-3px}
+
+/* pretraga cijele aplikacije */
+.gsopen{width:100%;margin-bottom:12px;color:var(--mute);font:700 16px Nunito,sans-serif;text-align:left;cursor:pointer}.gsopen span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gsearch{margin:14px 0 12px;padding-right:4px}.gsearch input::-webkit-search-cancel-button{display:none}
+.gsec{margin:20px 0 0}.gsec h2{display:flex;align-items:center;gap:8px;font-size:20px}.gsec h2 .small{font-weight:700}
+.gsec .list button>span{min-width:0;overflow-wrap:anywhere}.gsec .list b{font-weight:800}.gsec .list .small{font-weight:600}
+.gsec .list button.gmore{color:var(--ink2);font-weight:800}
+mark{background:color-mix(in srgb,var(--coral) 24%,transparent);color:inherit;border-radius:4px;padding:0 1px}
+.gflash{animation:gflash 2.2s ease-out;border-radius:12px}@keyframes gflash{0%,55%{box-shadow:0 0 0 4px var(--coral)}100%{box-shadow:0 0 0 4px transparent}}
+@media(prefers-reduced-motion:reduce){.gflash{animation:none;outline:3px solid var(--coral);outline-offset:3px}}
+@media(max-width:350px){.top .wrap{gap:4px}.topbtn{width:40px}}
+.topbtn[hidden],.iconbtn[hidden]{display:none}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.gsn{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}

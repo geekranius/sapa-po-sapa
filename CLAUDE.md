@@ -26,6 +26,7 @@
 - Vodič kroz aplikaciju: `public/js/tour.js` (poglavlja i koraci s CSS selektorima). Kad mijenjaš izgled stranice, provjeri da selektori i dalje postoje: `node tests/tour.mjs` pada ako istaknuti dio ne postoji.
 - Vizuali vježbi: 3D pozornica `public/js/stage3d.js` (three.js) po planu iz `public/js/stage-plan.js` (tko što drži, gdje stoji, natpisi); svaka nova vještina treba unos u tablici `ST`. Trener i rekviziti (`public/models/trainer.glb`, `props.glb`) izrađeni su skriptama u `tools/blender/` (Python paket `bpy`, samo u oblaku). Bez WebGL-a prikazuje se 2D crtež (`scene.js`).
 - Pretraga, filtri i prijedlog vježbe: `public/js/views/skillfind.js`; za novu vještinu upiši riječi za pretragu (HR i EN) u `D.skillTags` i mjesto u `D.skillPlace` (`data-more.js`). Test `tests/train.mjs`.
+- Pretraga cijele aplikacije (`#trazi`, povećalo u zaglavlju, polje na Danas, Ctrl+K): `public/js/views/search.js` (što se pretražuje i kako se otvara) i `public/js/search-core.js` (padeži, istoznačnice HR/EN, tipfeleri, datumi). Nova vrsta zapisa → dodaj je u `personal()`; nova stranica ili važan gumb → u `APP_LIST()`; novi pojmovi → `SYN`. Upit se nikad ne šalje na poslužitelj. Test `tests/search.mjs`.
 - Testovi: `node --experimental-vm-modules tests/check.mjs` (sintaksa) i `node tests/smoke.mjs` (Playwright), oba u CI-ju.
 - U testove, primjere i commit poruke nikad ne upisuj podatke iz stvarnih dokumenata, prijava ni razgovora (putovnica, čip, imena, serije): uvijek izmišljene vrijednosti.
 

@@ -64,13 +64,13 @@ if (!process.argv.includes("--static")) {
       return {txt: out, missing: [...(window.__i18nMissing || [])]};
     });
     /* Šapokalipsa je vlastito ime (karta pucnjave) */
-    for (const t of r.txt.concat(r.missing).map(x => x.replace(/Šapokalipsa/g, "").trim())) if ((CRO.test(t) || hrWord(t)) && !/^Haski$|Brodske Šape|Ranč Ramarin/.test(t) && !/^(Rex|Test|Kuća Test)$/.test(t) && !/sapa-po-sapa|Šapa po šapa” folder|“Šapa po šapa”|Šapa po šapa in Google Drive|^Jezik \/ Language$|© 2026 Vedran Papeš/.test(t)) { if (!found.has(t)) found.set(t, where); }
+    for (const t of r.txt.concat(r.missing).map(x => x.replace(/Šapokalipsa/g, "").trim())) if ((CRO.test(t) || hrWord(t)) && !/^(: )?Haski$|Brodske Šape|Ranč Ramarin/.test(t) && !/^(Rex|Test|Kuća Test)$/.test(t) && !/sapa-po-sapa|Šapa po šapa” folder|“Šapa po šapa”|Šapa po šapa in Google Drive|^Jezik \/ Language$|© 2026 Vedran Papeš/.test(t)) { if (!found.has(t)) found.set(t, where); }
   }
   await pg.goto(U); await pg.waitForTimeout(700); await scan("dobrodošlica");
   await pg.fill("#welN", "Test"); await pg.click("[data-mode=new]"); await pg.waitForTimeout(250); await scan("čarobnjak 1");
   await pg.fill("#wName", "Rex");
   for (let i = 0; i < 4; i++) { await pg.click("#wForm button[type=submit]"); await pg.waitForTimeout(200); await scan("čarobnjak " + (i + 2)); }
-  const routes = ["danas", "trening", "setnja", "dnevnik", "vise", "hrana", "zdravlje", "karta", "podsjetnici", "problemi", "znanje", "novosti", "napredak", "trener", "mcp", "admin", "ukucani", "postavke", "dijeljenje", "izvori", "pracenje", "kupnja", "pucnjava"];
+  const routes = ["danas", "trening", "setnja", "dnevnik", "vise", "hrana", "zdravlje", "karta", "podsjetnici", "problemi", "znanje", "novosti", "napredak", "trener", "mcp", "admin", "ukucani", "postavke", "dijeljenje", "izvori", "pracenje", "kupnja", "pucnjava", "trazi"];
   for (const r of routes) { await pg.goto(U + "#" + r); await pg.waitForTimeout(350); await scan("#" + r); }
   const sheet = async (where, sel, route) => { try { if (route) { await pg.goto(U + "#" + route); await pg.waitForTimeout(300); } await pg.click(sel, {timeout: 2000}); await pg.waitForTimeout(400); await scan(where); await pg.evaluate(() => window.APP && window.APP.closeAll && window.APP.closeAll()); await pg.keyboard.press("Escape"); await pg.waitForTimeout(150); } catch (e) { warn.push("nije otvoreno: " + where + " (" + sel + ")"); } };
   for (const s of ["marker", "sjedi", "dolazak", "povodac", "mjesto", "ham", "popusti", "dvakraja"]) await sheet("vještina " + s, `[data-skill=${s}] >> nth=0`, "trening");
@@ -101,6 +101,7 @@ if (!process.argv.includes("--static")) {
   await sheet("ukućani: naziv", "#hName", "ukucani");
   try { await pg.goto(U + "#trening"); await pg.reload(); await pg.waitForTimeout(600); await pg.click("[data-skill=sjedi] >> nth=0"); await pg.waitForTimeout(300); await pg.click("[data-start=sjedi]"); await pg.waitForTimeout(300); for (let i = 0; i < 10; i++) await pg.click("#rYes", {force: true}); await pg.waitForTimeout(200); await scan("sesija: 10 uspjeha"); await pg.click("#rEnd", {force: true}); await pg.waitForTimeout(400); await scan("sesija: kraj"); } catch (e) { warn.push("sesija: " + e.message.split("\n")[0]); }
   try { await pg.goto(U + "#setnja"); await pg.waitForTimeout(300); await pg.click("#wStart"); await pg.waitForTimeout(500); await scan("šetnja u tijeku"); await pg.click("#wEnd"); await pg.waitForTimeout(400); await scan("šetnja: kraj"); } catch (e) { warn.push("šetnja: " + e.message.split("\n")[0]); }
+  for (const q of ["training", "food", "walk", "fear", "vet", "microchip", "yesterday", "xqzwv", "trainnig"]) { await pg.goto(U + "#trazi"); await pg.fill("#gq", q); await pg.waitForTimeout(200); await scan("pretraga: " + q); }
   /* kućanstvo s puno podataka: procjene, rokovi, povijest i stanja kojih u praznoj aplikaciji nema (štene, odrasli, stariji pas) */
   const { richRecs } = await import("./fixtures/rich.mjs");
   await Promise.all([3, 13, 40, 140].map(async months => {
@@ -109,6 +110,7 @@ if (!process.argv.includes("--static")) {
     p.on("pageerror", e => errs.push("pageerror: " + who + e.message));
     await p.goto(U); await p.waitForFunction(() => window.CORE && window.APP); await p.evaluate(rs => window.CORE.merge(rs), richRecs(months)); await p.waitForTimeout(300);
     for (const r of [...routes, "igra", "vodic"]) { await p.goto(U + "#" + r); await p.waitForTimeout(200); await scan(who + "#" + r, p); }
+    await p.goto(U + "#trazi"); for (const q of ["vaccine", "meal", "walk", "session", "today", "reminder", "weight", "achievement", "mood", "breed", "privacy", "husky"]) { await p.fill("#gq", q); await p.waitForTimeout(160); await p.evaluate(() => document.querySelectorAll("[data-gmore]").forEach(b => b.click())); await scan(who + "pretraga: " + q, p); }
     for (const [r, sel] of [["hrana", "[data-meal]"], ["hrana", "[data-food]"], ["zdravlje", "[data-vet]"], ["podsjetnici", "[data-rem]"], ["setnja", "[data-walk]"], ["dnevnik", ".cday.today"], ["problemi", "[data-prob=povlaci]"], ["trening", "[data-skill=sjedi]"], ["ukucani", "[data-person=p2]"], ["napredak", "[data-achcard]"]]) {
       await p.goto(U + "#" + r); await p.waitForTimeout(150);
       try { await p.locator(sel).first().click({timeout: 2000}); await p.waitForTimeout(250); await scan(who + r + " " + sel, p); } catch (e) { warn.push("nije otvoreno: " + who + r + " " + sel); }
