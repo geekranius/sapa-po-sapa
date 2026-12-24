@@ -233,6 +233,7 @@ class MainActivity : Activity() {
             root.postDelayed({ if (!isFinishing) draw() }, 600)
         })
         if (on) root.addView(text(getString(R.string.clk_ready), 16f, true, Color.parseColor("#3C7A3A")))
+        root.addView(text(getString(if (ClickerService.watchAt > 0) R.string.clk_watch_on else R.string.clk_watch), 14f))
         val two = Store.noOn(this)
         root.addView(soundButton(if (two) R.string.clk_sound_yes else R.string.clk_sound, Store.clickSound(this), if (two) Store.noSound(this) else "") { Store.setClickSound(this, it) })
         root.addView(text(getString(R.string.clk_volume), 14f))

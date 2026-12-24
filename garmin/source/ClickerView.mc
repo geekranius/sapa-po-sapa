@@ -24,15 +24,15 @@ class ClickerView extends WatchUi.View {
             var cx = sub.x + sub.width / 2, cy = sub.y + sub.height / 2;
             dc.fillCircle(cx, cy, sub.width / 2);
             dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
-            dc.drawText(cx, cy, Graphics.FONT_MEDIUM, Rez.Strings.Yes, Graphics.TEXT_JUSTIFY_CENTER | mid);
+            dc.drawText(cx, cy, Graphics.FONT_MEDIUM, str(Rez.Strings.Yes), Graphics.TEXT_JUSTIFY_CENTER | mid);
             dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         } else {
-            dc.drawText(w * 0.90, h * 0.27, Graphics.FONT_MEDIUM, Rez.Strings.Yes, Graphics.TEXT_JUSTIFY_RIGHT | mid);
+            dc.drawText(w * 0.90, h * 0.27, Graphics.FONT_MEDIUM, str(Rez.Strings.Yes), Graphics.TEXT_JUSTIFY_RIGHT | mid);
         }
-        dc.drawText(w * 0.14, h * 0.79, Graphics.FONT_MEDIUM, Rez.Strings.No, Graphics.TEXT_JUSTIFY_LEFT | mid);
+        dc.drawText(w * 0.14, h * 0.79, Graphics.FONT_MEDIUM, str(Rez.Strings.No), Graphics.TEXT_JUSTIFY_LEFT | mid);
 
         var x = sub != null ? w * 0.33 : w * 0.5;
-        dc.drawText(x, h * 0.40, Graphics.FONT_LARGE, yes ? Rez.Strings.Yes : (no ? Rez.Strings.No : Rez.Strings.Title), Graphics.TEXT_JUSTIFY_CENTER | mid);
+        dc.drawText(x, h * 0.40, Graphics.FONT_LARGE, str(yes ? Rez.Strings.Yes : (no ? Rez.Strings.No : Rez.Strings.Title)), Graphics.TEXT_JUSTIFY_CENTER | mid);
         lines(dc, w / 2, h * 0.60, status());
     }
 

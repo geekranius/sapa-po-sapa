@@ -6,8 +6,10 @@ import { device } from "../install.js";
 import { skillCard } from "./skillfind.js";
 import { SOUNDS, GROUPS } from "../click-sounds.js";
 import * as C from "../clicker.js";
+import { WATCHES } from "../garmin-watches.js";
 
 const APK = "https://github.com/geekranius/sapa-po-sapa/releases/tag/android-latest";
+const PRG = id => `https://github.com/geekranius/sapa-po-sapa/releases/download/garmin-latest/PawKliker-${id}.prg`;
 /* otvara odjeljak Kliker u Android aplikaciji s istim zvukom; ako je nema, stranicu za preuzimanje */
 const APP = () => `intent://clicker?snd=${C.cfg().snd}&no=${C.cfg().no ? C.cfg().nsnd : "off"}#Intent;scheme=pawtopaw;package=com.pawtopaw.app;S.browser_fallback_url=${encodeURIComponent(APK)};end`;
 const android = () => device().startsWith("android") || device() === "samsung";
@@ -46,6 +48,14 @@ export function vKliker() {
      <div id="ckKeys" ${c.no ? "" : "hidden"}><p class="small">${L("Odaberi što klikne koja tipka:", "Choose what each button clicks:")}</p>${MKEYS.map(k => `<label class="f" for="ck_${k[0]}">${L(k[1], k[2])}</label><select id="ck_${k[0]}" data-ckkey="${k[0]}">${[["yes", L("DA", "YES")], ["no", L("NE", "NO")], ["off", L("Ništa", "Nothing")]].map(o => `<option value="${o[0]}" ${c[k[0]] === o[0] ? "selected" : ""}>${o[1]}</option>`).join("")}</select>`).join("")}</div>
      <div id="ckLockBox">${lockHtml()}</div>
      <p class="small mute">${L("Isprobaj prije treninga: neki mobiteli radi štednje baterije zaustave aplikaciju u pozadini. Dok je uključeno, druga glazba se može zaustaviti.", "Try it before training: some phones stop background apps to save battery. While it’s on, other music may stop.")}</p></div>
+    <div class="card" id="clkWatch" style="margin-top:14px"><h2>${L("Garmin sat", "Garmin watch")}</h2>
+     <p>${L("Klikaj tipkama na satu: START je DA, DOWN je NE. Na satu s dodirom gornja polovica zaslona je DA, a donja NE.", "Click with the buttons on your watch: START is YES, DOWN is NO. On a touch watch, the top half of the screen is YES and the bottom half is NO.")}</p>
+     <p>${L("Klik može svirati sat ili mobitel. Sa sata se čuje odmah. Do mobitela putuje preko Garmin Connecta i može kasniti sekundu ili više, a pas tada poveže klik s krivim trenutkom.", "Either the watch or the phone can make the click. From the watch, you hear it right away. To reach the phone, it travels through Garmin Connect and can be a second or more late, so your dog links it to the wrong moment.")}</p>
+     <p class="small mute">${L("Drži se jednog zvuka: sat ne može zasvirati isti klik kao mobitel.", "Stick with one sound: the watch can’t make the same click as the phone.")}</p>
+     <label class="f" for="ckWatch">${L("Tvoj sat", "Your watch")}</label><select id="ckWatch">${WATCHES.map(w => `<option value="${w[0]}">${esc(w[1])}</option>`).join("")}</select>
+     <a class="btn" id="ckWatchDl" style="margin-top:10px" href="${PRG(WATCHES[0][0])}">${ic("dl")}${L("Preuzmi za sat", "Download for the watch")}</a>
+     <ol style="margin-top:12px"><li>${L("Preuzmi datoteku na računalo i spoji sat kabelom.", "Download the file on a computer and connect the watch with its cable.")}</li><li>${L("Kopiraj je u mapu GARMIN/Apps na satu, pa odspoji sat.", "Copy it to the GARMIN/Apps folder on the watch, then unplug the watch.")}</li><li>${L("Na satu pritisni START i u popisu otvori Paw to Paw Kliker.", "On the watch, press START and open Paw to Paw Clicker from the list.")}</li><li>${L("Drži UP i odaberi tko svira klik: mobitel ili sat.", "Hold UP and choose what makes the click: the phone or the watch.")}</li>${ios ? "" : `<li>${L("Za klik s mobitela prvo uključi kliker u Android aplikaciji Paw to Paw.", "For clicks from the phone, first turn on the clicker in the Paw to Paw Android app.")}</li>`}</ol>
+     ${ios ? `<p class="small mute">${L("Uz iPhone klik može svirati samo sat.", "With an iPhone, only the watch can make the click.")}</p>` : ""}</div>
    </div></div></section>
   <section class="sec"><div class="wrap"><div class="row wrapr"><h2>${L("Vježbe s klikerom", "Clicker exercises")}</h2><button class="btn ghost sm sp" data-art="kliker">${ic("book")}${L("Kako radi kliker", "How the clicker works")}</button></div>
    <div class="list" style="margin:12px 0 18px">${PROGS.map(id => D.programs.find(p => p.id === id)).filter(Boolean).map(p => `<button data-ckprog="${p.id}">${ic("train")}<span><b>${esc(p.name)}</b><br><span class="small mute">${esc(p.sub)} · ${p.steps.filter(s => stBest(s).done).length}/${p.steps.length}</span></span>${ic("next", "sp")}</button>`).join("")}</div>
@@ -78,6 +88,7 @@ function bindSounds() {
 }
 export function bindKliker() {
   C.bindDisc($("#ckTest")); $("#ckTest").style.setProperty("--s", C.cfg().size + "px");
+  $("#ckWatch").onchange = e => { $("#ckWatchDl").href = PRG(e.target.value); };
   $("#ckOn").onchange = e => { C.show(e.target.checked); if (e.target.checked) C.warm(); };
   $("#ckVol").oninput = e => C.setCfg({vol: e.target.value / 100}); $("#ckVol").onchange = () => { C.warm(); C.playSound(); };
   $("#ckSize").oninput = e => C.setCfg({size: +e.target.value});

@@ -4,6 +4,7 @@ import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname, join } from "node:path";
 import { execFileSync } from "node:child_process";
+import { WATCHES } from "../public/js/garmin-watches.js";
 const TYPES = { ".html":"text/html", ".js":"text/javascript", ".css":"text/css", ".json":"application/json", ".svg":"image/svg+xml", ".png":"image/png", ".webmanifest":"application/manifest+json" };
 const srv = createServer(async (req, res) => {
   let p = decodeURIComponent(new URL(req.url, "http://x").pathname); if (p === "/") p = "/index.html";
@@ -87,10 +88,15 @@ for (const lang of ["hr", "en"]) {
   await pg.selectOption("#ck_kplay", "no"); await pg.selectOption("#ck_knext", "off"); await pg.selectOption("#ck_kprev", "yes"); await pg.evaluate(() => { window.heard = []; for (const k of ["play", "nexttrack", "previoustrack"]) window.ms[k]({ action: k }); }); await pg.waitForTimeout(80); hd = await pg.evaluate(() => window.heard); ok(hd.length === 2 && hd[0].endsWith("@0.3000") && hd[1].endsWith("@0.4000"), `[${lang}] korisnik bira koja tipka okida koji kliker`); await pg.click("#ckLockOff");
   await pg.evaluate(() => document.querySelector("#ckFull").click()); await pg.waitForSelector(".clkarea.no"); await pg.waitForTimeout(200); await pg.evaluate(() => { window.heard = []; }); await pg.mouse.click(60, 300); await pg.mouse.click(60, 780); await pg.waitForTimeout(80); hd = await pg.evaluate(() => window.heard); ok(hd.length === 2 && hd[0].endsWith("@0.4000") && hd[1].endsWith("@0.3000") && await pg.locator(".clkn").innerText() === "1", `[${lang}] preko zaslona: gore DA, dolje NE, broje se samo DA`); await snap("veliki-da-ne");
   const q3 = await box(".clkx"); await pg.mouse.move(q3.x + 20, q3.y + 20); await pg.mouse.down(); await pg.waitForTimeout(750); await pg.mouse.up(); await pg.waitForTimeout(200);
+  /* Garmin sat */
+  ok(await pg.locator("#ckWatchDl").getAttribute("href") === "https://github.com/geekranius/sapa-po-sapa/releases/download/garmin-latest/PawKliker-instinct2.prg", `[${lang}] Garmin sat: poveznica za Instinct 2`);
+  await pg.selectOption("#ckWatch", "fenix7"); ok((await pg.locator("#ckWatchDl").getAttribute("href")).endsWith("/PawKliker-fenix7.prg"), `[${lang}] Garmin sat: poveznica prati odabrani sat`); await pg.locator("#clkWatch").scrollIntoViewIfNeeded(); await snap("garmin");
   /* vježbe i programi */
   ok(await pg.locator("#main [data-skill]").count() === 23, `[${lang}] 22 vježbe s klikerom i prečac na vježbu za NE`);
   await pg.locator("[data-ckprog=klikzivot]").click(); await pg.waitForSelector("#prog-klikzivot"); ok(true, `[${lang}] program se otvara`);
   await pg.click("#clk .clkh"); await pg.click("#cmHide"); ok(await pg.locator("#clk").isHidden() && (await cfg()).on === false, `[${lang}] sakrivanje`);
   await ctx.close();
 }
+const inManifest = [...(await readFile("garmin/manifest.xml", "utf8")).matchAll(/product id="([^"]+)"/g)].map(m => m[1]);
+ok(inManifest.join() === WATCHES.map(w => w[0]).join(), "popis Garmin satova isti je u aplikaciji i u garmin/manifest.xml");
 await br.close(); srv.close(); console.log(`${n - errs.length} / ${n}`); if (errs.length) { console.error("GREŠKE:\n" + errs.join("\n")); process.exit(1); }
