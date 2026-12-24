@@ -12,7 +12,7 @@ android {
         targetSdk = 35
         /* 100 +: brojanje buildova u ovom repozitoriju kreće ispočetka, a nadogradnja traži veći broj od već instaliranog */
         versionCode = 100 + (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
-        versionName = "0.2." + (System.getenv("GITHUB_RUN_NUMBER") ?: "0")
+        versionName = "0.3." + (System.getenv("GITHUB_RUN_NUMBER") ?: "0")
     }
     /* Ključ za potpis nikad nije u repozitoriju: CI ga stavlja u privremenu datoteku iz tajni ANDROID_KEYSTORE_BASE64
        i ANDROID_KEYSTORE_PASSWORD (.github/workflows/android.yml). Bez njih se gradi nepotpisani APK. */
@@ -36,6 +36,7 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = "17" }
+    androidResources { noCompress += "tflite" }
     lint { abortOnError = false; checkReleaseBuilds = false }
 }
 
@@ -43,4 +44,6 @@ dependencies {
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("com.google.androidbrowserhelper:androidbrowserhelper:2.5.0")
     implementation("androidx.webkit:webkit:1.12.1")
+    implementation("org.tensorflow:tensorflow-lite:2.16.1")   // YAMNet za slušanje pucnjave
+    testImplementation("junit:junit:4.13.2")
 }

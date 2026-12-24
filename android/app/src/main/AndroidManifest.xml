@@ -8,9 +8,13 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_HEALTH" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-feature android:name="android.hardware.sensor.stepcounter" android:required="false" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
 
     <application
         android:allowBackup="true"
@@ -31,6 +35,8 @@
         <activity android:name=".HandoffActivity" android:exported="false" android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
         <service android:name=".WalkService" android:exported="false" android:foregroundServiceType="health|location" />
+        <!-- slušanje pucnjave: samo kad ga korisnik uključi; zvuk ostaje u memoriji -->
+        <service android:name=".ListenService" android:exported="false" android:foregroundServiceType="microphone|location" />
         <receiver android:name=".ActionReceiver" android:exported="false" />
         <receiver android:name=".BootReceiver" android:exported="true">
             <intent-filter>

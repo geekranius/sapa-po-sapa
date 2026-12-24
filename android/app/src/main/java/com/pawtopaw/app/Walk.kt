@@ -20,13 +20,18 @@ class Walk(val id: String, val start: Long) {
         val tr = JSONArray()
         pts.forEachIndexed { i, p -> if (i % step == 0 || i == pts.size - 1) tr.put(JSONArray().put((p[0] * 1e5).roundToInt()).put((p[1] * 1e5).roundToInt()).put(((p[2] - start) / 1000).toLong())) }
         val j = JSONObject().put("v", 1).put("id", id).put("start", start).put("end", end).put("steps", steps).put("dist", dist.roundToInt()).put("track", tr)
-        val raw = j.toString().toByteArray(Charsets.UTF_8)
-        val d = Deflater(9, true); d.setInput(raw); d.finish()
-        val out = ByteArrayOutputStream(); val buf = ByteArray(8192)
-        while (!d.finished()) { val n = d.deflate(buf); out.write(buf, 0, n) }
-        d.end()
-        return Base64.encodeToString(out.toByteArray(), Base64.URL_SAFE or Base64.NO_PADDING or Base64.NO_WRAP)
+        return pack(j)
     }
+}
+
+/* JSON → deflate-raw → base64url (isto čita public/js/android.js) */
+fun pack(j: JSONObject): String {
+    val raw = j.toString().toByteArray(Charsets.UTF_8)
+    val d = Deflater(9, true); d.setInput(raw); d.finish()
+    val out = ByteArrayOutputStream(); val buf = ByteArray(8192)
+    while (!d.finished()) { val n = d.deflate(buf); out.write(buf, 0, n) }
+    d.end()
+    return Base64.encodeToString(out.toByteArray(), Base64.URL_SAFE or Base64.NO_PADDING or Base64.NO_WRAP)
 }
 
 fun fmtDur(ms: Long): String { val m = ms / 60000; return if (m >= 60) "${m / 60} h ${m % 60} min" else "$m min" }

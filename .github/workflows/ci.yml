@@ -32,6 +32,7 @@ jobs:
       - run: node tests/gcal.mjs
       - run: node tests/rich.mjs
       - run: node tests/android.mjs
+      - run: node tests/bangs.mjs
       - run: node tests/tour.mjs
       - run: node tests/train.mjs
       - run: node tests/anim.mjs

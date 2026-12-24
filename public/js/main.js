@@ -23,6 +23,8 @@ import { vMcp, bindMcp } from "./views/mcp.js";
 import { vIgra, bindIgra, gameSyncAll, takeGameCode } from "./views/game.js";
 import { vAdmin, bindAdmin } from "./views/admin.js";
 import { vKupnja, bindKupnja } from "./views/shop.js";
+import { vPucnjava, bindPucnjava } from "./views/bangs.js";
+import { startAlerts } from "./bangs.js";
 import { vVise, bindVise, vUkucani, bindUkucani, vPostavke, bindPostavke, vDijeljenje, bindDijeljenje, vWelcome, bindWelcome, dogWizard, noDogs } from "./views/settings.js";
 
 const NAV = [["danas","Danas","home"],["trening","Trening","train"],["setnja","Šetnja","walk"],["dnevnik","Dnevnik","cal"],["vise","Više","grid"]];
@@ -30,9 +32,9 @@ const ROUTES = {
   vodic:[TOUR.vVodic, TOUR.bindVodic], danas:[vDanas, bindDanas], trening:[vTrening, () => fillChallenges($("#main"))], setnja:[vSetnja, bindWalk], dnevnik:[vDnevnik, bindDnevnik], vise:[vVise, bindVise],
   hrana:[vHrana, bindHrana], zdravlje:[vZdravlje, bindZdravlje], karta:[vKarta, bindKarta], podsjetnici:[vPodsjetnici, bindPodsjetnici],
   problemi:[vProblemi], znanje:[vZnanje, doSearch], novosti:[vNovosti], napredak:[vNapredak, () => { const b = $("#shareProg"); if (b) b.onclick = () => sysShare(progressText()).catch(() => {}); }],
-  pracenje:[vPracenje, bindPracenje], kupnja:[vKupnja, bindKupnja], igra:[vIgra, bindIgra], mcp:[vMcp, bindMcp], admin:[vAdmin, bindAdmin], trener:[vTrener, bindChat], ukucani:[vUkucani, bindUkucani], postavke:[vPostavke, bindPostavke], dijeljenje:[vDijeljenje, bindDijeljenje], izvori:[vIzvori]
+  pracenje:[vPracenje, bindPracenje], kupnja:[vKupnja, bindKupnja], pucnjava:[vPucnjava, bindPucnjava], igra:[vIgra, bindIgra], mcp:[vMcp, bindMcp], admin:[vAdmin, bindAdmin], trener:[vTrener, bindChat], ukucani:[vUkucani, bindUkucani], postavke:[vPostavke, bindPostavke], dijeljenje:[vDijeljenje, bindDijeljenje], izvori:[vIzvori]
 };
-const PARENT = {vodic:"vise", kupnja:"vise", pracenje:"vise", igra:"vise", mcp:"vise", admin:"vise", hrana:"vise", zdravlje:"vise", karta:"vise", podsjetnici:"vise", problemi:"vise", znanje:"vise", novosti:"vise", napredak:"vise", trener:"vise", ukucani:"vise", postavke:"vise", dijeljenje:"vise", izvori:"vise"};
+const PARENT = {vodic:"vise", kupnja:"vise", pucnjava:"vise", pracenje:"vise", igra:"vise", mcp:"vise", admin:"vise", hrana:"vise", zdravlje:"vise", karta:"vise", podsjetnici:"vise", problemi:"vise", znanje:"vise", novosti:"vise", napredak:"vise", trener:"vise", ukucani:"vise", postavke:"vise", dijeljenje:"vise", izvori:"vise"};
 const route = () => { const h = location.hash.replace("#", ""); return ROUTES[h] ? h : "danas"; };
 let pendingRender = false;
 
@@ -169,7 +171,7 @@ document.addEventListener("focusout", () => setTimeout(() => { if (pendingRender
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !closeTopBox() && sheetOpen()) closeSheet(); });
 window.addEventListener("popstate", onBack);
 window.addEventListener("hashchange", async () => {
-  if (/[#&?]nw=/.test(location.hash)) { try { await import("./android.js").then(m => m.takeHandoff()); } catch (e) {} }
+  if (/[#&?](nw|bang)=/.test(location.hash)) { try { await import("./android.js").then(m => m.takeHandoff()); } catch (e) {} }
   takeGameCode();
   if (sheetOpen()) closeSheet(); render(true); window.scrollTo(0, 0);
 });
@@ -210,6 +212,7 @@ function checkReminders() {
   setTimeout(gameSyncAll, 6000); setInterval(gameSyncAll, 15 * 60 * 1000);   // povezani psi: novi XP u igru, napredak iz igre
   setInterval(checkReminders, 20000); checkReminders();
   startCalendar();
+  startAlerts(notify);
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("/sw.js").catch(() => {});
 })();
 import * as CORE from "./core.js"; window.CORE = CORE;

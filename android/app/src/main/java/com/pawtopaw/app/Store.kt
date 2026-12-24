@@ -31,6 +31,31 @@ object Store {
     }
     fun clearPending(c: Context) = sp(c).edit().putString("pending", "[]").apply()
 
+    /* ---------- pucnjava ---------- */
+    fun listen(c: Context) = sp(c).getBoolean("listen", false)            // slušaj uz svaku šetnju
+    fun setListen(c: Context, on: Boolean) = sp(c).edit().putBoolean("listen", on).apply()
+    fun alerts(c: Context) = sp(c).getBoolean("alerts", false)
+    fun setAlerts(c: Context, on: Boolean) = sp(c).edit().putBoolean("alerts", on).apply()
+    fun alertRadius(c: Context) = sp(c).getInt("alertRadius", 2000)
+    fun setAlertRadius(c: Context, r: Int) = sp(c).edit().putInt("alertRadius", r).apply()
+    fun sapoOn(c: Context) = sp(c).getBoolean("sapoOn", false)
+    fun setSapoOn(c: Context, on: Boolean) = sp(c).edit().putBoolean("sapoOn", on).apply()
+    fun alertChecked(c: Context) = sp(c).edit().putLong("alertAt", System.currentTimeMillis()).apply()
+    fun alertNext(c: Context, every: Long) = sp(c).getLong("alertAt", 0L) + if (sapoOn(c)) every else 6 * 3600_000L
+    fun seen(c: Context): List<String> { val a = JSONArray(sp(c).getString("bangSeen", "[]")); return (0 until a.length()).map { a.getString(it) } }
+    fun setSeen(c: Context, l: List<String>) = sp(c).edit().putString("bangSeen", JSONArray(l.takeLast(200)).toString()).apply()
+    /* usluga u pozadini treba raditi (prepoznavanje šetnje ili upozorenja) */
+    fun keep(c: Context) = auto(c) || (alerts(c) && sapoOn(c))
+
+    /* epizode koje je mobitel čuo i čekaju web aplikaciju (najviše 20, ista se dopunjuje) */
+    private fun bangMap(c: Context) = JSONObject(sp(c).getString("bangs", "{}")!!)
+    fun putBang(c: Context, id: String, j: JSONObject) {
+        val m = bangMap(c).put(id, j); val k = m.keys().asSequence().toList(); if (k.size > 20) k.sortedBy { m.getJSONObject(it).getLong("start") }.take(k.size - 20).forEach { m.remove(it) }
+        sp(c).edit().putString("bangs", m.toString()).apply()
+    }
+    fun bangs(c: Context): List<JSONObject> { val m = bangMap(c); return m.keys().asSequence().map { m.getJSONObject(it) }.sortedBy { it.getLong("start") }.toList() }
+    fun clearBangs(c: Context) = sp(c).edit().putString("bangs", "{}").apply()
+
     /* zadnje pitanje ili odbijanje: da ne pita stalno */
     fun quietUntil(c: Context) = sp(c).getLong("quietUntil", 0L)
     fun setQuietUntil(c: Context, t: Long) = sp(c).edit().putLong("quietUntil", t).apply()

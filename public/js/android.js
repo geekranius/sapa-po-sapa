@@ -1,6 +1,7 @@
 /* Šetnje iz Android aplikacije (android/): aplikacija prepozna hodanje, snimi šetnju i otvori
    paw-to-paw.com/#setnja&nw=<podaci>. Podaci su JSON (deflate-raw, base64url), više šetnji odvojeno točkom.
-   Uvoze se psu koji je odabran; duplikati se prepoznaju po id-u (aid). Sve ostaje na uređaju. */
+   Uvoze se psu koji je odabran; duplikati se prepoznaju po id-u (aid). Sve ostaje na uređaju.
+   Isto tako &bang=<podaci>: pucnjava koju je mobitel čuo (vrijeme, broj, područje; bez zvuka), #pucnjava. */
 import { list, save, dog, S, local } from "./core.js";
 import { L } from "./i18n.js";
 
@@ -19,9 +20,14 @@ export function importWalk(w) {
 }
 /* vraća broj uvezenih šetnji; bez psa ih spremi za kasnije */
 export async function takeHandoff() {
-  const m = location.hash.match(/[#&?]nw=([A-Za-z0-9_.-]+)/);
+  const m = location.hash.match(/[#&?]nw=([A-Za-z0-9_.-]+)/), bm = location.hash.match(/[#&?]bang=([A-Za-z0-9_.-]+)/), r = /^#pucnjava\b/.test(location.hash) ? "#pucnjava" : "#setnja";
   let parts = m ? m[1].split(".").filter(Boolean) : [];
-  if (m) history.replaceState(null, "", location.pathname + location.search + "#setnja");
+  if (m || bm) history.replaceState(null, "", location.pathname + location.search + r);
+  const bangs = (bm ? bm[1].split(".").filter(Boolean) : []).concat(local.get("bangPending", []));
+  if (bangs.length) {   // pucnjava koju je mobitel čuo u šetnji
+    if (!dog()) local.set("bangPending", bangs.slice(-20));
+    else { const B = await import("./bangs.js"); for (const p of bangs) { try { B.importHeard(await decode(p)); } catch (e) {} } local.set("bangPending", []); if (r !== "#pucnjava") B.takeOpen(); }
+  }
   parts = parts.concat(local.get("nwPending", []));
   if (!parts.length) return 0;
   if (!dog()) { local.set("nwPending", parts.slice(-20)); return 0; }
