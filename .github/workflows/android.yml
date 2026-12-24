@@ -23,8 +23,41 @@ jobs:
       - name: Testovi i prevođenje
         working-directory: android
         run: gradle --no-daemon testDebugUnitTest assembleDebug
+  # stvarna nadogradnja iz aplikacije: stara verzija na emulatoru preuzme i instalira novu (Android 10 s potvrdom, 14 bez nje)
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix: { api: [29, 34] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.10.2" }
+      - name: Stara i nova verzija
+        working-directory: android
+        run: |
+          export PAW_UPDATE_BASE=http://10.0.2.2:8099
+          out=app/build/outputs/apk/debug; mkdir -p "$RUNNER_TEMP/upd"
+          GITHUB_RUN_NUMBER=9001 gradle --no-daemon assembleDebug
+          cp $out/app-debug.apk "$RUNNER_TEMP/upd/stari.apk"
+          GITHUB_RUN_NUMBER=9002 gradle --no-daemon assembleDebug
+          cp $out/app-debug.apk "$RUNNER_TEMP/upd/PawToPaw.apk"
+          ./version-file.sh $out "$RUNNER_TEMP/upd/PawToPaw.apk" "$RUNNER_TEMP/upd/version.properties"
+      - name: KVM za emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86_64
+          disable-animations: true
+          script: python3 android/update-test.py "$RUNNER_TEMP/upd"
   apk:
-    needs: test
+    needs: [test, update]
     if: github.event_name != 'pull_request'
     permissions:
       contents: write
@@ -50,8 +83,8 @@ jobs:
           ANDROID_KEYSTORE_FILE: ${{ runner.temp }}/paw-release.jks
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: gradle --no-daemon assembleRelease
-      - name: Ime datoteke
-        run: cp android/app/build/outputs/apk/release/app-release.apk PawToPaw.apk
+      - name: Ime datoteke i opis verzije (čita ga aplikacija kad traži nadogradnju)
+        run: cp android/app/build/outputs/apk/release/app-release.apk PawToPaw.apk && android/version-file.sh android/app/build/outputs/apk/release PawToPaw.apk version.properties
       - uses: actions/upload-artifact@v4
         with: { name: PawToPaw-apk, path: PawToPaw.apk }
       - name: Izdanje android-latest
@@ -59,6 +92,6 @@ jobs:
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           gh release delete android-latest --yes --cleanup-tag || true
-          gh release create android-latest PawToPaw.apk --prerelease --target "$GITHUB_SHA" \
+          gh release create android-latest PawToPaw.apk version.properties --prerelease --target "$GITHUB_SHA" \
             --title "Paw to Paw Android (najnovije)" \
             --notes "Prepoznavanje šetnje sa psom. Instalacija: preuzmi PawToPaw.apk na mobitelu i otvori ga (dopusti instalaciju iz preglednika). Build ${{ github.run_number }}."

@@ -41,6 +41,9 @@ class MainActivity : Activity() {
     private var toClicker = false
     private var locating = false
     private var listenAfter = false
+    private var updateBox: LinearLayout? = null
+    private var updateOnTop = false
+    private var installAfter = false
 
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
@@ -60,7 +63,50 @@ class MainActivity : Activity() {
         ClickerService.send(this, ClickerService.A_SOUND)
     }
 
-    override fun onResume() { super.onResume(); draw(); if (toClicker) { toClicker = false; scroll.post { clickerTitle?.let { scroll.smoothScrollTo(0, it.top) } } }; BangAlerts.status(this) { runOnUiThread { if (!isFinishing) draw() } } }
+    override fun onResume() { super.onResume(); draw(); updates(); if (toClicker) { toClicker = false; scroll.post { clickerTitle?.let { scroll.smoothScrollTo(0, it.top) } } }; BangAlerts.status(this) { runOnUiThread { if (!isFinishing) draw() } } }
+
+    override fun onPause() { Updater.onChange = null; super.onPause() }
+
+    /* nadogradnja: dok je zaslon vidljiv, prati stanje i otvara sustavsku potvrdu */
+    private fun updates() {
+        Updater.onChange = { if (updateOnTop != (Updater.available(this) != null)) draw() else drawUpdate(); askInstall() }
+        askInstall()
+        if (installAfter) { installAfter = false; if (packageManager.canRequestPackageInstalls()) Updater.install(this) }
+        Updater.auto(this, false)
+    }
+    private fun askInstall() { val i = Updater.confirm ?: return; Updater.confirm = null; try { startActivity(i) } catch (e: Exception) { android.util.Log.w("update", e) } }
+    private fun startUpdate() {
+        if (packageManager.canRequestPackageInstalls()) { Updater.install(this); return }
+        AlertDialog.Builder(this).setTitle(R.string.upd_allow_title).setMessage(R.string.upd_allow)
+            .setPositiveButton(R.string.upd_allow_open) { _, _ ->
+                installAfter = true
+                startActivity(Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, android.net.Uri.parse("package:$packageName")))
+            }.setNegativeButton(android.R.string.cancel, null).show()
+    }
+    private fun drawUpdate() {
+        val box = updateBox ?: return; box.removeAllViews()
+        val new = Updater.available(this); val st = Updater.state
+        if (new != null) {
+            box.addView(text(getString(R.string.upd_new, new.name), 18f, true))
+            when (st) {
+                Updater.State.DOWNLOADING -> box.addView(text(getString(R.string.upd_loading, Updater.percent)))
+                Updater.State.INSTALLING -> box.addView(text(getString(R.string.upd_installing)))
+                else -> {
+                    if (st == Updater.State.WALK) box.addView(text(getString(R.string.upd_walk), color = coral))
+                    if (st == Updater.State.FAILED) box.addView(text(getString(R.string.upd_failed), color = coral))
+                    box.addView(button(getString(R.string.upd_install, new.megabytes().toInt())) { startUpdate() })
+                    if (st == Updater.State.FAILED) box.addView(button(getString(R.string.upd_browser), main = false) {
+                        try { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(Updater.apkUrl(this)))) } catch (_: android.content.ActivityNotFoundException) {}
+                    })
+                }
+            }
+        } else {
+            box.addView(text(getString(R.string.upd_version, Updater.installedName(this)), 14f, color = Color.GRAY))
+            val msg = when (st) { Updater.State.CHECKING -> R.string.upd_checking; Updater.State.LATEST -> R.string.upd_latest; Updater.State.OFFLINE -> R.string.upd_offline; else -> 0 }
+            if (msg != 0) box.addView(text(getString(msg), 14f))
+            if (st != Updater.State.CHECKING) box.addView(button(getString(R.string.upd_check), main = false) { Updater.check(this) })
+        }
+    }
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
     private fun has(p: String) = ContextCompat.checkSelfPermission(this, p) == PackageManager.PERMISSION_GRANTED
@@ -88,6 +134,10 @@ class MainActivity : Activity() {
     private fun draw() {
         root.removeAllViews()
         root.addView(text(getString(R.string.title), 26f, true))
+        /* nova verzija stoji na vrhu, inače je broj verzije na dnu */
+        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(8), 0, dp(12)) }; updateBox = box
+        updateOnTop = Updater.available(this) != null
+        if (updateOnTop) root.addView(box)
         root.addView(text(getString(R.string.intro)))
         root.addView(button(getString(R.string.open_app)) { startActivity(Intent(this, HandoffActivity::class.java)) })
 
@@ -165,6 +215,8 @@ class MainActivity : Activity() {
         }
         root.addView(button(getString(R.string.add_map)) { openMap(-1) })
         root.addView(button(getString(R.string.add_here), main = false) { addPlace() })
+        if (!updateOnTop) root.addView(box.apply { setPadding(0, dp(24), 0, 0) })
+        drawUpdate()
         root.addView(View(this).apply { minimumHeight = dp(40) })
     }
 
