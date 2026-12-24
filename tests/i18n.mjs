@@ -77,6 +77,7 @@ if (!process.argv.includes("--static")) {
   for (const seg of ["prog", "soc", "obog"]) await sheet("trening segment " + seg, `[data-seg=${seg}]`, "trening");
   for (const p of ["povlaci", "reakt", "sep"]) await sheet("problem " + p, `[data-prob=${p}] >> nth=0`, "problemi");
   for (const a of ["metoda", "tijelo", "donosenje", "dvijekopce"]) await sheet("članak " + a, `[data-art=${a}] >> nth=0`, "znanje");
+  await sheet("instalacija: upute", "[data-install] >> nth=0", "danas");
   await sheet("izgled psa", "#dogChip", "danas");
   try { await pg.goto(U + "#kupnja"); await pg.waitForTimeout(300); await pg.click("#prOn"); await pg.waitForTimeout(500); await scan("kupnja: uključeno"); } catch (e) { warn.push("kupnja: " + e.message.split("\n")[0]); }
   await sheet("kupnja: proizvod", "#prAdd", "kupnja");

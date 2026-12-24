@@ -54,5 +54,22 @@
       "text": "text",
       "url": "url"
     }
-  }
+  },
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "/manifest.webmanifest",
+      "id": "https://paw-to-paw.com/"
+    },
+    {
+      "platform": "webapp",
+      "url": "/manifest.webmanifest",
+      "id": "https://paw-to-paw.geekranius.stream/"
+    },
+    {
+      "platform": "webapp",
+      "url": "/manifest.webmanifest",
+      "id": "https://sapa-po-sapa.geekranius.stream/"
+    }
+  ]
 }

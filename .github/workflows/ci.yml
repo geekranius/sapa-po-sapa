@@ -39,6 +39,7 @@ jobs:
       - run: node tests/thumbs.mjs
       - run: node tests/smoke.mjs
       - run: node tests/welcome.mjs
+      - run: node tests/install.mjs
       - run: node tests/three.mjs
 
   mesh-sim:

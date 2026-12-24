@@ -27,6 +27,8 @@
 window.__errs = []; (function () { var k = function (m) { window.__errs.push({m: String(m).slice(0, 300), t: Date.now()}); if (window.__errs.length > 5) window.__errs.shift(); };
 addEventListener("error", function (e) { k((e.message || "error") + (e.filename ? " @" + e.filename.split("/").pop() + ":" + e.lineno : "")); });
 addEventListener("unhandledrejection", function (e) { k("promise: " + (e.reason && e.reason.message || e.reason)); }); })();</script>
+<script>/* ponuda preglednika za instalaciju može stići prije modula (js/install.js) */
+addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); window.__bip = e; });</script>
 <script type="importmap">{"imports":{"three":"/vendor/three/build/three.module.min.js","three/addons/":"/vendor/three/examples/jsm/"}}</script>
 </head>
 <body>

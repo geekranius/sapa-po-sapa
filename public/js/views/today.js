@@ -8,6 +8,7 @@ import { mcpCardToday } from "./mcp.js";
 import { gameCardToday } from "./game.js";
 import { stockCardToday } from "./shop.js";
 import { bangCardToday } from "./bangs.js";
+import { installSlot } from "../install.js";
 import { ic, dogPic } from "../ui.js";
 import { focus, review, insights } from "./train.js";
 import { remsToday, RK } from "./care.js";
@@ -42,7 +43,7 @@ export function vDanas() {
     </div>
     <div class="pic">${d.photoThumb && d.showPhoto !== false ? `<img class="herophoto" src="${esc(d.photoThumb)}" alt="${esc(d.name)}">` : ""}${dogPic({live:true, pose:"stand", scale:size(d).scale*.98+.02, cls:"hero-dog", prop:"ball", label:"Ilustracija psa " + d.name})}</div>
   </div></section>
-  <section class="sec"><div class="wrap">${askCard()}${tourCardHtml()}${betaCard()}
+  <section class="sec"><div class="wrap">${installSlot()}${askCard()}${tourCardHtml()}${betaCard()}
     <div class="quick">
       <button class="qa big" data-go="setnja">${ic("walk")}<b>${walking() ? "Šetnja u tijeku" : "Šetnja"}</b><span>${walking() ? "nastavi" : "GPS + trening"}</span></button>
       <button class="qa" data-meal-new="1">${ic("food")}<b>Obrok</b><span>${meals.length} danas</span></button>

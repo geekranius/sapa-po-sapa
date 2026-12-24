@@ -10,6 +10,7 @@ import { tgCfg, setTg, tgFindChats, tgSend, tgReady, sysShare } from "../share.j
 import { progressText } from "./learn.js";
 import { kartaText } from "./care.js";
 import { openAvatar } from "./avatar.js";
+import { installBtn, installSlot } from "../install.js";
 
 const COLORS = ["#f2603f","#2f8a3a","#24335a","#b07a45","#8e5bd6","#1f9bb6","#d4a017","#c2417a"];
 
@@ -24,11 +25,7 @@ export function vVise() {
   <div class="row wrapr" style="margin-top:14px">${installBtn()}</div>
   <p class="small mute" style="margin-top:18px"><a href="${L("/privatnost.html", "/privacy.html")}">Pravila privatnosti</a> · <a href="${L("/uvjeti.html", "/terms.html")}">Uvjeti korištenja</a> · <a href="/mesh/about.html" target="_blank" rel="noopener">${L("Meshtastic konektor (GPL-3.0)", "Meshtastic connector (GPL-3.0)")}</a> · © 2026 Vedran Papeš${local.get("admintok", "") ? ` · <a href="#admin">${L("Administracija", "Admin")}</a>` : ""}</p></div></section>`;
 }
-let deferredInstall = null;
-window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredInstall = e; });
-const installBtn = () => deferredInstall ? `<button class="btn" id="install">${ic("dl")}Instaliraj aplikaciju</button>` : `<p class="small mute">Za instalaciju na mobitel: u Chromeu izbornik ⋮ → „Dodaj na početni zaslon”; na iPhoneu Safari → Dijeli → „Dodaj na početni zaslon”.</p>`;
 export function bindVise() {
-  if ($("#install")) $("#install").onclick = async () => { deferredInstall.prompt(); await deferredInstall.userChoice; deferredInstall = null; window.APP.render(); };
   if ($("#addDog")) $("#addDog").onclick = () => dogWizard({});
   document.querySelectorAll("[data-fbopen]").forEach(b => b.onclick = () => import("../feedback.js").then(m => m.openFeedback({kind: b.dataset.fbopen})));
   document.querySelectorAll("[data-dogsel]").forEach(b => b.onclick = () => { setDog(b.dataset.dogsel); toast("check", "Odabran: " + get(b.dataset.dogsel).name); });
@@ -221,6 +218,7 @@ export function bindDijeljenje() {
 export function vWelcome() {
   return `<div class="wiz" id="welcome"><div class="row" style="justify-content:flex-end;gap:6px;margin:-8px 0 10px" role="group" aria-label="${L("Jezik", "Language")}">${Object.entries(LANGS).map(([k, n]) => `<button type="button" class="chip" data-wlang="${k}" aria-pressed="${k === lang}" translate="no" lang="${k}">${n}</button>`).join("")}</div><div class="band" style="border-radius:22px;padding:20px;display:grid;grid-template-columns:minmax(0,1fr) clamp(110px,30vw,150px);gap:10px;align-items:end">
    <div><h1 style="font-size:clamp(30px,6vw,42px)">Šapa po šapa</h1><p>Trening nagrađivanjem, šetnje, hrana, zdravlje i dnevnik psa. Za cijelo kućanstvo.</p></div><div>${window.mascotSVG("sit", {cls: "hero-dog", label: L("Pas sjedi", "A sitting dog")})}</div></div>
+   ${installSlot()}
    <div id="welStage"></div>
    <p class="small mute" style="margin-top:14px">Podaci se spremaju na tvoj mobitel. Google Drive možeš spojiti odmah ili kasnije: sve ide u <b>tvoj vlastiti</b> Drive, za sigurnosnu kopiju i dijeljenje s ukućanima. <a href="${L("/privatnost.html", "/privacy.html")}">Privatnost</a> · <a href="${L("/uvjeti.html", "/terms.html")}">Uvjeti</a></p></div>`;
 }
