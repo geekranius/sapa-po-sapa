@@ -29,9 +29,11 @@ function buttonsAreYesAndNo(log as Test.Logger) as Boolean {
 (:test)
 function labelsFitTheScreen(log as Test.Logger) as Boolean {
     var set = System.getDeviceSettings(), w = set.screenWidth, h = set.screenHeight, sub = ClickerView.window(), good = true;
-    var ref = Graphics has :createBufferedBitmap ? Graphics.createBufferedBitmap({ :width => 8, :height => 8 }).get() : new Graphics.BufferedBitmap({ :width => 8, :height => 8 });
-    var dc = (ref as Graphics.BufferedBitmap).getDc();
-    log.debug(w + "x" + h + " sub " + sub);
+    var bmp;
+    if (Graphics has :createBufferedBitmap) { bmp = Graphics.createBufferedBitmap({ :width => 8, :height => 8 }); if (bmp has :get) { bmp = bmp.get(); } }
+    else { bmp = new Graphics.BufferedBitmap({ :width => 8, :height => 8 }); }
+    var dc = (bmp as Graphics.BufferedBitmap).getDc();
+    log.debug(w + "x" + h + " sub " + (sub == null ? "-" : sub.toString()));
     var texts = [
         ["YES", "NO", "Clicker", "Turn on the clicker\nin Companion"], ["YES", "NO", "Clicker", "Phone ready\n12.3 s"], ["YES", "NO", "YES", "NO is off\non your phone"],
         ["DA", "NE", "Kliker", "Uključi kliker\nu Suputniku"], ["DA", "NE", "Kliker", "Mobitel spreman\n12.3 s"], ["DA", "NE", "NE", "NE je isključen\nna mobitelu"]
@@ -50,7 +52,7 @@ function labelsFitTheScreen(log as Test.Logger) as Boolean {
             if (sub != null && i > 0) { bad = bad || (b[2] > sub[0] - sub[2] && b[1] < sub[1] + sub[2]); }
             for (var o = 0; o < boxes.size(); o++) { var p = boxes[o]; bad = bad || (b[0] < p[2] && p[0] < b[2] && b[1] < p[3] && p[1] < b[3]); }
             boxes.add(b);
-            if (bad) { good = false; log.error(it[0] + " " + b + " / " + boxes); }
+            if (bad) { good = false; log.error((it[0] as String) + " " + b.toString() + " / " + boxes.toString()); }
         }
     }
     return good;
