@@ -19,15 +19,17 @@ def wait(what, f, secs=30):
     raise SystemExit("Nije uspjelo: " + what)
 def tap(rx):
     def hit():
-        sh("uiautomator dump /sdcard/ui.xml", ok=False)
-        try: ns = ET.fromstring(adb("exec-out", "cat", "/sdcard/ui.xml", ok=False)).iter("node")
+        global seen
+        sh("rm -f /sdcard/ui.xml"); seen = sh("uiautomator dump /sdcard/ui.xml 2>&1", ok=False)
+        try: ns = list(ET.fromstring(adb("exec-out", "cat", "/sdcard/ui.xml", ok=False)).iter("node"))
         except ET.ParseError: return None
+        seen += " | ".join(n.get("text") for n in ns if n.get("text"))
         n = next((n for n in ns if re.search(rx, n.get("text", ""))), None)
         if n is None: sh(f"input swipe {W // 2} {H * 6 // 10} {W // 2} {H * 4 // 10} 400")   # manji zaslon: pomakni malo niže
         return n
     x1, y1, x2, y2 = map(int, re.findall(r"\d+", wait(rx, hit).get("bounds")))
     sh(f"input tap {(x1 + x2) // 2} {(y1 + y2) // 2}")
-seq = 0
+seq, seen = 0, ""
 def ask(k, late=0):
     global seq; seq += 1
     t = int(time.monotonic() * 1000) - late
@@ -56,5 +58,5 @@ try:
     err = sh(f"logcat -d AndroidRuntime:E clicker:W *:S"); assert PKG not in err and "clicker" not in err, err
     print(f"OK: samo sat (Android API {sdk})")
 except BaseException:
-    print(service()); print(adb("logcat", "-d", "clicker:V", "AndroidRuntime:E", "ActivityManager:W", "*:S", ok=False)[-6000:])
+    print(seen); print(service()); print(adb("logcat", "-d", "clicker:V", "AndroidRuntime:E", "ActivityManager:W", "*:S", ok=False)[-6000:])
     raise
