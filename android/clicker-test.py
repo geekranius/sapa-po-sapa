@@ -47,7 +47,8 @@ try:
     # obične postavke: tipke mobitela klikaju, pa sesija postoji, a sat radi usporedno
     tap(r"^Turn the clicker on$"); wait("klik sa sata", lambda: ask("yes") == "ok"); wait("medijska sesija za tipke", session)
     # samo sat
-    tap(r"^Watch only$"); wait("„samo sat” radi bez svirača", lambda: not session() and ask("yes") == "ok")
+    tap(r"^Watch only( OFF)?$")   # Android 10 stanje prekidača dodaje natpisu
+    wait("„samo sat” radi bez svirača", lambda: not session() and ask("yes") == "ok")
     assert "isForeground=true" in service(), service()
     assert ask("no") == "nooff"; assert ask("yes", late=5000) == "late"
     sh("input keyevent HOME"); sh("input keyevent SLEEP"); time.sleep(5)
