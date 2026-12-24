@@ -282,6 +282,11 @@ export class Rig {
         this.legFront(s, new THREE.Vector3(sho.x, fy + .33, sho.z + .16 * S.z)); this.legBack(s, ikb, lo);
       }
       rotWorld(B.Neck1, X, 8);
+    } else if (kind === "jump") {   // skače na osobu: stoji na stražnjim nogama, prednje šape u zraku
+      const F = ["L", "R"].map(s => this.wpos("IKBackLeg" + s)), H = ["L", "R"].map(s => this.wpos("BackLowerLeg" + s)), h0 = this.wpos("BackLegL");
+      tilt(-50, 0, 0); const h1 = this.wpos("BackLegL"); B.Body.position.y += (h0.y - h1.y) / S.y; B.Body.position.z += (h0.z + .12 - h1.z) / S.z; B.Body.updateMatrixWorld(true);
+      ["L", "R"].forEach((s, i) => { this.legBack(s, F[i], H[i]); const sho = this.wpos("FrontUpperLeg" + s), l = this.len.fa + this.len.fb; this.legFront(s, new THREE.Vector3(sho.x, sho.y - l * (i ? .22 : .34) * S.y, sho.z + l * .72 * S.z)); });
+      rotWorld(B.Neck1, X, 26); rotWorld(B.Head, X, 14); if (B.Tail1) rotWorld(B.Tail1, X, 30);
     } else if (kind === "sniff") {   // njuška tik iznad tla
       tilt(9, -.1, 0);
       for (const s of ["L", "R"]) { const sho = this.wpos("FrontUpperLeg" + s), ikb = this.wpos("IKBackLeg" + s), lo = this.wpos("BackLowerLeg" + s); this.legFront(s, new THREE.Vector3(sho.x, fy, sho.z + .12 * S.z)); this.legBack(s, ikb, lo); }
@@ -308,13 +313,13 @@ export class Rig {
   }
   buildPoses() {
     this.root.updateMatrixWorld(true); this.measure();
-    for (const k of ["sit", "down", "bow", "paw", "up", "side", "sniff"]) { this.makePose(k); this.clips["P_" + k] = this.snapshotClip("P_" + k); }
+    for (const k of ["sit", "down", "bow", "paw", "up", "jump", "side", "sniff"]) { this.makePose(k); this.clips["P_" + k] = this.snapshotClip("P_" + k); }
     this.resetPose(); this.mixer.stopAllAction(); this.actions = {}; this.cur = null;
     this.earQ = this.earOffsets(); this.earOn = false;
   }
   action(name) { return this.actions[name] ||= this.mixer.clipAction(this.clips[name]); }
   play(pose, fade = .55) {
-    const map = {stand: "Idle", walk: "Walk", run: "Gallop", sniff: "P_sniff", sit: "P_sit", down: "P_down", bow: "P_bow", paw: "P_paw", up: "P_up", side: "P_side", eat: "Eating"};
+    const map = {stand: "Idle", walk: "Walk", run: "Gallop", sniff: "P_sniff", sit: "P_sit", down: "P_down", bow: "P_bow", paw: "P_paw", up: "P_up", jump: "P_jump", side: "P_side", eat: "Eating"};
     const name = map[pose] || "Idle"; if (!this.clips[name]) return;
     const a = this.action(name); if (this.cur === a) return;
     a.reset().setEffectiveWeight(1).fadeIn(this.cur ? fade : 0).play();

@@ -8,7 +8,7 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 
 SKIN = mat("Skin", "#eebd97", .62); SHIRT = mat("Shirt", "#3f8f9c", .85); SHIRTD = mat("ShirtTrim", "#2e6d79", .85); PANTS = mat("Pants", "#34436b", .85)
 HAIR = mat("Hair", "#5a3826", .7); SHOE = mat("Shoe", "#f4f1ea", .6); SOLE = mat("Sole", "#ff6b4a", .6); EYE = mat("Eye", "#1b1b22", .25); LIP = mat("Mouth", "#c0705f", .6); EYEW = mat("EyeWhite", "#efe4d8", .6); IRIS = mat("Iris", "#5b3a22", .3); LASH = mat("Lash", "#2a1d18", .7)
-POUCH = mat("Pouch", "#ff6b4a", .7); STRAP = mat("Strap", "#16213a", .8); WHITE = mat("Spark", "#ffffff", .3)
+POUCH = mat("Pouch", "#ff6b4a", .7); WHITE = mat("Spark", "#ffffff", .3)
 
 J = dict(hips=(0, 0, 2.1), spine=(0, 0, 2.36), chest=(0, .01, 2.76), neck=(0, .035, 3.3), head=(0, .01, 3.5), top=(0, 0, 4.2))
 S = V(.4, .02, 3.16); D = V(.6, 0, -.8); UA, FA = .72, .68
@@ -49,24 +49,24 @@ def skin(o, bones, p=5, side=False):
 
 both_s = lambda k, fn: U(k, fn(1), fn(-1))
 # ---- majica s kapuljačom: ramena, prsni koš, struk ----
-torso = U(.16, ell((0, .02, 2.86), (.37, .225, .42)), ell((0, .005, 2.42), (.325, .225, .4)), ell((0, .012, 2.1), (.385, .262, .3)), both_s(.1, lambda s: ell(tuple(mx(V(.3, .025, 3.13), s)), (.2, .165, .13))),
+torso = U(.16, ell((0, .02, 2.86), (.37, .225, .42)), ell((0, .005, 2.42), (.325, .225, .4)), ell((0, .012, 2.1), (.405, .28, .32)), both_s(.1, lambda s: ell(tuple(mx(V(.3, .025, 3.13), s)), (.2, .165, .13))),
           both_s(.05, lambda s: cone(mx(V(.07, .05, 3.34), s), mx(V(.33, .03, 3.2), s), .1, .1)), ell((0, -.06, 2.95), (.26, .17, .2)))
-sleeve = both_s(0, lambda s: U(.05, cone(mx(S, s), mx(E, s), .15, .118), cone(mx(E, s), mx(W - D * .05, s), .118, .094)))
-shirt = U(.1, cut(torso, plane(2, 2.02, 1), .05), sleeve); shirt = cut(shirt, ell((0, -.05, 3.44), (.145, .16, .17)), .03)
+sleeve = both_s(0, lambda s: U(.05, cone(mx(S, s), mx(E, s), .15, .118), cone(mx(E, s), mx(W - D * .05, s), .118, .086)))
+shirt = U(.1, cut(torso, plane(2, 2.0, 1), .04), sleeve); shirt = cut(shirt, ell((0, -.05, 3.44), (.145, .16, .17)), .03)
 arms = ["UpperArmL", "ForeArmL", "UpperArmR", "ForeArmR"]
 skin(mesh("Shirt", shirt, (-1.45, -.5, 1.9), (1.45, .5, 3.55), .026, SHIRT, 5200), ["Hips", "Spine", "Chest"] + arms, 6)
 hood = U(.05, torus((0, .055, 3.35), .15, .05, 2, (1.12, 1.05)), cut(ell((0, .235, 3.2), (.21, .1, .2)), ell((0, .17, 3.38), (.12, .09, .13)), .03))
 skin(mesh("Hood", hood, (-.45, -.3, 2.85), (.45, .45, 3.55), .02, SHIRTD, 1500), ["Chest"])
 for s in (1, -1): skin(mesh("Cord%d" % s, cone((.05 * s, -.155, 3.24), (.06 * s, -.226, 3.02), .008, .01), (.05 * s - .08, -.36, 2.95), (.05 * s + .08, -.1, 3.32), .009, EYEW, 120), ["Chest"])
 def cuff(s):
-    c = W - D * .06; R = np.stack([V(0, 1, 0), np.cross(mx(D, s), V(0, 1, 0)), mx(D, s)], 1); g = torus((0, 0, 0), .078, .027, 2)
+    c = W - D * .06; R = np.stack([V(0, 1, 0), np.cross(mx(D, s), V(0, 1, 0)), mx(D, s)], 1); g = torus((0, 0, 0), .069, .023, 2)
     return lambda p: g((p - mx(c, s)) @ R)
 for n, s in (("L", 1), ("R", -1)): skin(mesh("Cuff" + n, cuff(s), mx(W, s) - .25, mx(W, s) + .25, .016, SHIRTD, 420), ["ForeArm" + n])
-hem = both(torso, plane(2, 2.12, 1), .02); hem = cut(hem, plane(2, 1.99, 1), .02)
+hem = both(torso, plane(2, 2.12, 1), .02); hem = cut(hem, plane(2, 1.97, 1), .02)
 skin(mesh("Hem", lambda p: hem(p) - .016, (-.6, -.5, 1.85), (.6, .5, 2.3), .022, SHIRTD, 800), ["Hips", "Spine"])
 # ---- hlače i tenisice ----
 legs = both_s(.02, lambda s: U(.06, cone(mx(HIP, s), mx(KNEE, s), .185, .13), cone(mx(KNEE + V(0, .015, -.02), s), mx(V(.203, .045, .8), s), .125, .132), cone(mx(V(.203, .045, .8), s), mx(ANK + V(0, 0, .0), s), .132, .1)))
-pants = cut(U(.08, ell((0, .015, 2.08), (.3, .205, .22)), both_s(.03, lambda s: ell((.11 * s, .1, 2.02), (.17, .15, .19))), legs), plane(2, .2, 1), .015)
+pants = cut(U(.08, ell((0, .015, 2.08), (.3, .205, .22)), both_s(.03, lambda s: ell((.11 * s, .1, 2.02), (.17, .15, .19))), legs), plane(2, .2, 1), .015); pants = both(pants, plane(2, 2.1, 1), .03)   # gornji rub ostaje ispod majice i kad se osoba nagne
 skin(mesh("Pants", pants, (-.55, -.45, .1), (.55, .45, 2.4), .026, PANTS, 4200), ["Hips", "ThighL", "ShinL", "ThighR", "ShinR"], 7, True)
 for n, s in (("L", 1), ("R", -1)):
     x = .208 * s
@@ -116,15 +116,13 @@ tail = U(.05, hd((0, .36, .13), (.06, .06, .06)), cone(H + V(0, .39, .12), H + V
 long_ = cut(cut(cut(shell(.024), facecut, .025), earcut, .02), lambda p: (p[..., 2] - (H[2] - .2 + .25 * np.clip(p[..., 1] - H[1], 0, .4))), .05)
 long_ = U(.045, long_, tuft((.03, -.17, .285), (-.16, -.17, .12), .045, .03), tuft((.05, -.17, .285), (.17, -.17, .12), .045, .03), tuft((-.18, -.155, .12), (-.205, -.12, -.1), .028, .012), tuft((.18, -.155, .12), (.205, -.12, -.1), .028, .012), tail)
 rigid(mesh("HairLong", strands(long_), (-.4, -.45, 3.25), (.4, .75, 4.35), .0155, HAIR, 5200))
-# ---- torbica za poslastice na boku i remen ----
-belt = lambda p: np.maximum(np.abs(torso(p) - .02) - .012, np.abs(p[..., 2] - 2.05) - .028)
-skin(mesh("Strap", belt, (-.7, -.6, 2.0), (.7, .6, 2.3), .022, STRAP, 1400), ["Hips"])
-px = V(.43, -.06, 1.96)
+# ---- torbica za poslastice na boku ----
+px = V(.455, -.06, 1.95)
 skin(mesh("Pouch", cut(box(px, (.075, .135, .15), .05), box(px + V(0, 0, .15), (.045, .1, .05), .035), .02), px - .3, px + .3, .02, POUCH, 700), ["Hips"])
 # ---- šake: svaka gesta je zasebna mreža (prsti = os Y kosti, nadlanica = os Z, palac = strana lica) ----
 X4 = [-.066, -.023, .021, .064]; FL = [.13, .165, .175, .155]     # mezimac … kažiprst (palac je na strani +X)
 def chain(r, *P): return U(.008, *[cone(P[i], P[i + 1], r * (1 - .1 * i), r * (.9 - .1 * i)) for i in range(len(P) - 1)])
-def palm(): return U(.03, box((0, .145, 0), (.088, .085, .036), .034), cone((0, 0, 0), (0, .09, 0), .062, .058), ell((.05, .09, -.022), (.04, .075, .03)))
+def palm(): return U(.03, box((0, .145, 0), (.088, .085, .036), .034), cone((0, -.07, 0), (0, .09, 0), .064, .056), ell((.05, .09, -.022), (.04, .075, .03)))
 def finger(i, a1, a2, a3, spread=0, r=.0265):
     """prst iz tri članka; kutovi savijanja prema dlanu u stupnjevima"""
     x = X4[i]; q = V(x, .215 - abs(x - .02) * .25, .002); P = [q]; a = 0
@@ -133,6 +131,7 @@ def finger(i, a1, a2, a3, spread=0, r=.0265):
 def hand(thumb, *f): return U(.012, palm(), *[finger(i, *a) for i, a in enumerate(f)], chain(.031, *thumb))
 G = {
     "open": hand([(.05, .06, -.015), (.115, .14, -.025), (.145, .215, -.03), (.155, .27, -.032)], *[(4, 6, 6, 1.1)] * 4),
+    "relax": hand([(.05, .06, -.02), (.09, .15, -.045), (.092, .23, -.07), (.08, .285, -.095)], (30, 40, 24), (26, 36, 22), (22, 32, 20), (16, 26, 16)),
     "point": hand([(.05, .06, -.02), (.088, .15, -.06), (.05, .21, -.09), (.005, .225, -.095)], (70, 90, 55), (72, 92, 55), (70, 92, 55), (2, 4, 4)),
     "fist": hand([(.05, .06, -.02), (.09, .15, -.065), (.06, .22, -.1), (.01, .235, -.105)], (70, 90, 55), (72, 92, 55), (72, 92, 55), (70, 90, 55)),
     "pinch": hand([(.05, .06, -.02), (.1, .17, -.065), (.085, .27, -.095), (.064, .33, -.1)], (52, 60, 35), (44, 52, 30), (26, 38, 22), (20, 36, 22)),
