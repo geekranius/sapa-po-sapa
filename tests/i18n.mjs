@@ -70,7 +70,7 @@ if (!process.argv.includes("--static")) {
   await pg.fill("#welN", "Test"); await pg.click("[data-mode=new]"); await pg.waitForTimeout(250); await scan("čarobnjak 1");
   await pg.fill("#wName", "Rex");
   for (let i = 0; i < 4; i++) { await pg.click("#wForm button[type=submit]"); await pg.waitForTimeout(200); await scan("čarobnjak " + (i + 2)); }
-  const routes = ["danas", "trening", "setnja", "dnevnik", "vise", "hrana", "zdravlje", "karta", "podsjetnici", "problemi", "znanje", "novosti", "napredak", "trener", "mcp", "admin", "ukucani", "postavke", "dijeljenje", "izvori", "pracenje", "kupnja", "kartice", "kliker", "pucnjava", "trazi"];
+  const routes = ["danas", "trening", "setnja", "dnevnik", "vise", "hrana", "zdravlje", "karta", "podsjetnici", "problemi", "znanje", "novosti", "napredak", "trener", "mcp", "admin", "ukucani", "postavke", "dijeljenje", "izvori", "pracenje", "kupnja", "kartice", "kliker", "higijena", "pucnjava", "trazi"];
   for (const r of routes) { await pg.goto(U + "#" + r); await pg.waitForTimeout(350); await scan("#" + r); }
   const sheet = async (where, sel, route) => { try { if (route) { await pg.goto(U + "#" + route); await pg.waitForTimeout(300); } await pg.click(sel, {timeout: 2000}); await pg.waitForTimeout(400); await scan(where); await pg.evaluate(() => window.APP && window.APP.closeAll && window.APP.closeAll()); await pg.keyboard.press("Escape"); await pg.waitForTimeout(150); } catch (e) { warn.push("nije otvoreno: " + where + " (" + sel + ")"); } };
   for (const s of ["marker", "sjedi", "dolazak", "povodac", "mjesto", "ham", "popusti", "dvakraja"]) await sheet("vještina " + s, `[data-skill=${s}] >> nth=0`, "trening");
@@ -84,6 +84,7 @@ if (!process.argv.includes("--static")) {
   await sheet("kupnja: trgovina", "#shopAdd", "kupnja");
   try { await pg.goto(U + "#kupnja"); await pg.waitForTimeout(300); await pg.click("#prAdd"); await pg.waitForTimeout(300); await pg.click("[data-pm=b]"); await pg.waitForTimeout(300); await scan("kupnja: barkod"); await pg.keyboard.press("Escape"); } catch (e) { warn.push("kupnja barkod: " + e.message.split("\n")[0]); }
   await sheet("kartice: nova", "#cdAdd", "kartice");
+  for (const id of await pg.evaluate(() => window.D.care.map(g => g.id))) await sheet("higijena: " + id, `#hRes [data-care=${id}]`, "higijena");
   await sheet("pucnjava: prijava", "#bgHear", "pucnjava"); await sheet("pucnjava: primjer", "#bgDemo", "pucnjava");
   await sheet("hrana: obrok", "#mealAdd", "hrana");
   await sheet("hrana: nova hrana", "#foodAdd", "hrana");

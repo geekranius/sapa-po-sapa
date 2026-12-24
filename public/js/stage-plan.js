@@ -4,12 +4,15 @@
    move: {pts: [[x, z, y?]…] ili spin, dur, wait, loop, pose, start, yaw}, props: [{n, x, y, z, r, s, k (natpis; 0 = bez)}] */
 import { L } from "./i18n.js";
 import { plan } from "./scene.js";
+import { careStage } from "./stage-care.js";
 
 const NAMES = {
   treat: ["Poslastica", "Treat"], palm: ["Otvoren dlan", "Open palm"], fist: ["Zatvorena šaka", "Closed fist"], cup: ["Dlan ispod brade", "Palm under the chin"], loose: ["Labav povodac", "Loose lead"], taut: ["Zategnut povodac", "Tight lead"], long: ["Dugi povodac", "Long line"],
   Ball: ["Loptica", "Ball"], RopeToy: ["Igračka za natezanje", "Tug toy"], pouch: ["Torbica", "Treat pouch"], Frisbee: ["Frizbi", "Frisbee"], Mat: ["Prostirka", "Mat"], Bowl: ["Zdjela", "Bowl"], Crate: ["Box", "Crate"], Box: ["Kutija", "Box"], Cone: ["Čunj", "Cone"], Hoop: ["Obruč", "Hoop"], Platform: ["Platforma", "Platform"], Door: ["Vrata", "Door"], Bell: ["Zvonce", "Bell"], Table: ["Tvoj stol", "Your table"], Tub: ["Kada", "Tub"], Basket: ["Košara", "Basket"], Planks: ["Daske", "Planks"], Bubblewrap: ["Folija", "Bubble wrap"], Car: ["Auto", "Car"],
   Clipper: ["Škarice za nokte", "Nail clipper"], Brush: ["Četka", "Brush"], Toothbrush: ["Četkica", "Toothbrush"], Bottle: ["Bočica", "Bottle"], Whistle: ["Zviždaljka", "Whistle"], Muzzle: ["Brnjica", "Muzzle"], Clicker: ["Kliker", "Clicker"],
   Stick: ["Štap za metu", "Target stick"], Disc: ["Meta na podu", "Floor target"], Note: ["Papirić", "Sticky note"], Bed: ["Ležaj", "Dog bed"], Step: ["Niska stepenica", "Low step"], Radio: ["Zvučnik", "Speaker"], Pigeon: ["Golub", "Pigeon"], Scale: ["Vaga", "Scale"], Stetho: ["Stetoskop", "Stethoscope"], Thumb: ["Palac gore", "Thumbs up"], ToyBear: ["Medo", "Teddy"], doormat: ["Otirač", "Doormat"],
+  Pad: ["Tupfer ili gaza", "Cotton pad or gauze"], Cloth: ["Vlažna krpa", "Damp cloth"], Towel: ["Ručnik", "Towel"], Comb: ["Metalni češalj", "Metal comb"], FleaComb: ["Češalj za buhe", "Flea comb"], Rake: ["Grablje za poddlaku", "Undercoat rake"], Grinder: ["Brusilica za nokte", "Nail grinder"], Trimmer: ["Aparat za šišanje", "Clippers"], Shower: ["Mlaka voda", "Lukewarm water"], Dryer: ["Sušilo, hladno", "Dryer, cool"], EarBottle: ["Čistač ušiju", "Ear cleaner"], Balm: ["Balzam za šape", "Paw balm"], TickHook: ["Kuka za krpelje", "Tick hook"], Basin: ["Posuda s vodom", "Basin of water"], waterbowl: ["Svježa voda", "Fresh water"], FleaPaper: ["Vlažan bijeli papir", "Damp white paper"],
+  "@eye": ["Oko", "Eye"], "@cheek": ["Obraz", "Cheek"], "@ear": ["Ušna školjka", "Ear flap"], "@earbase": ["Korijen uha", "Base of the ear"], "@teeth": ["Zubi i desni", "Teeth and gums"], "@backteeth": ["Stražnji zubi", "Back teeth"], "@fold": ["Kožni nabor", "Skin fold"], "@collar": ["Ispod ogrlice", "Under the collar"], "@neckside": ["Vrat", "Neck"], "@shoulder": ["Rame", "Shoulder"], "@armpit": ["Pazuh", "Armpit"], "@back": ["Leđa", "Back"], "@flank": ["Bok i trbuh", "Side and belly"], "@belly": ["Trbuh", "Belly"], "@tail": ["Rep", "Tail"], "@rump": ["Stražnjica", "Rear"], "@thigh": ["Bedro", "Thigh"], "@paw": ["Šapa", "Paw"], "@pawunder": ["Jastučići", "Paw pads"],
   dog2: ["Drugi pas", "The other dog"], space: ["Razmak", "Space"], heel: ["Mjesto uz nogu", "Heel spot"], full: ["Ovdje je hrana", "Food is here"], harness: ["Kopča na hamu", "Clip on the harness"], trigger: ["Okidač u daljini", "Trigger in the distance"], safe: ["Sigurno mjesto", "Safe spot"], door: ["Vrata", "Door"], toy: ["Igračka", "Toy"],
   bad: ["Ovako ne", "Not like this"], good: ["Ovako", "Like this"]
 };
@@ -109,7 +112,7 @@ const ST = {
 };
 const OUT = new Set(["Vani"]);
 export function plan3(skill, frames) {
-  const S = ST[skill.id] || {}, all = S.all || {};
+  const cr = ST[skill.id] ? null : careStage(skill.id), S = ST[skill.id] || cr || {}, all = S.all || {};
   return plan(skill, frames).map((d, i) => {
     const st = d.person === "gone" ? "gone" : d.person === "far" || d.pos === "far" ? "far" : d.leash || (d.pos === "side" && d.pose === "walk") ? "side" : "front";
     const e = Object.assign({env: OUT.has(skill.cat) ? "park" : "room", props: [], stand: st}, d, {look: null, arrow: null});
@@ -117,6 +120,6 @@ export function plan3(skill, frames) {
     if (d.back === "mat") e.props = MAT; else if (d.back === "crate") e.props = CRATE;
     Object.assign(e, all, (S.s || [])[i] || {}); e.stand = e.stand || st; if (!e.stand2 && e.person === "gone") e.stand = "gone";
     if (skill.cat === "Kliker" && e.off === undefined && e.stand !== "gone") e.off = "Clicker";
-    if (e.at === "none" && (e.g === "feed" || e.g === "lure")) e.g = "rest"; if (e.bell === undefined) e.bell = null; return e;
+    if (e.at === "none" && (e.g === "feed" || e.g === "lure")) e.g = "rest"; if (e.bell === undefined) e.bell = null; if (cr) e.care = true; return e;
   });
 }
