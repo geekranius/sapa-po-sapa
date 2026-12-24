@@ -58,7 +58,7 @@ class WalkService : Service(), SensorEventListener, LocationListener {
             A_STOP -> finishWalk(System.currentTimeMillis())
             else -> {}
         }
-        if (walk == null && !Store.auto(this)) { stopForeground(STOP_FOREGROUND_REMOVE); stopSelf(); return START_NOT_STICKY }
+        if (walk == null && !Store.keep(this)) { stopForeground(STOP_FOREGROUND_REMOVE); stopSelf(); return START_NOT_STICKY }
         startSteps()
         h.removeCallbacks(tick); h.postDelayed(tick, 60_000)
         return START_STICKY
@@ -168,6 +168,7 @@ class WalkService : Service(), SensorEventListener, LocationListener {
         w.extraSteps = stepsLast(System.currentTimeMillis() - from + 60_000, System.currentTimeMillis()).toInt()
         walk = w; walkStepBase = -1; lastFix = null; lastStepAt = System.currentTimeMillis()
         foreground(); startSteps()
+        ListenService.startWithWalk(this)
         if (has(Manifest.permission.ACCESS_FINE_LOCATION)) try {
             lm?.requestLocationUpdates(LocationManager.GPS_PROVIDER, 4000L, 4f, this, Looper.getMainLooper())
         } catch (_: Exception) {}
@@ -185,6 +186,7 @@ class WalkService : Service(), SensorEventListener, LocationListener {
     private fun onTick() {
         val now = System.currentTimeMillis()
         val w = walk
+        if (BangAlerts.due(this, w != null, now)) withLocation { l -> if (l != null) BangAlerts.check(this, l) }
         if (w != null) {
             foreground()
             if (now - lastStepAt > 8 * 60_000 && now - w.start > 10 * 60_000) finishWalk(lastStepAt)
@@ -208,7 +210,8 @@ class WalkService : Service(), SensorEventListener, LocationListener {
         }
         Store.setQuietUntil(this, System.currentTimeMillis() + 20 * 60_000)
         burstStart = 0
-        if (Store.auto(this)) { foreground(); startSteps() } else { stopForeground(STOP_FOREGROUND_REMOVE); stopSelf() }
+        ListenService.walkEnded(this)
+        if (Store.keep(this)) { foreground(); startSteps() } else { stopForeground(STOP_FOREGROUND_REMOVE); stopSelf() }
     }
 
     private fun recNote(): Notification {
@@ -233,7 +236,7 @@ class WalkService : Service(), SensorEventListener, LocationListener {
         const val A_NO = "com.pawtopaw.app.NO"
         const val A_START = "com.pawtopaw.app.START"
         const val A_STOP = "com.pawtopaw.app.STOP"
-        const val CH_WATCH = "watch"; const val CH_ASK = "ask"; const val CH_REC = "rec"
+        const val CH_WATCH = "watch"; const val CH_ASK = "ask"; const val CH_REC = "rec"; const val CH_BANG = "bang"
         const val N_SVC = 1; const val N_ASK = 2; const val N_DONE = 3
 
         fun nm(c: Context) = c.getSystemService(NOTIFICATION_SERVICE) as NotificationManager
@@ -242,6 +245,7 @@ class WalkService : Service(), SensorEventListener, LocationListener {
             m.createNotificationChannel(NotificationChannel(CH_WATCH, c.getString(R.string.ch_watch), NotificationManager.IMPORTANCE_MIN))
             m.createNotificationChannel(NotificationChannel(CH_ASK, c.getString(R.string.ch_ask), NotificationManager.IMPORTANCE_HIGH))
             m.createNotificationChannel(NotificationChannel(CH_REC, c.getString(R.string.ch_rec), NotificationManager.IMPORTANCE_LOW))
+            m.createNotificationChannel(NotificationChannel(CH_BANG, c.getString(R.string.ch_bang), NotificationManager.IMPORTANCE_HIGH))
         }
         fun open(c: Context): PendingIntent = PendingIntent.getActivity(c, 0, Intent(c, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         fun watch(c: Context) = ContextCompat.startForegroundService(c, Intent(c, WalkService::class.java))

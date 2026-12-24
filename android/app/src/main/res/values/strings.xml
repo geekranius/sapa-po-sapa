@@ -41,4 +41,27 @@
     <string name="locating">Finding your location…</string>
     <string name="loc_off">Location is off. Turn it on and try again.</string>
     <string name="add_map">Choose on the map</string>
+    <string name="bangs">Bangs and fireworks</string>
+    <string name="bangs_intro">During a walk the phone can listen for firecrackers and count them. Sound is processed only in memory: nothing is recorded or sent. One phone can’t tell the exact place, only roughly near or far. Works best when the phone isn’t deep in a bag.</string>
+    <string name="listen_start">Listen for bangs now</string>
+    <string name="listen_stop">Stop listening</string>
+    <string name="listen_walks">Listen on every walk</string>
+    <string name="mic_needed">Without the microphone the app can’t hear bangs.</string>
+    <string name="listening">Listening for bangs</string>
+    <string name="listening_text">Heard so far: %1$d. Sound is not recorded.</string>
+    <string name="listen_offer">Listen for bangs on this walk?</string>
+    <string name="listen_offer_text">Tap to turn on the microphone.</string>
+    <string name="listen_failed">Listening stopped</string>
+    <string name="listen_failed_text">The microphone isn’t available. Open the app and try again.</string>
+    <string name="ch_bang">Bangs and fireworks</string>
+    <string name="bang_near">Bangs close by</string>
+    <string name="bang_far">Bangs in the distance</string>
+    <string name="bang_count">Heard: %1$d.</string>
+    <string name="bang_tap">Tap to review and report.</string>
+    <string name="alerts">Alert me when bangs are reported nearby</string>
+    <string name="alert_radius">Alert distance: %1$d km (tap to change)</string>
+    <string name="alert_here">Bangs reported in your area</string>
+    <string name="alert_title">Bangs reported %1$s to the %2$s</string>
+    <string name="alert_text">%1$d min ago · source: Šapokalipsa, unverified</string>
+    <string-array name="compass"><item>north</item><item>north-east</item><item>east</item><item>south-east</item><item>south</item><item>south-west</item><item>west</item><item>north-west</item></string-array>
 </resources>

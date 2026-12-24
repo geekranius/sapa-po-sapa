@@ -34,6 +34,7 @@ class MainActivity : Activity() {
     private val cream = Color.parseColor("#FBF8F1")
     private lateinit var root: LinearLayout
     private var locating = false
+    private var listenAfter = false
 
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
@@ -42,7 +43,7 @@ class MainActivity : Activity() {
         setContentView(ScrollView(this).apply { setBackgroundColor(cream); addView(root) })
     }
 
-    override fun onResume() { super.onResume(); draw() }
+    override fun onResume() { super.onResume(); draw(); BangAlerts.status(this) { runOnUiThread { if (!isFinishing) draw() } } }
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
     private fun has(p: String) = ContextCompat.checkSelfPermission(this, p) == PackageManager.PERMISSION_GRANTED
@@ -103,6 +104,27 @@ class MainActivity : Activity() {
 
         root.addView(button(getString(R.string.start_now), main = false) { if (allBase()) WalkService.send(this, WalkService.A_START) else requestPermissions(basePerms(), 1) })
         root.addView(button(getString(R.string.stop_now), main = false) { WalkService.send(this, WalkService.A_STOP) })
+
+        /* pucnjava */
+        root.addView(text(getString(R.string.bangs), 20f, true).apply { setPadding(0, dp(24), 0, dp(4)) })
+        root.addView(text(getString(R.string.bangs_intro), 14f))
+        root.addView(button(getString(if (ListenService.active) R.string.listen_stop else R.string.listen_start), main = false) {
+            if (ListenService.active) ListenService.stop(this) else if (ListenService.micOk(this)) ListenService.start(this) else { listenAfter = true; requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 3) }
+            root.postDelayed({ if (!isFinishing) draw() }, 600)
+        })
+        root.addView(Switch(this).apply {
+            text = getString(R.string.listen_walks); textSize = 16f; setTextColor(ink); isChecked = Store.listen(this@MainActivity) && ListenService.micOk(this@MainActivity); setPadding(0, dp(14), 0, dp(6))
+            setOnCheckedChangeListener { _, on -> Store.setListen(this@MainActivity, on); if (on && !ListenService.micOk(this@MainActivity)) requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 3) }
+        })
+        /* upozorenja iz Šapokalipse: tek kad je veza uključena na poslužitelju */
+        if (Store.sapoOn(this)) {
+            root.addView(Switch(this).apply {
+                text = getString(R.string.alerts); textSize = 16f; setTextColor(ink); isChecked = Store.alerts(this@MainActivity); isEnabled = allBase(); setPadding(0, dp(6), 0, dp(6))
+                setOnCheckedChangeListener { _, on -> Store.setAlerts(this@MainActivity, on); WalkService.watch(this@MainActivity) }
+            })
+            val km = listOf(1, 2, 5, 10); val cur = Store.alertRadius(this) / 1000
+            root.addView(button(getString(R.string.alert_radius, cur), main = false) { Store.setAlertRadius(this, km[(km.indexOf(cur) + 1) % km.size] * 1000); draw() })
+        }
 
         /* mjesta */
         root.addView(text(getString(R.string.places), 20f, true).apply { setPadding(0, dp(24), 0, dp(4)) })
@@ -187,6 +209,8 @@ class MainActivity : Activity() {
     }
 
     override fun onRequestPermissionsResult(code: Int, perms: Array<out String>, res: IntArray) {
-        super.onRequestPermissionsResult(code, perms, res); draw()
+        super.onRequestPermissionsResult(code, perms, res)
+        if (code == 3) { if (listenAfter && ListenService.micOk(this)) ListenService.start(this); listenAfter = false; if (!ListenService.micOk(this)) Toast.makeText(this, R.string.mic_needed, Toast.LENGTH_LONG).show() }
+        draw()
     }
 }

@@ -40,4 +40,27 @@
     <string name="locating">Tražim lokaciju…</string>
     <string name="loc_off">Lokacija je isključena. Uključi je i pokušaj ponovno.</string>
     <string name="add_map">Odaberi na karti</string>
+    <string name="bangs">Pucnjava</string>
+    <string name="bangs_intro">Tijekom šetnje mobitel može slušati petarde i brojati ih. Zvuk se obrađuje samo u memoriji: ništa se ne snima ni ne šalje. Jedan mobitel ne može odrediti točno mjesto, samo grubo blizu ili daleko. Najbolje radi kad mobitel nije duboko u torbi.</string>
+    <string name="listen_start">Slušaj pucnjavu sada</string>
+    <string name="listen_stop">Prestani slušati</string>
+    <string name="listen_walks">Slušaj u svakoj šetnji</string>
+    <string name="mic_needed">Bez mikrofona aplikacija ne može čuti pucnjeve.</string>
+    <string name="listening">Slušam pucnjavu</string>
+    <string name="listening_text">Dosad čuo: %1$d. Zvuk se ne snima.</string>
+    <string name="listen_offer">Slušati pucnjavu u ovoj šetnji?</string>
+    <string name="listen_offer_text">Dodirni da uključiš mikrofon.</string>
+    <string name="listen_failed">Slušanje je prekinuto</string>
+    <string name="listen_failed_text">Mikrofon nije dostupan. Otvori aplikaciju i pokušaj ponovno.</string>
+    <string name="ch_bang">Pucnjava</string>
+    <string name="bang_near">Puca se blizu</string>
+    <string name="bang_far">Puca se u daljini</string>
+    <string name="bang_count">Čuo sam: %1$d.</string>
+    <string name="bang_tap">Dodirni za pregled i prijavu.</string>
+    <string name="alerts">Upozori me kad je prijavljena pucnjava u blizini</string>
+    <string name="alert_radius">Udaljenost za upozorenje: %1$d km (dodirni za promjenu)</string>
+    <string name="alert_here">Prijavljena pucnjava u tvom području</string>
+    <string name="alert_title">Prijavljena pucnjava %1$s, smjer %2$s</string>
+    <string name="alert_text">prije %1$d min · izvor: Šapokalipsa, neprovjereno</string>
+    <string-array name="compass"><item>sjever</item><item>sjeveroistok</item><item>istok</item><item>jugoistok</item><item>jug</item><item>jugozapad</item><item>zapad</item><item>sjeverozapad</item></string-array>
 </resources>

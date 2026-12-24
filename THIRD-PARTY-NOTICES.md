@@ -22,6 +22,8 @@ izvorni kod i upute za izradu su u `public/mesh/README.md`.
 
 - **Android Browser Helper** (com.google.androidbrowserhelper), Apache License 2.0, https://github.com/GoogleChrome/android-browser-helper
 - **Leaflet** 1.9.4 (`android/app/src/main/assets/leaflet/`), BSD 2-Clause, https://leafletjs.com; karte © OpenStreetMap suradnici (ODbL)
+- **TensorFlow Lite** (org.tensorflow:tensorflow-lite), Apache License 2.0, https://www.tensorflow.org/lite
+- **YAMNet** (Google, `android/app/src/main/assets/yamnet.tflite`, MediaPipe izdanje / MediaPipe release), Apache License 2.0, https://github.com/tensorflow/models/tree/master/research/audioset/yamnet
 - **AndroidX Core, Browser i WebKit** (androidx.core, androidx.browser, androidx.webkit), Apache License 2.0, https://developer.android.com/jetpack/androidx
 
 `public/mesh/` is a separate program licensed under the **GNU GPL-3.0-or-later**, using @meshtastic/core and its
