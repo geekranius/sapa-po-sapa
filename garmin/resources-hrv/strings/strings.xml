@@ -1,10 +1,9 @@
 <strings>
     <string id="AppName">Paw to Paw Kliker</string>
-    <string id="Title">Kliker</string>
     <string id="Yes">DA</string>
     <string id="No">NE</string>
     <string id="Wait">Tražim\nmobitel</string>
-    <string id="Ready">Mobitel spreman</string>
+    <string id="Ready">Spremno</string>
     <string id="NoPhone">Mobitel nije\npovezan</string>
     <string id="Off">Uključi kliker\nu Suputniku</string>
     <string id="Late">Zakasnio,\nnema klika</string>
@@ -15,4 +14,6 @@
     <string id="MenuTitle">Zvuk klika</string>
     <string id="MenuPhone">S mobitela</string>
     <string id="MenuWatch">Sa sata</string>
+    <string id="Notes">Obavijesti:</string>
+    <string id="Paused">Kliker isključen</string>
 </strings>

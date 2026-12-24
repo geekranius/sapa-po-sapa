@@ -10,6 +10,9 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <!-- kliker samo sa sata: veza s Garmin satom kroz lokalni zahtjev (CHANGE_NETWORK_STATE je uvjet za connectedDevice) -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+    <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
@@ -50,7 +53,7 @@
         <!-- slušanje pucnjave: samo kad ga korisnik uključi; zvuk ostaje u memoriji -->
         <service android:name=".ListenService" android:exported="false" android:foregroundServiceType="microphone|location" />
         <!-- kliker na zaključanom mobitelu: tipke za glasnoću i slušalice, samo dok ga korisnik drži uključenim -->
-        <service android:name=".ClickerService" android:exported="false" android:foregroundServiceType="mediaPlayback" />
+        <service android:name=".ClickerService" android:exported="false" android:foregroundServiceType="mediaPlayback|connectedDevice" />
         <receiver android:name=".ActionReceiver" android:exported="false" />
         <receiver android:name=".UpdateReceiver" android:exported="false" />
         <receiver android:name=".BootReceiver" android:exported="true">

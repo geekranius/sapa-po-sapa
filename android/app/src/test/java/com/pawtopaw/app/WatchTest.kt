@@ -19,6 +19,12 @@ class WatchTest {
     @Test fun slowFirstMessageIsNotTheYardstick() {
         val g = WatchGate(); g.fresh("a", 1, 1000, 906_000); assertTrue(g.fresh("a", 2, 9000, 909_200)); assertFalse(g.fresh("a", 3, 12_000, 915_000))
     }
+    /* satovi se razilaze i do 100 ms na 1000 s: nakon dana otvorene aplikacije klik i dalje vrijedi, a zakašnjeli ne */
+    @Test fun clockDriftOverDays() {
+        val g = WatchGate(); var n = 0L; var t = 0L
+        repeat(48) { t += 1_800_000; assertTrue(g.fresh("a", ++n, t, 5_000_000 + t + t / 10_000)) }
+        assertFalse(g.fresh("a", ++n, t + 10_000, 5_000_000 + t + t / 10_000 + 10_000 + 2000))
+    }
     @Test fun repeatedMessageClicksOnce() {
         val g = WatchGate(); assertTrue(g.fresh("a", 1, 1000, 2000)); assertFalse(g.fresh("a", 1, 1000, 2010))
     }

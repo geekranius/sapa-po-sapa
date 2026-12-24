@@ -47,6 +47,12 @@ object Store {
     fun clickKey(c: Context, key: String) = ClickKeys.kind(noOn(c), sp(c).getString("clickKey_$key", null), key)
     fun setClickKey(c: Context, key: String, kind: String) = sp(c).edit().putString("clickKey_$key", kind).apply()
 
+    /* samo Garmin sat: tipke mobitela ne klikaju, a kliker ostaje uključen dok ga korisnik ne isključi (i nakon paljenja mobitela) */
+    fun watchOnly(c: Context) = sp(c).getBoolean("watchOnly", false)
+    fun setWatchOnly(c: Context, on: Boolean) = sp(c).edit().putBoolean("watchOnly", on).apply()
+    fun clickRun(c: Context) = sp(c).getBoolean("clickRun", false)
+    fun setClickRun(c: Context, on: Boolean) = sp(c).edit().putBoolean("clickRun", on).apply()
+
     /* glasnoća klikera (razina medija); −1 dok je korisnik ne postavi */
     fun clickVol(c: Context) = sp(c).getInt("clickVol", -1)
     fun setClickVol(c: Context, v: Int) = sp(c).edit().putInt("clickVol", v).apply()

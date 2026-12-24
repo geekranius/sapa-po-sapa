@@ -65,6 +65,10 @@
     <string name="clk_stop">Isključi kliker</string>
     <string name="clk_ready">Uključeno. Zaključaj mobitel i pritisni tipku za glasnoću.</string>
     <string name="clk_watch">Garmin sat: dok je kliker ovdje uključen, na satu otvori Paw to Paw Kliker. START je DA, DOWN je NE. Aplikaciju za sat preuzmi na stranici Kliker u Paw to Paw.</string>
+    <string name="clk_only">Samo sat</string>
+    <string name="clk_only_intro">Tipke za glasnoću i slušalice na mobitelu rade kao inače, a klika samo sat. Kliker ostaje uključen dok ga ovdje ne isključiš, i nakon ponovnog paljenja mobitela.</string>
+    <string name="clk_ready_watch">Uključeno. Klikaj satom.</string>
+    <string name="clk_on_watch">Klika tvoj Garmin sat</string>
     <string name="clk_watch_on">Garmin sat je povezan.</string>
     <string name="clk_sound">Zvuk: %1$s (dodirni za promjenu)</string>
     <string name="clk_sound_title">Zvuk klikera</string>
