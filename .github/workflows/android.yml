@@ -93,5 +93,5 @@ jobs:
         run: |
           gh release delete android-latest --yes --cleanup-tag || true
           gh release create android-latest PawToPaw.apk version.properties --prerelease --target "$GITHUB_SHA" \
-            --title "Paw to Paw Android (najnovije)" \
-            --notes "Prepoznavanje šetnje sa psom. Instalacija: preuzmi PawToPaw.apk na mobitelu i otvori ga (dopusti instalaciju iz preglednika). Build ${{ github.run_number }}."
+            --title "Paw to Paw Suputnik / Companion (Android, najnovije)" \
+            --notes "Dodatak za Android uz Paw to Paw: prepoznaje šetnje, sluša pucnjavu i klika tipkama za glasnoću. / The Android add-on for Paw to Paw. Instalacija: preuzmi PawToPaw.apk na mobitelu i otvori ga (dopusti instalaciju iz preglednika). Build ${{ github.run_number }}."

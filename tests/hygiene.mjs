@@ -45,7 +45,9 @@ async function run(lang) {
   /* kasni 3 dana → Danas nudi njegu */
   await pg.evaluate(() => { const r = [...CORE.S.recs.values()].find(x => x.c === "hyg"); CORE.save(Object.assign({}, r, { at: Date.now() - 17 * 864e5 })); history.back(); }); await pg.waitForTimeout(400); await pg.evaluate(() => { location.hash = "#danas"; }); await pg.waitForTimeout(400);
   ok(await pg.locator('#main [data-care="hnokti"]').count() === 1, `[${lang}] Danas pokazuje njegu koja kasni`);
-  await pg.click("#searchBtn"); await pg.fill("#gq", T("zubni kamenac", "tartar")); await pg.waitForTimeout(500); ok((await pg.locator("#main").innerText()).includes(T("Pranje zubi", "Brushing the teeth")), `[${lang}] opća pretraga nalazi pranje zubi`);
+  await pg.click("#searchBtn"); await pg.fill("#gq", T("zubni kamenac", "tartar")); /* čeka rezultat, a ne točno 500 ms: na opterećenom stroju iscrtavanje kasni */
+  const found = await pg.locator("#gRes", { hasText: T("Pranje zubi", "Brushing the teeth") }).waitFor().then(() => true, () => false);
+  ok(found, `[${lang}] opća pretraga nalazi pranje zubi` + (found ? "" : ` (${pg.url()}, polje „${await pg.inputValue("#gq", { timeout: 1000 }).catch(() => "nema")}”: ${(await pg.locator("#main").innerText()).slice(0, 200).replace(/\n/g, " | ")})`));
   await ctx.close();
 }
 /* svi 3D koraci na psima različite građe: ruka stvarno dođe do dlake */
