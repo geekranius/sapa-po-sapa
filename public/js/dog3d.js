@@ -317,6 +317,8 @@ export class Rig {
     this.resetPose(); this.mixer.stopAllAction(); this.actions = {}; this.cur = null;
     this.earQ = this.earOffsets(); this.earOn = false;
   }
+  /* prekini sve animacije; prvo makni pomak ušiju, inače bi se u mirnoj pozi poništio dvaput pa bi viseće uši stršale */
+  clear() { if (this.earOn) for (const [b, q] of this.earQ) b.quaternion.multiply(q.clone().invert()); this.earOn = false; this.mixer.stopAllAction(); this.actions = {}; this.cur = null; }
   action(name) { return this.actions[name] ||= this.mixer.clipAction(this.clips[name]); }
   play(pose, fade = .55) {
     const map = {stand: "Idle", walk: "Walk", run: "Gallop", sniff: "P_sniff", sit: "P_sit", down: "P_down", bow: "P_bow", paw: "P_paw", up: "P_up", jump: "P_jump", side: "P_side", eat: "Eating"};

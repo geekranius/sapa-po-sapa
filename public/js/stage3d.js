@@ -6,6 +6,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { clone as skClone } from "three/addons/utils/SkeletonUtils.js";
 import { Rig, loadModel, modelFor, stylize, aimBone, rotWorld } from "./dog3d.js";
 import { plan3, LABEL } from "./stage-plan.js";
+import { careProps, careFx, Coat, TOOLS, isSpot } from "./care-fx.js";
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0), X = V(1, 0, 0), PI = Math.PI;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mixN = (a, b, k) => a + (b - a) * k, ease = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
@@ -16,7 +17,7 @@ let assets = null;
 export const loadAssets = () => assets ||= Promise.all([new GLTFLoader().loadAsync("/models/trainer.glb"), new GLTFLoader().loadAsync("/models/props.glb")]).then(([t, p]) => {
   const props = {}; p.scene.children.slice().forEach(o => { o.traverse(m => { if (m.isMesh) m.material = stylize(m.material.clone()); }); props[o.name] = o; });
   { const pr = [[0, .05], [.24, .05], [.33, .02], [.36, -.05], [.33, -.06], [.3, -.01], [.22, .02], [0, .02]].map(a => new THREE.Vector2(...a)); const f = new THREE.Mesh(new THREE.LatheGeometry(pr, 40), stylize(new THREE.MeshStandardMaterial({color: CORAL, roughness: .55, side: THREE.DoubleSide}))); props.Frisbee = f; }
-  Object.assign(props, clickerProps());
+  Object.assign(props, clickerProps(), careProps(stylize));
   return {trainer: t, props};
 }).catch(e => { assets = null; throw e; });
 /* rekviziti vježbi s klikerom: jednostavni oblici, bez zasebnog modela */
@@ -75,7 +76,7 @@ class Person {
     B.Hips.position.copy(B.Hips.parent.worldToLocal(L(0, hipY, -c * .3))); B.Hips.updateMatrixWorld(true);
     /* kad ruka mora nisko ili daleko, osoba se prirodno nagne iz kukova */
     let need = 0; for (const [S, sg] of [["L", 1], ["R", -1]]) if (s[S] && s[S].g !== "rest") need = Math.max(need, L(sg * .4, hipY + 1.06, -c * .3).distanceTo(s[S].t) - 1.58);
-    const lean = c * 20 + Math.min(34, need * 62) + (s.lean || 0); rotWorld(B.Hips, right, lean * .35); rotWorld(B.Spine, right, lean * .45); rotWorld(B.Chest, right, lean * .4);
+    const lean = c * 20 + Math.min(s.reach || 34, need * 62) + (s.lean || 0); rotWorld(B.Hips, right, lean * .35); rotWorld(B.Spine, right, lean * .45); rotWorld(B.Chest, right, lean * .4);
     /* noge */ const knees = {};
     for (const [S, sg] of [["L", 1], ["R", -1]]) {
       const hip = B["Thigh" + S].getWorldPosition(V()); let fx = sg * (s.wide ? .62 : .2 + c * .08), fz = 0, fy = .22, heel = 0;
@@ -102,7 +103,7 @@ class Person {
       this.hand(S, h.g); const gr = V(...GRIP[MESH[h.g] || "cup"]); if (sg < 0) gr.x *= -1;   // desna šaka je zrcalna
       let q = null, W = h.t.clone();
       for (let i = 0; i < 6; i++) {
-        const el = this.elbow(sh, W, right, fwd, sg), fdir = W.clone().sub(el).normalize(); q = this.handQ(h.g, fdir, fwd, right, sg);
+        const el = this.elbow(sh, W, right, fwd, sg), fdir = W.clone().sub(el).normalize(); q = this.handQ(h.g, fdir, fwd, right, sg, h);
         W = h.t.clone().sub(gr.clone().applyQuaternion(q));
       }
       const el = this.elbow(sh, W, right, fwd, sg); aimBone(B["UpperArm" + S], el); aimBone(B["ForeArm" + S], W);
@@ -115,7 +116,7 @@ class Person {
     const pole = V(0, -1, 0).addScaledVector(right, sg * .22).addScaledVector(fwd, -.4); pole.addScaledVector(dir, -pole.dot(dir)).normalize();
     return sh.clone().addScaledVector(dir, a * cs).addScaledVector(pole, a * Math.sqrt(1 - cs * cs));
   }
-  handQ(g, f, fwd, right, sg) {   // prsti = Y, nadlanica = Z
+  handQ(g, f, fwd, right, sg, h = {}) {   // prsti = Y, nadlanica = Z
     let y = f.clone(), z = UP.clone();
     if (g === "target") { y = f.clone().addScaledVector(UP, -.55); z = fwd.clone().negate(); }   // dlan okrenut psu, prsti prema dolje
     else if (g === "palm") { y = UP.clone().addScaledVector(fwd, .12); z = fwd.clone().negate(); }
@@ -126,6 +127,7 @@ class Person {
     else if (g === "rest") z = right.clone().multiplyScalar(sg).addScaledVector(fwd, .25);
     else if (g === "point") y = f.clone();
     else if (g === "lure" || g === "feed") z = UP.clone().addScaledVector(right, sg * .5);
+    if (h.y) y = h.y.clone(); if (h.z) z = h.z.clone();   // njega: dlan prati dlaku, drška prolazi kroz šaku
     y.normalize();
     /* zapešće se savija samo koliko i kod čovjeka */
     const bend = f.angleTo(y), most = (BEND[g] || 32) / 57.3; if (bend > most) { const ax = f.clone().cross(y); if (ax.lengthSq() < 1e-6) ax.copy(right); y = f.clone().applyAxisAngle(ax.normalize(), most); }
@@ -196,7 +198,7 @@ export class Stage3D {
     if (!this.person) { this.person = new Person(A.trainer, PEOPLE[this.o.who || 0]); this.guest = new Person(A.trainer, GUEST); this.scene.add(this.person.root, this.guest.root); }
     const key = JSON.stringify(look);
     if (this.lookKey !== key) { if (this.rig) this.dogG.remove(this.rig.root); const L = window.DOG ? window.DOG.normLook({look}) : look; const g = await loadModel(modelFor(L)); if (this.dead) return this;
-      this.rig = new Rig(g, L); this.rig.root.scale.multiplyScalar(.79); shade(this.rig.root); (this.rig.hulls || []).forEach(h => { h.castShadow = false; }); if (!this.dogG) { this.dogG = new THREE.Group(); this.scene.add(this.dogG); } this.dogG.add(this.rig.root); this.lookKey = key; this.lookQ = null; }
+      this.rig = new Rig(g, L); this.rig.root.scale.multiplyScalar(.79); shade(this.rig.root); (this.rig.hulls || []).forEach(h => { h.castShadow = false; }); if (!this.dogG) { this.dogG = new THREE.Group(); this.scene.add(this.dogG); } this.dogG.add(this.rig.root); this.lookKey = key; this.lookQ = null; this.coat = null; }
     this.skill = skill; this.steps = plan3(skill, frames); this.i = -1; this.from = null; this.prev = null; this.camS = null;
     return this;
   }
@@ -212,7 +214,7 @@ export class Stage3D {
     this.prevAnchor = this.cur ? this.lastHand && this.lastHand.clone() : null; this.prevLure = !!(this.cur && this.cur.g === "lure" && this.cur.stand === d.stand); this.i = i; this.cur = d; this.t = 0; this.setEnv(d.env);
     if (d.dog2) this.loadDog2(); if (this.set) this.set.forEach(o => this.scene.remove(o)); this.set = d.props.map(p => { const o = this.prop(p.n, p.x || 0, p.y || 0, p.z || 0, p.r || 0, p.s || 1); if (p.tint) o.traverse(m => { if (m.isMesh) { m.material = m.material.clone(); m.material.color.set(p.tint); } }); o.userData.p = p; return o; });
     if (this.dog2) this.dog2.g.visible = !!d.dog2;
-    this.fx.clear(); this.fxMade = false; this.kick();
+    this.fx.clear(); this.fxMade = false; if (this.cfx) { this.scene.remove(this.cfx); this.cfx = null; } this.kick();
   }
   loadDog2() { return this.dog2P ||= this.makeDog2(); }
   async makeDog2() { const L = window.DOG.normLook({look: {build: "medium", c1: "#f3ece0", c2: "#3a3532", c3: "#ffffff", pattern: "pied", ears: "button", tail: "saber", acc: {collar: "#2f6fd6", tag: false}}}); const g = await loadModel("shiba"); if (this.dead) return; const rig = new Rig(g, L), G = new THREE.Group(); rig.root.scale.multiplyScalar(.74); shade(rig.root); G.add(rig.root); this.scene.add(G); this.dog2 = {rig, g: G}; G.visible = !!(this.cur && this.cur.dog2); this.kick(); }
@@ -231,68 +233,97 @@ export class Stage3D {
     switch (d.at) {
       case "nose": return A(p.nose, .2, 0); case "touch": return A(p.nose, .05, .02); case "mouth": return A(p.mouth, .1, -.02); case "mouthball": return A(p.mouth, .25, 0);
       case "up": return A(p.top, .1, .42); case "low": return A(p.nose, .28, -.55); case "floor": return V(p.nose.x + f.x * .25, .1, p.nose.z + f.z * .25); case "floorahead": return V(p.nose.x + f.x * .75, .12, p.nose.z + f.z * .75);
-      case "chin": return A(p.mouth, .02, -.2); case "stick": return A(p.nose, 1.02, .5); case "stickhigh": return A(p.nose, .92, .68); case "thumb": return A(p.nose, .95, .75); case "chestfront": return A(p.neck, .32, -.42); case "shoulder": return A(p.neck, -.35, .06, .3); case "back": return A(p.body, -.1, .42, .05); case "ear": return A(p.head, -.02, .12, .27); case "teeth": return A(p.mouth, .02, .03, .14); case "paw": return p.paw.clone().add(V(0, .16, 0)).addScaledVector(f, .12);
+      case "chin": return A(p.mouth, .02, -.2); case "stick": return A(p.nose, 1.02, .5); case "stickhigh": return A(p.nose, .92, .68); case "thumb": return A(p.nose, .95, .75); case "chestfront": return A(p.neck, .32, -.42); case "shoulder": return A(p.neck, -.35, .06, .3); case "back": return A(p.body, -.1, .42, .05); case "ear": return A(p.head, -.02, .12, .27); case "teeth": return A(p.mouth, .02, .03, .14); case "none": return null; case "paw": return p.paw.clone().add(V(0, .16, 0)).addScaledVector(f, .12);
       case "tug": return A(p.mouth, .85, -.1); case "drag": return V(p.nose.x + f.x * 1.3, .9, p.nose.z + f.z * 1.3); case "collar": return A(p.neck, 0, .2, .1);
       default: return null;
     }
+  }
+  /* njega: točka na dlaci, potez ruke i položaj šake; {p, n} = dodir, path = cijeli potez */
+  care(d, p, t) {
+    if (!d.care || !isSpot(d.at)) return null; const D = this.dogG, m = d.side || -1;
+    if (!this.coat) {   // točke se biraju jednom, u stojećoj pozi bez okreta
+      const c = this.coat = new Coat(this.rig), pose = this.pose, back = (this.lookQ || []); back.forEach(([b, q]) => b.quaternion.multiply(q.clone().invert())); this.rig.clear(); this.rig.play("stand", 0); this.rig.update(.01); D.updateMatrixWorld(true); c.bind();
+      this.rig.clear(); this.rig.play(pose, 0); this.rig.update(.01); this.lookQ = null; D.updateMatrixWorld(true); this.gaze(d, .01);
+    }
+    this.coat.update(); const N = d.stroke ? 7 : 1, path = []; for (let i = 0; i < N; i++) path.push(this.coat.at(this.coat.find(d.at, m, d.stroke && i ? V(...d.stroke).multiplyScalar(i / (N - 1)) : null), D.quaternion));
+    if (N > 1) for (let i = 1; i < N - 1; i++) { path[i].p.lerp(path[i - 1].p.clone().lerp(path[i + 1].p, .5), .5); path[i].n.add(path[i - 1].n).add(path[i + 1].n).normalize(); }
+    const sp = d.fxAt && this.coat.at(this.coat.find(d.fxAt, m), D.quaternion), T = d.beat || 2.1, u = ((t + T * .162) % T) / T, go = d.stroke ? (u < .68 ? ease(u / .68) : 1 - ease((u - .68) / .32)) : 0, lift = d.stroke && u > .68 ? Math.sin((u - .68) / .32 * PI) * .14 : 0, x = go * (N - 1), i = Math.min(N - 2, Math.floor(x));
+    const a = N > 1 ? {p: path[i].p.clone().lerp(path[i + 1].p, x - i), n: path[i].n.clone().lerp(path[i + 1].n, x - i).normalize()} : path[0]; return {p: a.p, n: a.n, base: path[Math.floor((N - 1) / 2)].p, path, lift, spot: sp, head: p.head, tool: a.p};
+  }
+  /* šaka i alat na točki: vraća cilj ruke i okret alata */
+  careHand(d, c, s, act) {
+    const T = d.tool ? TOOLS[d.tool] || {reach: .25, out: .5, gap: .02} : {reach: 0, gap: .02, g: d.g}, sh = V(s.x, 3.0 - s.c * 1.25, s.z), n = c.n.clone(), to = sh.clone().sub(c.p).normalize();
+    if (n.dot(to) < 0) n.addScaledVector(to, .35 - n.dot(to)).normalize();   // nikad kroz tijelo
+    const tan = to.clone().addScaledVector(n, -to.dot(n)); if (tan.lengthSq() < .02) tan.copy(UP).addScaledVector(n, -UP.dot(n)); tan.normalize(); const at = c.p.clone().addScaledVector(n, T.gap + c.lift);
+    if (!T.reach) { const g = T.g === "tool" ? "feed" : T.g || d.g; c.tool = at; c.q = new THREE.Quaternion().setFromUnitVectors(UP, n); const hand = at.clone().addScaledVector(n, T.under || 0); return g === "touch" ? {t: hand, g, z: n, y: tan.clone().negate()} : g === "cup" ? {t: hand, g} : {t: hand, g, y: tan.clone().negate().addScaledVector(n, -.7), z: n}; }
+    const H = d.grip ? V(...d.grip).normalize() : tan.clone().addScaledVector(n, T.out).addScaledVector(UP, .12).normalize(), up = n.clone().addScaledVector(H, -n.dot(H)).normalize(); if (d.twist) up.applyAxisAngle(H, Math.min(this.t % 5, 3) * 2.1);
+    const lift = d.twist ? clamp((this.t % 5 - 3) / .9, 0, 1) * .28 : 0; if (lift) at.addScaledVector(n, lift);
+    c.tool = at; c.q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(up.clone().cross(H), up, H)); return {t: at.clone().addScaledVector(H, T.reach), g: "tool", z: H};
   }
   /* osoba: položaj iz načina stajanja (stand) i cilja ruke */
   stance(d, p, a) {
     const f = p.fwd, s = {x: 0, z: 0, yaw: 0, c: 0, vis: 1, wide: 0};
     if (d.stand === "gone") return Object.assign(s, {x: 1.6, z: 5.2, yaw: 0, vis: 0});
-    if (Array.isArray(d.stand)) return Object.assign(s, {x: d.stand[0], z: d.stand[1], yaw: d.stand[2], c: d.crouch || 0});
+    if (Array.isArray(d.stand)) return Object.assign(s, {x: d.stand[0], z: d.stand[1], yaw: d.stand[2], c: d.crouch ?? (d.care && a && a.y < 1.08 ? .8 : 0)});
     if (d.stand === "side") return Object.assign(s, {x: 1.12, z: .12, yaw: 0, c: d.crouch || 0});
     if (d.stand === "over") return Object.assign(s, {x: 0, z: -.18, yaw: 0, wide: 1});
-    const far = d.stand === "far", base = far ? 3.1 : 1.35; let c = d.crouch ?? (a && !far ? clamp((1.72 - a.y) / 1.2, 0, 1) : 0);
+    const far = d.stand === "far", base = far ? 3.1 : 1.35; let c = (d.care && a && a.y < 1.3 ? null : d.crouch) ?? (a && !far ? clamp((1.72 - a.y) / 1.2, 0, 1) : 0);
     const t = a && !far ? a.clone().addScaledVector(f, 1.16 + c * .16) : p.nose.clone().addScaledVector(f, base);
     c = c < .38 ? 0 : Math.max(c, .74);   // ili stoji i nagne se, ili klekne: bez polučučnja
-    return Object.assign(s, {x: t.x + .12 * f.z, z: t.z, yaw: Math.atan2(-f.x, -f.z), c});
+    const off = d.care && a && !far && /^(cheek|ear|earup|earbase|neckside|collar|backteeth)$/.test(d.at) ? -.5 : .12;   // uz bok glave, da ruka ne prolazi kroz njušku
+    return Object.assign(s, {x: t.x + off * f.z, z: t.z, yaw: Math.atan2(-f.x, -f.z) - (off < 0 ? .22 : 0), c});
   }
   update(dt) {
     const d = this.cur; if (!d || !this.rig) return; this.t += dt; const t = this.t, k = this.from ? ease(clamp(t / .8, 0, 1)) : 1; this.used = new Set();
     /* pas */
     const g = this.dogAt(d, t), fr = this.from; if (g.pose !== this.pose) { this.pose = g.pose; this.rig.play(g.pose, this.reduce || !fr ? 0 : .4); }
-    const still = !d.move || t < (d.move.wait ?? .35); const kk = still ? k : 1; const D = this.dogG;
+    const still = !d.move || t < (d.move.wait ?? .35); const kk = still ? k : 1; const D = this.dogG; D.scale.setScalar(d.pup ? .62 : 1);
     D.position.set(fr ? mixN(fr.dx, g.x, kk) : g.x, g.y, fr ? mixN(fr.dz, g.z, kk) : g.z); const dy = fr ? Math.atan2(Math.sin(g.yaw - fr.dyaw), Math.cos(g.yaw - fr.dyaw)) : 0; D.rotation.y = fr && still ? fr.dyaw + dy * kk : g.yaw;
     if (this.lookQ) for (const [b, q] of this.lookQ) b.quaternion.multiply(q.clone().invert());
     this.rig.update(dt * (g.pose === "run" ? 1.25 : 1)); D.rotation.order = "YXZ"; D.rotation.x = d.tilt || 0; D.updateMatrixWorld(true); this.gaze(d, dt);
+    if (d.earUp) for (const [b, q] of this.rig.earQ) if (/^Ear\d?R/.test(b.name.replace(/\./g, ""))) { const q1 = q.clone().invert(); b.quaternion.multiply(q1); this.lookQ.push([b, q1]); }   // podignuta uška, da se vidi unutrašnjost
+    if (d.shake) { const h = this.rig.bones.Head, q0 = h.quaternion.clone(); rotWorld(h, V(0, 0, 1).applyQuaternion(D.quaternion), Math.sin(t * 17) * 24); this.lookQ.push([h, q0.invert().multiply(h.quaternion)]); }
     const p = this.pts();
     /* okoliš se pomiče dok hodaju u mjestu */
     const E = ENV[this.env], walking = d.pose === "walk" && !d.move && E.move; if (walking) { this.scroll += dt * 1.55; (this.envs[this.env].userData.loop || []).forEach(o => { let z = o.userData.z0 - this.scroll; z = ((z + SPAN / 2) % SPAN + SPAN) % SPAN - SPAN / 2; o.position.z = z; }); this.envs[this.env].children.forEach(m => { const mp = m.material && m.material.map; if (mp) mp.offset.y = this.scroll / (m.geometry.parameters.height / mp.repeat.y); }); }
     this.set.forEach(o => { const q = o.userData.p; if (q.scroll && walking) o.position.z = (q.z || 0) - t * 1.55; if (q.swing) o.rotation.z = Math.sin(t * 7) * .22 * Math.exp(-((t % 3)) * 1.2); });
     /* osoba i ruka */
-    const a = this.anchor(d, p), st = this.stance(d, p, a), last = this.last || {}, moved = fr ? Math.hypot(st.x - fr.x, st.z - fr.z) : 0;
+    const C = this.C = this.care(d, p, t), a = C ? C.base.clone() : this.anchor(d, p), st = this.stance(d, p, a), last = this.last || {}, moved = fr ? Math.hypot(st.x - fr.x, st.z - fr.z) : 0;
     const s = fr ? {x: mixN(fr.x, st.x, k), z: mixN(fr.z, st.z, k), yaw: fr.yaw + Math.atan2(Math.sin(st.yaw - fr.yaw), Math.cos(st.yaw - fr.yaw)) * k, c: mixN(fr.c, st.c, k), vis: st.vis, wide: st.wide} : st;
     s.stride = d.strideP; if (d.turn) s.yaw += PI * k;
     const pr = d.person === "guest" ? this.guest : this.person, other = pr === this.guest ? this.person : this.guest;
     const showMain = s.vis > .5 || k < 1; pr.root.visible = showMain; other.root.visible = !!d.other;
     const walkP = walking && d.stand === "side" ? t * 5.2 : moved > .5 && k < 1 ? t * 9 : d.walkPerson ? t * 5.2 : null;
-    const act = d.stand === "side" ? "R" : "L", oth = act === "R" ? "L" : "R"; let hand = a, G = d.g;
+    const act = d.stand === "side" ? "R" : "L", oth = act === "R" ? "L" : "R"; let hand = a, G = d.g, ch = null; if (C) { ch = this.careHand(d, C, s, act); hand = ch.t; G = ch.g; }
     if (d.stand === "over" && a) hand = a;
     if (hand && fr && fr.hand) { hand = fr.hand.clone().lerp(hand, k); hand.y += Math.sin(k * PI) * .12; }
     if (d.rope === "tug" && hand && k >= 1) hand.add(V(0, Math.sin(t * 8) * .04, Math.sin(t * 11) * .08));
     if (d.wave && hand) hand.y += Math.sin(t * 3) * .1; if (d.rub && hand) hand.add(p.fwd.clone().multiplyScalar(Math.sin(t * 3.4) * d.rub));
-    const S = Object.assign({}, s, {walk: walkP, gaze: d.lookAt ? V(...d.lookAt) : p.head});
+    const S = Object.assign({}, s, {reach: C ? 54 : 0, walk: walkP, gaze: d.lookAt ? V(...d.lookAt) : p.head});
     const side = (x, y, z) => V(s.x, 0, s.z).add(V(x, y, z).applyAxisAngle(UP, s.yaw));
-    if (hand) { const h = k < .45 && fr && fr.g ? fr.g : G; S[act] = {t: hand, g: h === "palm" ? "target" : h}; }
+    if (hand) { const h = k < .45 && fr && fr.g ? fr.g : G; S[act] = {t: hand, g: h === "palm" ? "target" : h}; if (ch && k >= .45) { S[act].z = ch.z; S[act].y = ch.y; } }
     else if (d.leash) S[act] = {t: side(act === "R" ? -.36 : .42, d.leash === "taut" ? 2.15 : 1.86, d.leash === "taut" ? .95 : .42), g: "grip"};
     else if (G === "palm") S[act] = {t: side(act === "R" ? -.42 : .42, 2.98, .92), g: "palm"};
     else if (G === "point") S[act] = {t: d.point ? pointFrom(side(0, 2.9, 0), V(...d.point)) : side(act === "R" ? -.5 : .5, 2.3, 1), g: "point"};
     else if (G === "open") S[act] = {t: side(act === "R" ? -.75 : .75, 2.5, .7), g: "open"}; else if (G === "toss") S[act] = {t: side(act === "R" ? -.5 : .5, 2.2 + Math.sin(clamp(t * 3, 0, PI)) * .9, 1), g: "toss"};
     else if (G === "ball") S[act] = {t: side(act === "R" ? -.5 : .5, 2, .6), g: "ball"}; else if (d.g === "tool" && !hand) S[act] = {t: side(act === "R" ? -.45 : .45, 2, .6), g: "tool"};
     if (d.off) S[oth] = {t: side(oth === "R" ? -.42 : .42, 2.05 - (s.c || 0) * .95, .5), g: "grip"};
+    if (C && d.hold !== null && !d.off && k > .3) {   // druga ruka pridržava šapu ili bradu
+      const w = d.hold || (/^(paw|dewclaw)$/.test(d.at) && d.g !== "cup" ? "pawunder" : 0); if (w) { const q = this.coat.at(this.coat.find(w, d.side || -1), D.quaternion); S[oth] = {t: q.p.addScaledVector(UP, -.05).addScaledVector(p.fwd, w === "pawunder" ? -.13 : 0), g: "cup"}; }
+    }
     if (showMain) pr.pose(S);
     if (d.other) { const o = d.other; other.pose({x: o[0] + (o[4] ? 0 : 0), z: o[1], yaw: o[2], c: 0, walk: d.otherWalk ? t * 5.2 : null, gaze: p.head}); }
     if (this.dog2 && d.dog2) { const q = d.dog2, po = q[3] || "stand"; this.dog2.g.position.set(q[0], 0, q[1]); this.dog2.g.rotation.y = q[2]; if (this.dog2.pose !== po) { this.dog2.pose = po; this.dog2.rig.play(po, .3); } this.dog2.rig.update(dt); }
     this.objects(d, p, pr, act, oth, t, k, hand); this.last = {x: s.x, z: s.z, yaw: st.yaw, c: s.c, hand: hand || (S[act] && S[act].t.clone()) || null, g: G, dx: D.position.x, dz: D.position.z, dyaw: D.rotation.y}; this.lastHand = this.last.hand; this.p = p; this.S = s; this.pr = pr;
     for (const n in this.pool) this.pool[n].visible = this.used.has(n);
     if (!this.fxMade && k >= 1) { this.fxMade = true; this.arrows(d, p); } this.fx.children.forEach(m => m.userData.tick && m.userData.tick(t));
+    if (d.fx && d.care) { if (!this.cfx) { this.cfx = careFx(this, d); this.scene.add(this.cfx); } if (this.cfx.userData.run) this.cfx.userData.run(t, this.C ? this.C.spot ? Object.assign({}, this.C, this.C.spot) : this.C : {p: p.head, n: UP, head: p.head, tool: p.head, path: [{p: p.head, n: UP}]}); this.cfx.visible = k > .9; }
     this.frame(d, p, s, dt);
   }
   /* pas pogledom prati ruku ili lice osobe */
   gaze(d, dt) {
-    const B = this.rig.bones, on = !["sniff", "run", "side", "eat"].includes(this.pose) && d.look !== "none", h = B.Head.getWorldPosition(V()); let y = 0, x = 0;
-    if (on) { const T = d.look ? V(...d.look) : this.lastHand && this.cur.at !== "none" && this.cur.g !== "rest" && !NEAR.has(this.cur.at) ? this.lastHand : this.last ? V(this.last.x, NEAR.has(this.cur.at) ? h.y + .35 : 3.75 - this.last.c * 1.2, this.last.z) : null;   // ruka uz njušku prati glavu, pa pas tada gleda ravno prema osobi
+    const B = this.rig.bones, on = !["sniff", "run", "side", "eat"].includes(this.pose) && d.look !== "none", h = B.Head.getWorldPosition(V()); const near = NEAR.has(this.cur.at) || (d.care && isSpot(d.at)); let y = 0, x = 0;
+    if (on) { const T = d.look ? V(...d.look) : this.lastHand && this.cur.at !== "none" && this.cur.g !== "rest" && !near ? this.lastHand : this.last ? V(this.last.x, near ? h.y + .35 : 3.75 - this.last.c * 1.2, this.last.z) : null;   // ruka uz njušku prati glavu, pa pas tada gleda ravno prema osobi
       if (T) { const v = T.clone().sub(h).applyAxisAngle(UP, -this.dogG.rotation.y); y = clamp(Math.atan2(v.x, v.z) * 57.3, -58, 58); x = clamp(-Math.atan2(v.y, Math.hypot(v.x, v.z)) * 57.3 * .55, -30, 26); } }
     this.gy = mixN(this.gy ?? y, y, this.reduce ? 1 : Math.min(1, dt * 7)); this.gx = mixN(this.gx ?? x, x, this.reduce ? 1 : Math.min(1, dt * 7));
     const ax = X.clone().applyAxisAngle(UP, this.dogG.rotation.y), out = []; for (const [b, w] of [[B.Neck1, .45], [B.Head, .55]]) { const q0 = b.quaternion.clone(); rotWorld(b, UP, this.gy * w); rotWorld(b, ax, this.gx * w); out.push([b, q0.invert().multiply(b.quaternion)]); } this.lookQ = out;
@@ -307,7 +338,7 @@ export class Stage3D {
     const BALL = d.obj || "Ball", bs = d.objS || 1;
     if (d.ball === "mouth") put(BALL, p.mouth.clone().addScaledVector(p.fwd, .06).add(V(0, -.02, 0)), this.dogG.quaternion, bs); else if (d.ball === "hand" && grip) put(BALL, grip.clone().add(V(0, .1, 0)), null, bs); else if (d.ball === "cup" && grip) put(BALL, grip.clone().add(V(0, .1, 0)), null, bs);
     else if (d.ball === "ground") put(BALL, V(p.nose.x + p.fwd.x * .22, .15, p.nose.z + p.fwd.z * .22), null, bs); else if (Array.isArray(d.ball)) put(BALL, V(...d.ball), null, bs); else if (d.ball === "thrown" && grip) { const u = clamp((t - .25) / 1.1, 0, 1), v = grip.clone().lerp(V(-.2, .15, 5.2), u); v.y += Math.sin(u * PI) * 1.5; put(BALL, v, null, bs); }
-    if (d.tool && grip) { const o = put(d.tool, pr.grip[act], q); if (d.tool === "Stick") o.quaternion.setFromUnitVectors(UP, p.nose.clone().addScaledVector(p.fwd, .12).sub(grip).normalize()); if (d.tool === "Thumb") { o.rotation.set(0, 0, 0); o.traverse(m => { if (m.isMesh && pr.m.Skin) m.material = pr.m.Skin[0]; }); } if (d.tool === "Muzzle") { o.quaternion.copy(this.dogG.quaternion).multiply(new THREE.Quaternion().setFromAxisAngle(X, 0)); o.position.addScaledVector(p.fwd, -.12); } }
+    if (d.tool && grip && this.C) { const c = this.C, r = (TOOLS[d.tool] || {}).reach || 0; put(d.tool, r ? pr.grip[act] : hand && k >= 1 ? c.tool.clone().add(pr.grip[act]).sub(hand) : pr.grip[act], c.q); } else if (d.tool && grip) { const o = put(d.tool, pr.grip[act], q); if (d.tool === "Stick") o.quaternion.setFromUnitVectors(UP, p.nose.clone().addScaledVector(p.fwd, .12).sub(grip).normalize()); if (d.tool === "Thumb") { o.rotation.set(0, 0, 0); o.traverse(m => { if (m.isMesh && pr.m.Skin) m.material = pr.m.Skin[0]; }); } if (d.tool === "Muzzle") { o.quaternion.copy(this.dogG.quaternion).multiply(new THREE.Quaternion().setFromAxisAngle(X, 0)); o.position.addScaledVector(p.fwd, -.12); } }
     if (d.off && d.off !== true && pr.grip) put(d.off, pr.grip[oth], pr["q" + oth]);
     if (d.muzzle) { const o = this.held("Muzzle"), h = this.rig.bones.Head; const a = p.head.clone().lerp(p.mouth, .35); o.position.copy(a); o.quaternion.setFromUnitVectors(V(0, 0, 1), p.nose.clone().sub(p.head).normalize()); o.scale.setScalar(1.12); }
     if (d.bell) { const o = put("Bell", V(...d.bell)); o.rotation.z = Math.sin(t * 9) * .3 * Math.max(0, 1 - ((t - .8) % 2.6 + 2.6) % 2.6); }
@@ -335,13 +366,14 @@ export class Stage3D {
     const pts = [], add = (x, y, z) => pts.push(V(x, y, z)), D = this.dogG.position; const f = p.fwd;
     if (!d.move || !d.move.wide) add(D.x - f.x * 1.25, .05, D.z - f.z * 1.25); add(p.top.x, p.top.y + .25, p.top.z); add(p.nose.x, 0, p.nose.z);
     if (this.pr && this.pr.root.visible) { const h = this.pr.b.Head.getWorldPosition(V()); add(h.x, h.y + .78, h.z); add(s.x + .5, 0, s.z + .45); add(s.x + .5, 0, s.z - .4); }
-    else add(p.nose.x, 3.1, p.nose.z + .8); (d.fit || []).forEach(q => add(...q)); const box = new THREE.Box3().setFromPoints(pts), c = box.getCenter(V());
+    else add(p.nose.x, 3.1, p.nose.z + .8); (d.fit || []).forEach(q => add(...q)); if (d.close) { const c = this.closeAt(d, p), r = d.close[1] * (d.pup ? .7 : 1) * .62; pts.length = 0; for (const [x, y, z] of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]) add(c.x + x * r * .4, c.y + y * r, c.z + z * r); } const box = new THREE.Box3().setFromPoints(pts), c = box.getCenter(V());
     const yaw = (d.camYaw ?? (d.stand === "side" ? -64 : -92)) + this.yaw, pit = clamp((d.camPitch ?? (d.stand === "side" ? 16 : 11)) + this.pitch, 3, 55), dir = V(Math.sin(yaw * PI / 180) * Math.cos(pit * PI / 180), Math.sin(pit * PI / 180), Math.cos(yaw * PI / 180) * Math.cos(pit * PI / 180));
     const rt = UP.clone().cross(dir).normalize(), up = dir.clone().cross(rt), th = Math.tan(this.cam.fov * PI / 360), asp = this.cam.aspect; let x0 = 9, x1 = -9, y0 = 9, y1 = -9, near = 0; for (const q of pts) { const v = q.clone().sub(c), a = v.dot(rt), b = v.dot(up); x0 = Math.min(x0, a); x1 = Math.max(x1, a); y0 = Math.min(y0, b); y1 = Math.max(y1, b); near = Math.max(near, v.dot(dir)); }
     const pad = this.o.pad ?? 1.1, dist = Math.max((x1 - x0) / 2 / asp, (y1 - y0) / 2) * pad / th + near * .6, tg = c.clone().addScaledVector(rt, (x0 + x1) / 2).addScaledVector(up, (y0 + y1) / 2 + (y1 - y0) * (d.say ? .05 : 0)), S = this.camS;
     const want = {t: tg, d: dist / this.zoom, dir}; if (!S || this.reduce) this.camS = want; else { const m = Math.min(1, dt * 3.2); S.t.lerp(tg, m); S.d = mixN(S.d, want.d, m); S.dir.lerp(dir, Math.min(1, dt * 9)).normalize(); }
     this.cam.position.copy(this.camS.t).addScaledVector(this.camS.dir, this.camS.d); this.cam.lookAt(this.camS.t); this.sun.target.position.set(0, 0, c.z); this.sun.position.set(-4.5, 8.5, c.z + 1.2); this.cam.updateMatrixWorld(true);
   }
+  closeAt(d, p) { const c = this.C && this.C.base, k = d.close[0]; return k === "mid" ? V(0, 1.32, .16) : k === "muzzle" ? p.mouth.clone().lerp(p.head, .25) : k === "eye" || k === "ear" ? p.head.clone().lerp(p.nose, .3).add(V(0, k === "ear" ? .14 : 0, 0)) : k === "paw" ? p.paw.clone().addScaledVector(p.fwd, .12) : (c || p.neck).clone().add(V(0, k === "body" ? .5 : 0, 0)); }
   render() { this.renderer.render(this.scene, this.cam); }
   size(w, h, pr) { this.renderer.setPixelRatio(pr); this.renderer.setSize(w, h, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); }
   resize() { const r = this.host.getBoundingClientRect(); if (!r.width || !r.height) return; const pr = Math.min(window.devicePixelRatio || 1, 2); this.size(r.width, r.height, pr); this.over.width = r.width * pr; this.over.height = r.height * pr; this.camS = null; this.kick(); }
@@ -377,7 +409,8 @@ export class Stage3D {
   marks(d) {
     const m = [], g = this.lastHand, P = this.pr; if (d.mk) d.mk.forEach(([k, v]) => m.push([k, v === "hand" ? g || V() : v === "dog" ? this.p.body : v === "neck" ? this.p.neck : V(...v)]));
     const gr = P.root.visible && P.grip ? P.grip[d.stand === "side" ? "R" : "L"] : null;
-    if (gr) { if ((d.g === "lure" || (d.g === "feed" && d.treat === "feed" && this.t < 1.5))) m.push(["treat", gr.clone().add(V(0, .12, 0))]); else if (d.g === "palm") m.push(["palm", gr.clone().add(V(0, .1, 0))]); else if (d.g === "fist" && !d.tool) m.push(["fist", gr]); else if (d.g === "cup" && !d.ball) m.push(["cup", gr]); if (d.tool) m.push([d.tool, gr]); }
+    if (gr) { if ((d.g === "lure" || (d.g === "feed" && d.treat === "feed" && this.t < 1.5))) m.push(["treat", gr.clone().add(V(0, .12, 0))]); else if (d.g === "palm") m.push(["palm", gr.clone().add(V(0, .1, 0))]); else if (d.g === "fist" && !d.tool) m.push(["fist", gr]); else if (d.g === "cup" && !d.ball && (!d.care || d.at === "chin")) m.push(["cup", gr]); if (d.tool) m.push([d.tool, gr]); }
+    if (this.C && !d.tool && d.at !== "chin") m.push(["@" + d.at, this.C.p.clone()]);
     if (d.off === "Clicker" && P.root.visible && P.grip) m.push(["Clicker", P.grip[d.stand === "side" ? "L" : "R"]]);
     if (d.leash && gr) m.push([d.leash === "taut" ? "taut" : d.leash === "long" ? "long" : "loose", this.p.neck.clone().add(V(0, .12, 0)).lerp(gr, .5).add(V(0, d.leash === "taut" ? 0 : d.leash === "long" ? -.9 : -.2, 0))]);
     this.set.forEach(o => { const p = o.userData.p; if (p.k !== 0 && !m.some(q => q[0] === (p.k || p.n))) m.push([p.k || p.n, o.localToWorld(V(...(p.kp || [0, .3, 0])))]); });
@@ -391,7 +424,7 @@ export class Stage3D {
   kick() { if (this.o.offscreen || this.dead) return; if (this.reduce) { if (this.cur && this.rig) { this.settle(); this.draw(); } } else this.loop(); }
   loop() { if (this.raf || this.dead || this.reduce || this.o.offscreen) return; let last = performance.now(); const f = now => { this.raf = 0; if (this.dead) return; if (!this.host.isConnected) return this.stop(); if (!this.visible || document.hidden) return; if (now - last > 30) { const dt = Math.min(.06, (now - last) / 1000) * this.speed; last = now; if (this.cur && this.rig) { this.update(dt); this.draw(); } } this.raf = requestAnimationFrame(f); }; this.raf = requestAnimationFrame(f); }
   draw() { this.render(); const c = this.over.getContext("2d"); c.clearRect(0, 0, this.over.width, this.over.height); this.paint(c, this.over.width, this.over.height); }
-  settle(T = 2.6) { const r = this.reduce; this.reduce = true; this.from = null; this.camS = null; this.gy = this.gx = undefined; this.pose = null; this.lookQ && this.lookQ.forEach(([b, q]) => b.quaternion.multiply(q.clone().invert())); this.lookQ = null; this.rig.mixer.stopAllAction(); this.rig.actions = {}; this.rig.cur = null; const d = this.cur; this.t = 0; const st = d.settle ?? (d.move ? Math.max(.5, (d.move.wait ?? .35) + (d.move.dur || 1.9) * .62) : d.treat === "feed" ? 1.3 : d.treat === "toss" ? .85 : d.ball === "thrown" ? .75 : T); this.update(.01); this.update(st - .02); this.update(.01); this.camS = null; this.update(.001); this.reduce = r; }
+  settle(T = 2.6) { const r = this.reduce; this.reduce = true; this.from = null; this.camS = null; this.gy = this.gx = undefined; this.pose = null; this.lookQ && this.lookQ.forEach(([b, q]) => b.quaternion.multiply(q.clone().invert())); this.lookQ = null; this.rig.clear(); const d = this.cur; this.t = 0; const st = d.settle ?? (d.move ? Math.max(.5, (d.move.wait ?? .35) + (d.move.dur || 1.9) * .62) : d.treat === "feed" ? 1.3 : d.treat === "toss" ? .85 : d.ball === "thrown" ? .75 : T); this.update(.01); this.update(st - .02); this.update(.01); this.camS = null; this.update(.001); this.reduce = r; }
   setLabels(on) { this.labels = on; if (this.reduce) this.kick(); } setSpeed(s) { this.speed = s; } setWho(i) { if (this.person) { this.person.style(PEOPLE[i % PEOPLE.length]); this.kick(); } }
   drag() {
     const el = this.host; let p = null; el.style.touchAction = "pan-y";
@@ -403,6 +436,8 @@ export class Stage3D {
     this.size(w, h, 1); if (i > 0 && this.steps[i].g === "lure" && this.steps[i - 1].g === "lure") { this.show(i - 1); this.settle(); } else this.cur = null; this.show(i); if (this.cur.dog2 && !this.dog2) await this.loadDog2(); if (this.cur.dog2) this.dog2.g.visible = true; this.settle(); this.render();
     const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d"); g.drawImage(this.renderer.domElement, 0, 0, w, h); this.paint(g, w, h, o); return c;
   }
+  /* karta tijela: slika psa bez osobe i mjesta točaka (0–1) na slici */
+  async bodyMap(w, h, keys) { const c = await this.still(0, w, h, {thumb: true}), d = this.cur, D = this.dogG, pts = {}; d.at = keys[0]; this.care(d, this.pts(), 0); this.coat.update(); for (const k of keys) pts[k] = this.proj(this.coat.at(this.coat.find(k, -1), D.quaternion).p); return {c, pts}; }
   drawTo(ctx, x, y, w, h, dt) { this.update(dt); this.render(); ctx.drawImage(this.renderer.domElement, x, y, w, h); ctx.save(); ctx.translate(x, y); this.paint(ctx, w, h); ctx.restore(); }
   stop() { if (this.dead) return; this.dead = true; cancelAnimationFrame(this.raf); this.ro && this.ro.disconnect(); this.io && this.io.disconnect(); LIVE.delete(this); try { this.renderer.dispose(); this.renderer.forceContextLoss(); } catch (e) {} }
 }
@@ -414,6 +449,13 @@ if (typeof window !== "undefined") window.stopStages = stopStages;
 
 /* ---------- slike koraka (kartice i slikovnica): jedan skriveni prikazivač i red čekanja ---------- */
 let shot = null, queue = Promise.resolve(); const shots = new Map();
+const maps = new Map();
+export function bodyMap(look, keys, w = 720, h = 470) {
+  const key = JSON.stringify([look, w, h]); if (maps.has(key)) return maps.get(key);
+  const skill = {id: "hmapa", name: "", pose: "stand", prop: ""}, frames = [["stand", "", "none", "", ""]];
+  const p = queue = queue.then(async () => { if (!shot) { shot = new Stage3D(null, {skill, frames, look, offscreen: true, still: true}); await shot.ready; } else await shot.load(skill, frames, look); const m = await shot.bodyMap(w, h, keys); return {src: m.c.toDataURL("image/webp", .9), pts: m.pts}; }).catch(e => { console.warn("karta tijela", e); maps.delete(key); return null; });
+  maps.set(key, p); return p;
+}
 export function stepShot(skill, frames, look, i, w = 360, h = 240, thumb = true, who = 0) {
   const key = JSON.stringify([skill.id, i, w, h, thumb, who, look]); if (shots.has(key)) return shots.get(key);
   const p = queue = queue.then(async () => {
