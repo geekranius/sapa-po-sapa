@@ -26,4 +26,9 @@ class ClickGateTest {
     @Test fun missedReleaseDoesNotBlock() {
         val g = ClickGate(); g.press(1, 0); g.press(0, 50); assertTrue(g.press(1, 500)); assertTrue(g.press(1, 2000))
     }
+    @Test fun oneClickerEveryButtonClicks() { for (k in ClickKeys.DEFAULTS.keys) assertEquals("yes", ClickKeys.kind(false, "off", k)) }
+    @Test fun twoClickersUseChosenButton() {
+        assertEquals("yes", ClickKeys.kind(true, null, "up")); assertEquals("no", ClickKeys.kind(true, null, "down"))
+        assertEquals("no", ClickKeys.kind(true, "no", "up")); assertEquals("off", ClickKeys.kind(true, "off", "down")); assertEquals("no", ClickKeys.kind(true, "?", "prev"))
+    }
 }

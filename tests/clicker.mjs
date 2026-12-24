@@ -15,7 +15,7 @@ execFileSync("node", ["tools/clicker-sounds.mjs", "--check"]); ok(true, "zvukovi
 const shots = process.env.SHOTS, br = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
 for (const lang of ["hr", "en"]) {
   const ctx = await br.newContext({ locale: lang === "en" ? "en-GB" : "hr-HR", viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: shots ? 2 : 1 }), pg = await ctx.newPage();
-  pg.on("pageerror", e => errs.push(`[${lang}] pageerror: ${e.message}`));
+  pg.setDefaultTimeout(10000); pg.on("pageerror", e => errs.push(`[${lang}] pageerror: ${e.message}`));
   await ctx.addInitScript(() => {
     localStorage.setItem("sapa.dog2d", "true"); window.played = 0;
     const st = AudioBufferSourceNode.prototype.start; AudioBufferSourceNode.prototype.start = function (...a) { window.played++; return st.apply(this, a); };
@@ -67,13 +67,24 @@ for (const lang of ["hr", "en"]) {
   const q2 = await box(".clkx"); await pg.mouse.move(q2.x + 20, q2.y + 20); await pg.mouse.down(); await pg.waitForTimeout(750); await pg.mouse.up(); await pg.waitForTimeout(200);
   await pg.click("#ckLockOff"); await pg.waitForSelector("#ckLock"); ok(await pg.evaluate(() => window.ms.play === null && navigator.mediaSession.playbackState === "none"), `[${lang}] isključivanje vraća tipke`);
   /* dva klikera: DA i NE */
-  await pg.check("#ckNo"); await pg.waitForSelector("#clk .clkd2"); const two = await box("#clk"); ok(two.x >= 0 && two.x + two.width <= 390, `[${lang}] oba klikera stanu na zaslon`);
+  await pg.check("#ckNo"); await pg.waitForSelector("#clk2 .clkd"); const inside = r => r.x >= 0 && r.y >= 0 && r.x + r.width <= 390 && r.y + r.height <= 844, apart = (r, s) => r.x + r.width <= s.x || s.x + s.width <= r.x || r.y + r.height <= s.y || s.y + s.height <= r.y;
+  const y1 = await box("#clk"), n1 = await box("#clk2"); ok(inside(y1) && inside(n1) && apart(y1, n1), `[${lang}] DA i NE su dva odvojena gumba na zaslonu`);
   ok(await pg.locator("#ckNoBox").isVisible() && await pg.locator("[data-cknsnd=pen]").isDisabled() && await pg.locator("[data-cksnd=nope]").isDisabled(), `[${lang}] DA i NE ne mogu imati isti zvuk`);
-  await pg.evaluate(() => { window.heard = []; }); for (const s of [".clkd", ".clkd2", ".clkd", ".clkd2"]) { await pg.click("#clk " + s); await pg.waitForTimeout(60); }
+  await pg.evaluate(() => { window.heard = []; }); for (const s of ["#clk", "#clk2", "#clk", "#clk2"]) { await pg.click(s + " .clkd"); await pg.waitForTimeout(60); }
   let hd = await pg.evaluate(() => window.heard); ok(hd.length === 4 && hd[0] === hd[2] && hd[1] === hd[3] && hd[0] !== hd[1] && hd[1].endsWith("@0.5000"), `[${lang}] DA i NE: dva zvuka, svaki uvijek isti`);
+  /* svaki se gumb pomiče i mijenja veličinu zasebno */
+  const pull = async (s, dx, dy) => { const r = await box(s + " .clkh"); await pg.mouse.move(r.x + 22, r.y + 22); await pg.mouse.down(); await pg.mouse.move(r.x + 22 + dx, r.y + 22 + dy, { steps: 5 }); await pg.mouse.up(); };
+  await pg.evaluate(() => { window.heard = []; }); await pull("#clk", 40, -160); const y2 = await box("#clk"), n2 = await box("#clk2"); ok(Math.abs(y2.y - y1.y + 160) < 3 && Math.abs(n2.x - n1.x) < 2 && Math.abs(n2.y - n1.y) < 2, `[${lang}] pomicanje DA ne miče NE`);
+  await pull("#clk2", 30, 120); const y3 = await box("#clk"), n3 = await box("#clk2"); ok(Math.abs(n3.x - n2.x - 30) < 3 && Math.abs(n3.y - n2.y - 120) < 3 && Math.abs(y3.x - y2.x) < 1 && Math.abs(y3.y - y2.y) < 1 && !await pg.evaluate(() => window.heard.length), `[${lang}] pomicanje NE ne miče DA i ne klikne`); await snap("dva-gumba");
+  const c0 = await cfg(); await pg.click("#clk2 .clkh"); await pg.waitForSelector("#cnPlus"); await pg.click("#cnPlus"); let c1 = await cfg(); ok(c1.nsize === c0.nsize + 16 && c1.size === c0.size, `[${lang}] veličina NE ne mijenja DA`);
+  ok(await pg.evaluate(() => document.querySelector("#cnSnd option[value=pen]").disabled) && inside(await box("#clk2 .clkm")), `[${lang}] izbornik za NE: zvuk za DA se ne može odabrati`); await snap("izbornik-ne");
+  await pg.evaluate(() => document.querySelector("#clk .clkh").click()); await pg.waitForSelector("#cmPlus"); ok(await pg.locator("#clk2 .clkm").isHidden(), `[${lang}] otvoren je samo jedan izbornik`); await pg.keyboard.press("Escape");
+  await pg.reload(); await pg.waitForSelector("#clk2 .clkd"); const n4 = await box("#clk2"); ok(Math.abs(n4.x + n4.width / 2 - n3.x - n3.width / 2) < 12 && n4.width === n3.width + 16, `[${lang}] mjesto i veličina gumba NE se pamte`);
+  await pg.click("#clk2 .clkh"); await pg.click("#cnOff"); ok(await pg.locator("#clk2").isHidden() && await pg.locator("#clk").isVisible() && !await pg.locator("#ckNo").isChecked(), `[${lang}] uklanjanje gumba NE`); await pg.check("#ckNo");
   await pg.click("[data-cknsnd=hum]"); await pg.waitForTimeout(60); ok((await cfg()).nsnd === "hum" && (await cfg()).snd === "pen" && await pg.locator("[data-cknsnd=hum]").getAttribute("aria-checked") === "true", `[${lang}] zvuk za NE`);
   await pg.locator("#ckNVol").fill("30"); ok((await cfg()).nvol === .3 && (await cfg()).vol === .4, `[${lang}] glasnoća za NE ne mijenja DA`); await pg.locator("#clkNo").scrollIntoViewIfNeeded(); await snap("da-ne");
-  await pg.click("#ckLock"); await pg.waitForSelector("#ckLockOff"); await pg.evaluate(() => { window.heard = []; for (const k of ["play", "previoustrack"]) window.ms[k]({ action: k }); }); await pg.waitForTimeout(80); hd = await pg.evaluate(() => window.heard); ok(hd[0].endsWith("@0.4000") && hd[1].endsWith("@0.3000"), `[${lang}] zaključan mobitel: ▶ je DA, ⏮ je NE`); await pg.click("#ckLockOff");
+  await pg.click("#ckLock"); await pg.waitForSelector("#ckLockOff"); await pg.evaluate(() => { window.heard = []; for (const k of ["play", "previoustrack"]) window.ms[k]({ action: k }); }); await pg.waitForTimeout(80); hd = await pg.evaluate(() => window.heard); ok(hd[0].endsWith("@0.4000") && hd[1].endsWith("@0.3000"), `[${lang}] zaključan mobitel: ▶ je DA, ⏮ je NE`);
+  await pg.selectOption("#ck_kplay", "no"); await pg.selectOption("#ck_knext", "off"); await pg.selectOption("#ck_kprev", "yes"); await pg.evaluate(() => { window.heard = []; for (const k of ["play", "nexttrack", "previoustrack"]) window.ms[k]({ action: k }); }); await pg.waitForTimeout(80); hd = await pg.evaluate(() => window.heard); ok(hd.length === 2 && hd[0].endsWith("@0.3000") && hd[1].endsWith("@0.4000"), `[${lang}] korisnik bira koja tipka okida koji kliker`); await pg.click("#ckLockOff");
   await pg.evaluate(() => document.querySelector("#ckFull").click()); await pg.waitForSelector(".clkarea.no"); await pg.waitForTimeout(200); await pg.evaluate(() => { window.heard = []; }); await pg.mouse.click(60, 300); await pg.mouse.click(60, 780); await pg.waitForTimeout(80); hd = await pg.evaluate(() => window.heard); ok(hd.length === 2 && hd[0].endsWith("@0.4000") && hd[1].endsWith("@0.3000") && await pg.locator(".clkn").innerText() === "1", `[${lang}] preko zaslona: gore DA, dolje NE, broje se samo DA`); await snap("veliki-da-ne");
   const q3 = await box(".clkx"); await pg.mouse.move(q3.x + 20, q3.y + 20); await pg.mouse.down(); await pg.waitForTimeout(750); await pg.mouse.up(); await pg.waitForTimeout(200);
   /* vježbe i programi */
