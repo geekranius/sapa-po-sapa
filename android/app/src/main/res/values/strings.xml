@@ -62,7 +62,7 @@
     <string name="bang_count">Heard: %1$d.</string>
     <string name="bang_tap">Tap to review.</string>
     <string name="clk">Clicker</string>
-    <string name="clk_intro">Turn the clicker on, lock the phone and put it in your pocket: every press of a volume button is a click. Headset buttons work too. While the clicker is on, other music may stop, and it turns itself off after 2 hours. Every click has the same sound and volume.</string>
+    <string name="clk_intro">Turn the clicker on, lock the phone and put it in your pocket: every press of a volume button is a click. Headset buttons work too. While another app is playing music or a video, the buttons are for that app and come back to the clicker when it stops. The clicker turns itself off after 2 hours. Every click has the same sound and volume.</string>
     <string name="clk_start">Turn the clicker on</string>
     <string name="clk_stop">Turn the clicker off</string>
     <string name="clk_ready">On. Lock your phone and press a volume button.</string>
@@ -70,6 +70,7 @@
     <string name="clk_only">Watch only</string>
     <string name="clk_only_intro">The volume and headset buttons on your phone keep doing their normal job, and only the watch clicks. The clicker stays on until you turn it off here, even after you restart your phone.</string>
     <string name="clk_ready_watch">On. Click with your watch.</string>
+    <string name="clk_on_music">Another app is playing, so the phone’s buttons are for it</string>
     <string name="clk_on_watch">Clicks from your Garmin watch</string>
     <string name="clk_watch_on">The Garmin watch is connected.</string>
     <string name="clk_sound">Sound: %1$s (tap to change)</string>

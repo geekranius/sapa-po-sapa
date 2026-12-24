@@ -8,8 +8,10 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.graphics.drawable.Icon
 import android.media.AudioAttributes
+import android.media.AudioDeviceInfo
 import android.media.AudioFormat
 import android.media.AudioManager
+import android.media.AudioPlaybackConfiguration
 import android.media.AudioTrack
 import android.media.MediaMetadata
 import android.media.SoundPool
@@ -29,7 +31,8 @@ import androidx.core.content.ContextCompat
    Sustav tipke za glasnoću predaje medijskoj sesiji koja upravo svira, pa usluga svira gotovo nečujnu petlju i kaže da
    sama upravlja glasnoćom (VolumeProvider). Pokreće se samo dodirom u aplikaciji, uz vidljivu obavijest, najviše 2 sata.
    Način „samo sat” (Store.watchOnly): bez medijske sesije, pa tipke mobitela rade svoje, a kliker čeka Garmin sat bez ograničenja
-   vremena. Procesor i zvuk drži budnima samo WARM nakon zadnje poruke sa sata. */
+   vremena. Dok svira druga aplikacija (YouTube, Spotify), sesija se i inače sklanja: tipke mobitela pripadaju njoj, a klik sa
+   sata ili iz obavijesti svira preko glazbe (nikad ne tražimo audio fokus, pa je ne zaustavljamo). Procesor i zvuk drži budnima samo WARM nakon zadnje poruke sa sata. */
 class ClickerService : Service() {
     private val h = Handler(Looper.getMainLooper())
     private val gate = ClickGate()
@@ -46,6 +49,12 @@ class ClickerService : Service() {
     private val limit = Runnable { finish() }
     private var only = false
     private val rest = Runnable { cool() }
+    private var music = false        // svira druga aplikacija
+    private val take = Runnable { if (active && !only && !music && session == null) { before = am.getStreamVolume(AudioManager.STREAM_MUSIC); level(); keys(); show() } }
+    private val back = Runnable { restore() }
+    private val players = object : AudioManager.AudioPlaybackCallback() {
+        override fun onPlaybackConfigChanged(l: MutableList<AudioPlaybackConfiguration>) = others(l)
+    }
 
     override fun onBind(i: Intent?): IBinder? = null
 
@@ -54,7 +63,7 @@ class ClickerService : Service() {
             A_STOP -> { finish(); return START_NOT_STICKY }
             A_CLICK -> { if (active) click() else stopSelf(); return START_NOT_STICKY }
             A_NO -> { if (active) click(true) else stopSelf(); return START_NOT_STICKY }
-            A_SOUND -> { if (active) { load(); WalkService.nm(this).notify(N_CLICK, note()) } else stopSelf(); return START_NOT_STICKY }
+            A_SOUND -> { if (active) { load(); show() } else stopSelf(); return START_NOT_STICKY }
             A_MODE -> { if (active) release() else { stopSelf(); return START_NOT_STICKY } }
         }
         if (active) return if (only) START_STICKY else START_NOT_STICKY
@@ -74,12 +83,26 @@ class ClickerService : Service() {
 
     private fun open() {
         val now = am.getStreamVolume(AudioManager.STREAM_MUSIC); if (Store.clickVol(this) < 0) Store.setClickVol(this, now)
-        if (!only) { before = now; level() }
+        music = am.activePlaybackConfigurations.any(::isMusic); am.registerAudioPlaybackCallback(players, h)
+        if (!only && !music) { before = now; level() }
         pool = SoundPool.Builder().setMaxStreams(3).setAudioAttributes(ATTR).build(); load()
-        if (!only) keys()
+        if (!only && !music) keys()
         /* uz tipke mobitela kliker radi i bez sata, pa zauzet port nije razlog da se ne uključi; „samo sat” bez njega nema smisla */
         watch = try { WatchServer(handle = ::fromWatch) } catch (e: java.io.IOException) { if (only) throw e; android.util.Log.w("clicker", e); null }
     }
+
+    private fun show() = WalkService.nm(this).notify(N_CLICK, note())
+    /* klik i tiha petlja imaju vrstu SONIFICATION, pa sami sebe ne vidimo kao glazbu */
+    private fun isMusic(c: AudioPlaybackConfiguration) = c.audioAttributes.let { (it.usage == AudioAttributes.USAGE_MEDIA || it.usage == AudioAttributes.USAGE_GAME) && it.contentType != AudioAttributes.CONTENT_TYPE_SONIFICATION }
+    private fun others(l: List<AudioPlaybackConfiguration>) {
+        val m = l.any(::isMusic); if (m == music) return
+        music = m; h.removeCallbacks(take)
+        if (m) {
+            restore()
+            if (session != null) { session?.let { it.isActive = false; it.release() }; session = null; silence(); show() }
+        } else if (!only) h.postDelayed(take, 3000)   // kratka stanka između pjesama nije kraj glazbe
+    }
+    private fun silence() { try { idle?.stop() } catch (_: Exception) {}; idle?.release(); idle = null }
 
     private fun keys() {
         idle = quiet().also { it.play() }
@@ -126,13 +149,11 @@ class ClickerService : Service() {
     /* zvučni izlaz ostaje spreman, da i sljedeći klik krene odmah */
     private fun warm() { h.removeCallbacks(rest); h.postDelayed(rest, WARM); if (idle == null) idle = quiet().also { it.play() } }
     private fun cool() {
-        try { idle?.stop() } catch (_: Exception) {}
-        idle?.release(); idle = null
-        restore(); synchronized(watchGate) { lock?.let { if (it.isHeld) it.release() } }
+        silence(); restore(); synchronized(watchGate) { lock?.let { if (it.isHeld) it.release() } }
     }
     /* vrati glasnoću medija, osim ako ju je korisnik u međuvremenu sam promijenio */
     private fun restore() {
-        if (before >= 0 && (!only || am.getStreamVolume(AudioManager.STREAM_MUSIC) == Store.clickVol(this))) try { am.setStreamVolume(AudioManager.STREAM_MUSIC, before, 0) } catch (_: SecurityException) {}
+        if (before >= 0 && (session != null || am.getStreamVolume(AudioManager.STREAM_MUSIC) == Store.clickVol(this))) try { am.setStreamVolume(AudioManager.STREAM_MUSIC, before, 0) } catch (_: SecurityException) {}
         before = -1
     }
 
@@ -157,9 +178,15 @@ class ClickerService : Service() {
     private var stream = 0
     private fun level() {
         val v = Store.clickVol(this); if (v < 0 || am.getStreamVolume(AudioManager.STREAM_MUSIC) == v) return
-        if (only) before = am.getStreamVolume(AudioManager.STREAM_MUSIC)
+        if (session == null) {
+            /* uz glazbu glasnoća raste samo za trenutak klika, a u slušalicama se nikad ne pojačava */
+            if (music) { if (headphones()) return; h.removeCallbacks(back); h.postDelayed(back, 600) }
+            if (before < 0) before = am.getStreamVolume(AudioManager.STREAM_MUSIC)
+        }
         try { am.setStreamVolume(AudioManager.STREAM_MUSIC, v, 0) } catch (_: SecurityException) {}
     }
+
+    private fun headphones() = am.getDevices(AudioManager.GET_DEVICES_OUTPUTS).any { it.type in EARS }
 
     private fun note(): Notification {
         fun act(a: String, code: Int) = PendingIntent.getService(this, code, Intent(this, ClickerService::class.java).setAction(a), PendingIntent.FLAG_IMMUTABLE)
@@ -170,12 +197,12 @@ class ClickerService : Service() {
             .setContentTitle(getString(R.string.clk_on)).setContentText(getString(R.string.clk_on_watch)).setContentIntent(WalkService.open(this)).setVisibility(Notification.VISIBILITY_PUBLIC)
             .addAction(Notification.Action.Builder(ic, getString(R.string.clk_stop), act(A_STOP, 21)).build()).build()
         return Notification.Builder(this, WalkService.CH_REC).setSmallIcon(R.drawable.ic_paw).setOngoing(true).setOnlyAlertOnce(true)
-            .setContentTitle(getString(R.string.clk_on)).setContentText(getString(if (two) R.string.clk_on_two else R.string.clk_on_text)).setContentIntent(WalkService.open(this))
+            .setContentTitle(getString(R.string.clk_on)).setContentText(getString(if (session == null) R.string.clk_on_music else if (two) R.string.clk_on_two else R.string.clk_on_text)).setContentIntent(WalkService.open(this))
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .addAction(Notification.Action.Builder(ic, getString(if (two) R.string.clk_yes else R.string.clk_test), act(A_CLICK, 20)).build())
             .apply { if (two) addAction(Notification.Action.Builder(ic, getString(R.string.clk_no), act(A_NO, 22)).build()) }
             .addAction(Notification.Action.Builder(ic, getString(R.string.clk_stop), act(A_STOP, 21)).build())
-            .setStyle(Notification.MediaStyle().setMediaSession(session?.sessionToken).setShowActionsInCompactView(0, 1)).build()
+            .apply { session?.let { setStyle(Notification.MediaStyle().setMediaSession(it.sessionToken).setShowActionsInCompactView(0, 1)) } }.build()
     }
 
     private fun finish() {
@@ -183,11 +210,10 @@ class ClickerService : Service() {
         release(); @Suppress("DEPRECATION") stopForeground(true); stopSelf()
     }
     private fun release() {
-        active = false; watchAt = 0; h.removeCallbacks(limit); h.removeCallbacks(rest); watch?.close(); watch = null
+        active = false; watchAt = 0; h.removeCallbacks(limit); h.removeCallbacks(rest); h.removeCallbacks(take); h.removeCallbacks(back); watch?.close(); watch = null
+        am.unregisterAudioPlaybackCallback(players); restore()
         session?.let { it.isActive = false; it.release() }; session = null
-        try { idle?.stop() } catch (_: Exception) {}
-        idle?.release(); idle = null; pool?.release(); pool = null; yes = 0; no = 0; stream = 0
-        restore()
+        silence(); pool?.release(); pool = null; yes = 0; no = 0; stream = 0
         lock?.let { if (it.isHeld) it.release() }; lock = null
     }
     override fun onDestroy() { release(); super.onDestroy() }
@@ -196,6 +222,7 @@ class ClickerService : Service() {
         const val A_STOP = "clicker.stop"; const val A_CLICK = "clicker.click"; const val A_NO = "clicker.no"; const val A_SOUND = "clicker.sound"; const val A_MODE = "clicker.mode"
         const val N_CLICK = 8; const val MAX = 2 * 3600_000L; const val WARM = 5 * 60_000L
         val ATTR: AudioAttributes = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
+        val EARS = setOf(AudioDeviceInfo.TYPE_WIRED_HEADPHONES, AudioDeviceInfo.TYPE_WIRED_HEADSET, AudioDeviceInfo.TYPE_USB_HEADSET, AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, 26 /* TYPE_BLE_HEADSET */)
         val KEYS = setOf(KeyEvent.KEYCODE_HEADSETHOOK, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_MEDIA_PLAY, KeyEvent.KEYCODE_MEDIA_PAUSE, KeyEvent.KEYCODE_MEDIA_NEXT, KeyEvent.KEYCODE_MEDIA_PREVIOUS)
         @Volatile var active = false; private set
         @Volatile var watchAt = 0L; private set   // kad se Garmin sat zadnji put javio

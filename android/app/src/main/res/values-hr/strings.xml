@@ -60,7 +60,7 @@
     <string name="bang_count">Čuo sam: %1$d.</string>
     <string name="bang_tap">Dodirni za pregled.</string>
     <string name="clk">Kliker</string>
-    <string name="clk_intro">Uključi kliker, zaključaj mobitel i stavi ga u džep: svaki pritisak tipke za glasnoću je klik. Rade i tipke na slušalicama. Dok je kliker uključen, druga glazba može stati, a sam se isključuje nakon 2 sata. Svaki klik ima isti zvuk i istu glasnoću.</string>
+    <string name="clk_intro">Uključi kliker, zaključaj mobitel i stavi ga u džep: svaki pritisak tipke za glasnoću je klik. Rade i tipke na slušalicama. Dok druga aplikacija pušta glazbu ili video, tipke su njezine, a klikeru se vraćaju kad stane. Kliker se sam isključuje nakon 2 sata. Svaki klik ima isti zvuk i istu glasnoću.</string>
     <string name="clk_start">Uključi kliker</string>
     <string name="clk_stop">Isključi kliker</string>
     <string name="clk_ready">Uključeno. Zaključaj mobitel i pritisni tipku za glasnoću.</string>
@@ -68,6 +68,7 @@
     <string name="clk_only">Samo sat</string>
     <string name="clk_only_intro">Tipke za glasnoću i slušalice na mobitelu rade kao inače, a klika samo sat. Kliker ostaje uključen dok ga ovdje ne isključiš, i nakon ponovnog paljenja mobitela.</string>
     <string name="clk_ready_watch">Uključeno. Klikaj satom.</string>
+    <string name="clk_on_music">Svira druga aplikacija, pa su tipke mobitela njezine</string>
     <string name="clk_on_watch">Klika tvoj Garmin sat</string>
     <string name="clk_watch_on">Garmin sat je povezan.</string>
     <string name="clk_sound">Zvuk: %1$s (dodirni za promjenu)</string>

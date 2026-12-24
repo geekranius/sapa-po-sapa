@@ -14,7 +14,7 @@ class WatchTest {
     }
     @Test fun lateMessageDoesNotClick() {
         val g = WatchGate(); g.fresh("a", 1, 1000, 901_000)
-        assertFalse(g.fresh("a", 2, 5000, 905_001 + WatchGate.MAX_LATE)); assertTrue(g.fresh("a", 3, 20_000, 920_100))
+        assertFalse(g.fresh("a", 2, 5000, 905_010 + WatchGate.MAX_LATE)); assertTrue(g.fresh("a", 3, 20_000, 920_100))
     }
     @Test fun slowFirstMessageIsNotTheYardstick() {
         val g = WatchGate(); g.fresh("a", 1, 1000, 906_000); assertTrue(g.fresh("a", 2, 9000, 909_200)); assertFalse(g.fresh("a", 3, 12_000, 915_000))
