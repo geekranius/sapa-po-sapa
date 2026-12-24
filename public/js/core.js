@@ -87,7 +87,7 @@ export const PURGE_KINDS = {
   setnje: {l: "Šetnje", c: ["walk"]},
   pucnjava: {l: "Pucnjava koju si čuo", c: ["bang"]},
   dnevnik: {l: "Dnevnik raspoloženja", c: ["mood"]},
-  hrana: {l: "Obroci i težina", c: ["meal", "weight"]},
+  hrana: {l: "Obroci, težina i ocjene hrane", c: ["meal", "weight", "foodrev", "foodrx", "foodsw"]},
   zdravlje: {l: "Zdravlje i veterinar", c: ["vet"]},
   podsjetnici: {l: "Podsjetnici", c: ["rem"]},
   mediji: {l: "Fotografije i videi", c: ["media"]},

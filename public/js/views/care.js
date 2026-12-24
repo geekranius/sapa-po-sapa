@@ -8,10 +8,11 @@ import { DATE_HINTS, PASSPORT_LAYOUT, dateIssues, parseDmy, isoOk, checkRecs, fr
 import { autoShare, sysShare, tgReady, tgSend } from "../share.js";
 import { canScan, scanBarcode } from "../barcode.js";
 import { stock, kgTxt } from "./shop.js";
+import { starTag, foodSection, bindFoodSection, switchCard, openSwitch, startSwitch, rxList, signsTxt } from "./foods.js";
 
 const DAYS = ["Pon","Uto","Sri","Čet","Pet","Sub","Ned"];
 const wd = t => (new Date(t).getDay() + 6) % 7;
-const foodName = f => f ? (f.brand ? f.brand + " · " : "") + f.name : t("Obrok");
+export const foodName = f => f ? (f.brand ? f.brand + " · " : "") + f.name : t("Obrok");
 const foodImg = (f, cls = "fimg") => f && f.img ? `<img class="${cls}" alt="" data-media="${esc(f.img)}">` : f && f.imgUrl && /^https:\/\//.test(f.imgUrl) ? `<img class="${cls}" alt="" src="${esc(f.imgUrl)}" referrerpolicy="no-referrer">` : `<span class="${cls} ph">${ic("food")}</span>`;
 export const remsToday = d => {
   const k = dkey(Date.now()), w = wd(Date.now());
@@ -29,7 +30,7 @@ export function vHrana() {
     return {f, n: ms.length, pct, refused: ms.filter(m => m.eaten === "none").length}; }).filter(Boolean).sort((a,b) => b.pct - a.pct);
   const w = list("weight", r => r.dog === d.id).sort((a,b) => a.at - b.at);
   return `<section class="sec"><div class="wrap"><div class="row wrapr"><h1>Hrana</h1><span class="sp"><button class="btn" id="mealAdd">${ic("plus")}Zabilježi obrok</button></span></div>
-  <div class="grid2" style="margin-top:16px"><div>
+  ${switchCard(true)}<div class="grid2" style="margin-top:16px"><div>
     <h2>Raspored obroka</h2><p class="small mute">Svaki obrok ima podsjetnik. Uključi Google kalendar u Postavkama da podsjetnici stižu na mobitel i kad je aplikacija zatvorena.</p>
     <div class="list">${plan.map(r => { const lg = today.find(m => m.plan === r.id); const f = get(r.food);
       return `<button data-meal-plan="${r.id}"><span class="timebig">${esc(r.time)}</span><span>${esc(foodName(f))}${r.grams ? " · " + r.grams + " g" : ""}<br><span class="small mute">${lg ? eatenTxt(lg) : "Danas još nije zabilježeno"}</span></span>${lg ? ic("check","sp ok") : ic("next","sp")}</button>`; }).join("") || `<p class="mute">Još nema rasporeda.</p>`}</div>
@@ -38,8 +39,9 @@ export function vHrana() {
     <div class="list">${today.sort((a,b) => b.at - a.at).map(m => `<button data-meal="${m.id}">${foodImg(get(m.food), "fimg sm")}<span>${hm(m.at)} · ${esc(foodName(get(m.food)))}<br><span class="small mute">${eatenTxt(m)}</span></span>${ic("next","sp")}</button>`).join("") || `<p class="mute">Nema zapisa za danas.</p>`}</div>
   </div><div>
     <h2>Moja hrana</h2>
-    <div class="foods">${foods.map(f => `<button class="food" data-food="${f.id}">${foodImg(f)}<b>${esc(f.name)}</b><span class="small mute">${esc(f.brand||"")}${f.kcal ? " · " + f.kcal + " kcal/100 g" : ""}</span></button>`).join("")}
+    <div class="foods">${foods.map(f => `<button class="food" data-food="${f.id}">${foodImg(f)}<b>${esc(f.name)}</b><span class="small mute">${esc(f.brand||"")}${f.kcal ? " · " + f.kcal + " kcal/100 g" : ""}</span>${starTag(f.id)}</button>`).join("")}
     <button class="food add" id="foodAdd">${ic("plus")}<b>Dodaj hranu</b><span class="small mute">Pretraga, barkod ili ručno</span></button></div>
+    <div class="row wrapr" style="margin-top:10px"><button class="btn ghost sm" id="swNew">${ic("sync")}${L("Prijelaz na novu hranu", "Switch to a new food")}</button></div>
     ${stats.length ? `<h3 style="margin-top:20px">Što voli</h3><div class="bars">${stats.map(s => `<div class="r"><span>${esc(s.f.name)}</span><span class="meter"><i style="width:${Math.round(s.pct*100)}%"></i></span><span>${Math.round(s.pct*100)}%</span></div>`).join("")}</div><p class="small mute">Prosječno pojedeno od ponuđenog. ${stats.filter(s => s.refused).map(s => `${esc(s.f.name)}: odbio ${s.refused}×`).join(" · ")}</p>` : ""}
   </div></div></div></section>
   <section class="sec"><div class="wrap grid2"><div class="card w"><div class="row"><h2>Težina</h2><button class="btn ghost sm sp" id="wAdd">${ic("scale")}Upiši</button></div>${weightChart(w)}
@@ -78,13 +80,15 @@ export function careEvents(t, ds) {
   if (ds.mealPlan) { const r = get(ds.mealPlan); const lg = list("meal", m => m.plan === r.id && dkey(m.at) === dkey(Date.now()))[0]; mealSheet(lg || {plan: r.id, food: r.food, given: r.grams}); return false; }
   if (ds.vet) { vetSheet(get(ds.vet)); return false; }
   if (ds.vetNew) { vetSheet({kind: ds.vetNew}); return false; }
-  if (ds.rem) { remSheet(get(ds.rem)); return false; }
+  if (ds.foodsw) { openSwitch(ds.foodsw); return false; }
+  if (ds.rem) { const r = get(ds.rem); if (!(r.sw && openSwitch(r.sw))) remSheet(r); return false; }
   return false;
 }
 export function bindHrana() {
   const on = (id, f) => { const el = $(id); if (el) el.onclick = f; };
   on("#mealAdd", () => mealSheet({}));
   on("#foodAdd", foodAddSheet);
+  on("#swNew", () => startSwitch());
   on("#planAdd", () => remSheet({kind:"feed", time:"08:00", title:"Obrok"}));
   on("#wAdd", weightSheet);
   if ($("#actF")) $("#actF").onchange = e => { local.set("actF", +e.target.value); window.APP.render(); };
@@ -119,7 +123,7 @@ export function mealSheet(m) {
 /* zaliha: koliko je ostalo prema obrocima od otvaranja pakiranja (Kupnja i cijene prikazuje i najjeftiniju ponudu) */
 function stockInfo(f) { const st = stock(f); if (!st) return `<p class="small mute">${L("Upiši pakiranje i datum otvaranja, pa ćemo računati koliko je hrane ostalo.", "Enter the bag size and the opening date and we’ll work out how much food is left.")}</p>`;
   return `<p class="small">${st.days != null ? L(`Ostalo oko ${kgTxt(st.left)}, dovoljno za još oko ${st.days} ${st.days % 10 === 1 && st.days % 100 !== 11 ? "dan" : "dana"}.`, `About ${kgTxt(st.left)} left, enough for about ${st.days} more day${st.days === 1 ? "" : "s"}.`) : L(`Ostalo oko ${kgTxt(st.left)}.`, `About ${kgTxt(st.left)} left.`)}</p>`; }
-function openFood(id) {
+export function openFood(id) {
   const f = get(id); if (!f) return;
   const ms = list("meal", m => m.food === id).sort((a,b) => b.at - a.at);
   openSheet(f.name, `<div class="row">${foodImg(f, "fimg big")}<div><h2>${esc(f.name)}</h2><p class="mute">${esc(f.brand||"")} · ${esc({dry:"Suha",wet:"Mokra",raw:"Sirova",treat:"Poslastica",home:"Domaća"}[f.type]||"")}</p></div></div>
@@ -128,8 +132,10 @@ function openFood(id) {
    <div class="two"><div><label class="f" for="ffPack">${L("Pakiranje (kg)", "Bag size (kg)")}</label><input type="number" inputmode="decimal" step="0.1" min="0" id="ffPack" value="${esc(f.pack||"")}"></div><div><label class="f" for="ffPackAt">${L("Otvoreno (datum)", "Opened (date)")}</label><input type="date" id="ffPackAt" value="${f.packAt ? dkey(f.packAt) : ""}"></div></div>
    ${stockInfo(f)}
    <div class="row wrapr" style="margin-top:14px"><button class="btn" type="submit">Spremi</button><button class="btn ghost" type="button" id="ffPrice">${ic("bell")}${L("Prati cijenu", "Track the price")}</button><button class="btn ghost" type="button" id="ffDel">${ic("trash")}Ukloni</button></div></form>
+   ${foodSection(f)}
    <h3 style="margin-top:18px">Povijest (${ms.length})</h3><div class="list">${ms.slice(0, 20).map(m => `<div class="li"><span>${dShort(m.at)} ${hm(m.at)}</span><span class="sp small">${eatenTxt(m)}</span></div>`).join("")}</div>`);
   $("#ff").onsubmit = e => { e.preventDefault(); const pd = $("#ffPackAt").value; save(Object.assign({}, f, {kcal: +$("#ffK").value || 0, portion: +$("#ffP").value || 0, note: $("#ffN").value, pack: +$("#ffPack").value || 0, packAt: pd ? new Date(pd + "T08:00").getTime() : (+$("#ffPack").value ? f.packAt || Date.now() : 0)})); toast("check","Spremljeno"); };
+  bindFoodSection(f);
   $("#ffDel").onclick = () => { save(Object.assign({}, f, {x:true})); closeSheet(); };
   $("#ffPrice").onclick = () => { closeSheet(); location.hash = "#kupnja"; import("./shop.js").then(m => setTimeout(() => m.openAdd({name: (f.brand ? f.brand + " " : "") + f.name, barcode: f.barcode || "", food: f.id}), 300)); };
 }
@@ -139,7 +145,7 @@ async function offFetch(url) {
 }
 const OFF = "https://world.openpetfoodfacts.org";
 const offMap = p => ({name: p.product_name || p.generic_name || "Bez imena", brand: (p.brands || "").split(",")[0], img: p.image_front_small_url || p.image_front_url || "", kcal: Math.round((p.nutriments && (p.nutriments["energy-kcal_100g"] || (p.nutriments["energy_100g"] ? p.nutriments["energy_100g"]/4.184 : 0))) || 0), code: p.code, qty: p.quantity || ""});
-function foodAddSheet() {
+export function foodAddSheet() {
   openSheet("Dodaj hranu", `<div class="seg" role="group"><button data-fm="s" aria-pressed="true">Pretraga</button><button data-fm="b" aria-pressed="false">Barkod</button><button data-fm="m" aria-pressed="false">Ručno</button></div>
    <div id="fmBody" style="margin-top:14px"></div>`);
   const body = $("#fmBody");
@@ -360,14 +366,14 @@ function reviewPassport(j, mids, {again = false, second = false, birth = "", tod
 }
 /* karta za veterinara */
 export function vKarta() {
-  const d = dog(), recs = list("vet", r => r.dog === d.id), w = list("weight", r => r.dog === d.id).sort((a,b) => b.at - a.at)[0];
+  const d = dog(), recs = list("vet", r => r.dog === d.id), rx = rxList(d.id), w = list("weight", r => r.dog === d.id).sort((a,b) => b.at - a.at)[0];
   const by = k => recs.filter(r => r.kind === k).sort((a,b) => (b.date||"").localeCompare(a.date||""));
   const row = (l, v) => v ? `<tr><th>${l}</th><td>${esc(v)}</td></tr>` : "";
   const tbl = (k, n) => by(k).length ? `<h3>${n}</h3><table class="vtab"><thead><tr><th>Datum</th><th>Naziv / preparat</th><th>Vrijedi do</th></tr></thead><tbody>${by(k).slice(0, 12).map(r => `<tr><td>${r.date ? dHR(r.date) : ""}</td><td>${esc(r.title)}${r.product && r.product !== r.title ? " · " + esc(r.product) : ""}${r.batch ? " (lot " + esc(r.batch) + ")" : ""}</td><td>${r.due ? dHR(r.due) : ""}</td></tr>`).join("")}</tbody></table>` : "";
   return `<section class="sec karta"><div class="wrap" style="max-width:860px"><div class="row wrapr noprint"><a class="btn ghost sm" href="#zdravlje">${ic("back")}Zdravlje</a><span class="sp row wrapr"><button class="btn sm" id="kPrint">Ispiši / PDF</button><button class="btn ghost sm" id="kShare">${ic("send")}Podijeli</button><button class="btn ghost sm" id="kEdit">${ic("gear")}Uredi podatke</button></span></div>
   <h1 style="margin-top:14px">${esc(d.name)}</h1><p class="mute">Zdravstvena karta · ${dHR(Date.now())}</p>
   <table class="vtab"><tbody>${row("Pasmina", d.breed)}${row("Spol", (d.sex === "f" ? L("Ženka", "Female") : L("Mužjak", "Male")) + (d.neut ? L(", kastriran/a", ", neutered") : ""))}${row("Datum rođenja", d.birth ? dHR(d.birth) : "")}${row("Boja", d.color)}${row("Čip", d.chip)}${row("Putovnica", d.passport)}${row("Težina", w ? num(w.kg) + " kg (" + dHR(w.at) + ")" : "")}${row("Alergije i osjetljivosti", d.allergies)}${row("Kronična stanja / terapija", d.conditions)}${row("Matični veterinar", d.vet)}${row("Osiguranje", d.insurance)}${row("Vlasnik / kontakt", d.owner)}</tbody></table>
-  ${tbl("vaccine","Cijepljenja")}${tbl("flea","Buhe i krpelji")}${tbl("collar","Antiparazitske ogrlice")}${tbl("deworm","Unutarnji paraziti")}${tbl("med","Lijekovi i terapije")}${tbl("surgery","Zahvati")}${tbl("visit","Pregledi")}${tbl("test","Nalazi")}
+  ${tbl("vaccine","Cijepljenja")}${tbl("flea","Buhe i krpelji")}${tbl("collar","Antiparazitske ogrlice")}${tbl("deworm","Unutarnji paraziti")}${tbl("med","Lijekovi i terapije")}${tbl("surgery","Zahvati")}${tbl("visit","Pregledi")}${tbl("test","Nalazi")}${rx.length ? `<h3>${L("Podnošenje hrane", "Food tolerance")}</h3><table class="vtab"><thead><tr><th>Datum</th><th>${L("Hrana", "Food")}</th><th>${L("Opažanje vlasnika", "Owner’s observation")}</th></tr></thead><tbody>${rx.slice(0, 12).map(r => `<tr><td>${dHR(r.date)}</td><td translate="no">${esc(foodName(get(r.food) || {name: "–"}))}</td><td>${esc(signsTxt(r))}${r.note ? ` <span translate="no">(${esc(r.note)})</span>` : ""}${r.vet ? " · " + L("pregledao veterinar", "seen by a vet") : ""}</td></tr>`).join("")}</tbody></table>` : ""}
   </div></section>`;
 }
 export function kartaText() {
