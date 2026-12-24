@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Paw to Paw</string>
+    <string name="app_name">Paw to Paw Companion</string>
+    <!-- kratko ime ispod ikone: dulje bi se skratilo u „Paw to Paw…”, kao glavna aplikacija -->
+    <string name="icon_name">Companion</string>
+    <string name="addon">The Android add-on for Paw to Paw. It does what the main app can’t do in the background: detects walks, listens for bangs and clicks with the volume buttons.</string>
     <string name="asset_statements" translatable="false">[{\"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": {\"namespace\": \"web\", \"site\": \"https://paw-to-paw.com\"}}]</string>
     <string name="title">Walk detection</string>
     <string name="intro">When you walk for 5 minutes or more, the app asks whether you are out with your dog. If you say yes, it records the walk with GPS and then adds it to Paw to Paw. Steps and location stay on this phone.</string>

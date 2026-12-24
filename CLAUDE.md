@@ -34,6 +34,7 @@
 - U testove, primjere i commit poruke nikad ne upisuj podatke iz stvarnih dokumenata, prijava ni razgovora (putovnica, čip, imena, serije): uvijek izmišljene vrijednosti.
 
 ## Android aplikacija (`android/`)
+- Zove se „Paw to Paw Suputnik” (HR) i „Paw to Paw Companion” (EN), ispod ikone samo „Suputnik” / „Companion”; korisnicima je uvijek predstavi kao dodatak za Android uz glavnu aplikaciju. Oznaka paketa `com.pawtopaw.app` i `PawToPaw.apk` se ne mijenjaju.
 - Kotlin, bez Composea; gradi se samo u CI-ju (`.github/workflows/android.yml`) i objavljuje kao izdanje `android-latest` (PawToPaw.apk). Ne pokreći Gradle na Vedranovom računalu.
 - Prepoznaje hodanje (senzor koraka, usluga u pozadini), pita „U šetnji sa psom?”, snima GPS i predaje šetnju web aplikaciji preko `https://paw-to-paw.com/#setnja&nw=<JSON, deflate-raw, base64url>` (Trusted Web Activity); uvoz je u `public/js/android.js`, test `tests/android.mjs`.
 - `worker.js` poslužuje `/.well-known/assetlinks.json` s otiskom ključa za potpis. Ključ i lozinka su samo u tajnama GitHub Actionsa (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`), nikad u repozitoriju; za Google Play napraviti novi.
