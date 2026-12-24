@@ -50,7 +50,7 @@ class ClickerService : Service() {
     private var only = false
     private val rest = Runnable { cool() }
     private var music = false        // svira druga aplikacija
-    private val take = Runnable { if (active && !only && !music && session == null) { before = am.getStreamVolume(AudioManager.STREAM_MUSIC); level(); keys(); show() } }
+    private val take = Runnable { if (active && !only && !music && session == null) { h.removeCallbacks(back); restore(); before = am.getStreamVolume(AudioManager.STREAM_MUSIC); level(); keys(); show() } }
     private val back = Runnable { restore() }
     private val players = object : AudioManager.AudioPlaybackCallback() {
         override fun onPlaybackConfigChanged(l: MutableList<AudioPlaybackConfiguration>) = others(l)
@@ -177,7 +177,9 @@ class ClickerService : Service() {
     }
     private var stream = 0
     private fun level() {
-        val v = Store.clickVol(this); if (v < 0 || am.getStreamVolume(AudioManager.STREAM_MUSIC) == v) return
+        val v = Store.clickVol(this)
+        if (music && before >= 0) { h.removeCallbacks(back); h.postDelayed(back, 600) }   // niz klikova: vrati tek nakon zadnjeg
+        if (v < 0 || am.getStreamVolume(AudioManager.STREAM_MUSIC) == v) return
         if (session == null) {
             /* uz glazbu glasnoća raste samo za trenutak klika, a u slušalicama se nikad ne pojačava */
             if (music) { if (headphones()) return; h.removeCallbacks(back); h.postDelayed(back, 600) }
