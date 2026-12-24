@@ -14,7 +14,7 @@ export function dogPic(o) {
   const d = dog(), look = o.look || window.D.lookFor(d), opts = Object.assign({look}, o);
   if (o.live) return `<div class="rigbox ${o.cls || ""}" data-rig="${esc(JSON.stringify({look, pose: o.pose, prop: o.prop || "", scale: o.scale, cls: o.cls, label: o.label}))}">${window.dogSVG(opts)}</div>`;
   /* Vježba: sličica iz stvarnog koraka animacije (vlasnik, ruka, rekvizit, oblačić), ne samo poza psa. */
-  const sk = o.skill && window.CORE && window.CORE.SK ? window.CORE.SK[o.skill] : null;
+  const sk = o.skill && window.CORE && window.CORE.animOf ? window.CORE.animOf(o.skill) : null;
   if (o.flat) return sk ? thumbSVG(sk, look) : window.dogSVG(opts);
   if (sk) return `<span class="d3t" data-d3t="${esc(JSON.stringify({look, pose: sk.pose || "stand", cls: o.cls, label: o.label || sk.name, k: sk.id, w: o.w || 360}))}">${thumbSVG(sk, look)}</span>`;
   return `<span class="d3t" data-d3t="${esc(JSON.stringify({look, pose: o.pose || "stand", cls: o.cls, label: o.label}))}">${window.dogSVG(opts)}</span>`;

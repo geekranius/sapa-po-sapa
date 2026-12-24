@@ -28,6 +28,7 @@ import { vPucnjava, bindPucnjava } from "./views/bangs.js";
 import { vTrazi, bindTrazi, openSearch, setGQ } from "./views/search.js";
 import { startAlerts } from "./bangs.js";
 import { vKliker, bindKliker } from "./views/clicker.js";
+import { vHigijena, bindHigijena, openCare, careTabs, setHQ } from "./views/hygiene.js";
 import { startClicker } from "./clicker.js";
 import { vVise, bindVise, vUkucani, bindUkucani, vPostavke, bindPostavke, vDijeljenje, bindDijeljenje, vWelcome, bindWelcome, dogWizard, noDogs } from "./views/settings.js";
 
@@ -36,9 +37,9 @@ const ROUTES = {
   trazi:[vTrazi, bindTrazi], vodic:[TOUR.vVodic, TOUR.bindVodic], danas:[vDanas, bindDanas], trening:[vTrening, () => fillChallenges($("#main"))], setnja:[vSetnja, bindWalk], dnevnik:[vDnevnik, bindDnevnik], vise:[vVise, bindVise],
   hrana:[vHrana, bindHrana], zdravlje:[vZdravlje, bindZdravlje], karta:[vKarta, bindKarta], podsjetnici:[vPodsjetnici, bindPodsjetnici],
   problemi:[vProblemi], znanje:[vZnanje, doSearch], novosti:[vNovosti], napredak:[vNapredak, () => { const b = $("#shareProg"); if (b) b.onclick = () => sysShare(progressText()).catch(() => {}); }],
-  pracenje:[vPracenje, bindPracenje], kupnja:[vKupnja, bindKupnja], kartice:[vKartice, bindKartice], pucnjava:[vPucnjava, bindPucnjava], kliker:[vKliker, bindKliker], igra:[vIgra, bindIgra], mcp:[vMcp, bindMcp], admin:[vAdmin, bindAdmin], trener:[vTrener, bindChat], ukucani:[vUkucani, bindUkucani], postavke:[vPostavke, bindPostavke], dijeljenje:[vDijeljenje, bindDijeljenje], izvori:[vIzvori]
+  pracenje:[vPracenje, bindPracenje], kupnja:[vKupnja, bindKupnja], kartice:[vKartice, bindKartice], pucnjava:[vPucnjava, bindPucnjava], kliker:[vKliker, bindKliker], higijena:[vHigijena, bindHigijena], igra:[vIgra, bindIgra], mcp:[vMcp, bindMcp], admin:[vAdmin, bindAdmin], trener:[vTrener, bindChat], ukucani:[vUkucani, bindUkucani], postavke:[vPostavke, bindPostavke], dijeljenje:[vDijeljenje, bindDijeljenje], izvori:[vIzvori]
 };
-const PARENT = {kliker:"trening", vodic:"vise", kartice:"vise", kupnja:"vise", pucnjava:"vise", pracenje:"vise", igra:"vise", mcp:"vise", admin:"vise", hrana:"vise", zdravlje:"vise", karta:"vise", podsjetnici:"vise", problemi:"vise", znanje:"vise", novosti:"vise", napredak:"vise", trener:"vise", ukucani:"vise", postavke:"vise", dijeljenje:"vise", izvori:"vise"};
+const PARENT = {kliker:"trening", vodic:"vise", kartice:"vise", kupnja:"vise", pucnjava:"vise", pracenje:"vise", igra:"vise", mcp:"vise", admin:"vise", hrana:"vise", higijena:"vise", zdravlje:"vise", karta:"vise", podsjetnici:"vise", problemi:"vise", znanje:"vise", novosti:"vise", napredak:"vise", trener:"vise", ukucani:"vise", postavke:"vise", dijeljenje:"vise", izvori:"vise"};
 const route = () => { const h = location.hash.replace("#", ""); return ROUTES[h] ? h : "danas"; };
 let pendingRender = false;
 
@@ -103,12 +104,12 @@ window.initRigs = root => {
   });
   (root || document).querySelectorAll("[data-d3t]:not([data-d3t-on])").forEach(el => {
     el.setAttribute("data-d3t-on", "1"); let o = {}; try { o = JSON.parse(el.dataset.d3t); } catch (e) {}
-    const sk = o.k && window.CORE && window.CORE.SK ? window.CORE.SK[o.k] : null;
+    const sk = o.k && window.CORE && window.CORE.animOf ? window.CORE.animOf(o.k) : null;
     const go = () => d3p.then(m => { if (!m || !el.isConnected) return; const p = sk ? m.skillThumb(o.look, sk, o.w || 360) : m.thumb(o.look, o.pose || "stand", o.w || 360);
       p.then(u => { if (u && el.isConnected) el.innerHTML = `<img class="dog d3img ${sk ? "sk3" : ""} ${o.cls || ""}" src="${u}" alt="${(o.label || "Ilustracija psa").replace(/"/g, "")}">`; }); });
     if (sk) nearView(el, go); else go();   // slike vježbi crtaju se tek kad se približe zaslonu
   });
-  (root || document).querySelectorAll("[data-shot]:not([data-shot-on])").forEach(el => { el.setAttribute("data-shot-on", "1"); if (!GL) return; const [id, i] = el.dataset.shot.split(":"), sk = window.CORE.SK[id];
+  (root || document).querySelectorAll("[data-shot]:not([data-shot-on])").forEach(el => { el.setAttribute("data-shot-on", "1"); if (!GL) return; const [id, i] = el.dataset.shot.split(":"), sk = window.CORE.animOf(id);
     nearView(el, () => import("./stage3d.js").then(m => m.stepShot(sk, sk.a, D.lookFor(dog()), +i, 360, 240, false, local.get("trainer", 0))).then(u => { if (u && el.isConnected) el.innerHTML = `<img src="${u}" alt="">`; }).catch(() => {})); });
 };
 window.addEventListener("online", () => hubFlush()); setTimeout(() => { hubFlush(); usageFlush(); }, 4000);
@@ -121,7 +122,7 @@ window.APP = { render: () => render(true), pendingAttach: null };
 /* ---------- događaji ---------- */
 document.addEventListener("click", e => {
   if (e.target.closest("[data-gsearch]")) { openSearch(e.target.closest("[data-gsearch]").dataset.gsearch); return; }
-  const el = e.target.closest("[data-go],[data-skill],[data-start],[data-prob],[data-art],[data-close],[data-seg],[data-cat],[data-tf],[data-tprog],[data-enr],[data-acat],[data-ntype],[data-walk],[data-wq],[data-food],[data-meal],[data-meal-plan],[data-meal-new],[data-vet],[data-vet-new],[data-rem],[data-foodsw],[data-day],[data-view],[data-share-media],[data-ytlink],[data-yt],[data-chal],[data-progcard],[data-achcard],[data-copy],[data-consent],[data-avatar]");
+  const el = e.target.closest("[data-go],[data-care],[data-harea],[data-skill],[data-start],[data-prob],[data-art],[data-close],[data-seg],[data-cat],[data-tf],[data-tprog],[data-enr],[data-acat],[data-ntype],[data-walk],[data-wq],[data-food],[data-meal],[data-meal-plan],[data-meal-new],[data-vet],[data-vet-new],[data-rem],[data-foodsw],[data-day],[data-view],[data-share-media],[data-ytlink],[data-yt],[data-chal],[data-progcard],[data-achcard],[data-copy],[data-consent],[data-avatar]");
   if (!el || el.tagName === "INPUT") return;
   const ds = el.dataset;
   if (ds.go) { location.hash = "#" + ds.go; return; }
@@ -133,6 +134,8 @@ document.addEventListener("click", e => {
   if (ds.consent) { import("./hub.js").then(h => { h.setConsent(ds.consent === "1"); toast("check", ds.consent === "1" ? "Hvala! Šalju se samo anonimni podaci." : "U redu, ništa se ne šalje."); render(true); }); return; }
   if (ds.start) { startSession(ds.start); return; }
   if (ds.skill) { openSkill(ds.skill); return; }
+  if (ds.care) { openCare(ds.care); return; }
+  if (ds.harea) { careTabs(ds.harea); return; }
   if (ds.prob) { openProblem(ds.prob); return; }
   if (ds.art) { openArt(ds.art); return; }
   if (ds.close) { closeSheet(); return; }
@@ -171,7 +174,7 @@ async function ytLink(key) {
   const m = save({c:"media", kind:"yt", yt: id, note: v.n || "", at: Date.now(), dog: dog().id, ctx: key});
   routeAttach(key, [m.id]); toast("check", "YouTube video dodan");
 }
-document.addEventListener("input", e => { if (e.target.id === "q") setQ(e.target.value); else if (e.target.id === "tq") setTQ(e.target.value); else if (e.target.id === "gq") setGQ(e.target.value); });
+document.addEventListener("input", e => { if (e.target.id === "q") setQ(e.target.value); else if (e.target.id === "tq") setTQ(e.target.value); else if (e.target.id === "hq") setHQ(e.target.value); else if (e.target.id === "gq") setGQ(e.target.value); });
 document.addEventListener("focusout", () => setTimeout(() => { if (pendingRender && !$("#main").contains(document.activeElement)) render(true); }, 50));
 /* tipkovnica: Ctrl+K (Cmd+K) ili / otvara pretragu svega */
 document.addEventListener("keydown", e => { if (!person() || !dog() || sheetOpen() || document.querySelector(".lightbox, #tour, #dogWiz")) return;

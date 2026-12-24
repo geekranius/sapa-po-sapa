@@ -44,7 +44,7 @@ const OV = {
 
 /* zaključi upute za svaki korak */
 export function plan(skill, frames) {
-  const ov = OV[skill.id] || [];
+  const ov = OV[skill.id] || skill.o || [];
   return frames.map((f, i) => {
     const prev = frames[i - 1], [pose, prop = "", pos = "none", say = "", cap = ""] = f, after = !!(prev && MARK.test(prev[3] || ""));
     const d = {pose, pos, say, cap, mark: MARK.test(say), back: BACKS.has(prop) ? prop : skill.prop === "crate" && skill.id === "oblikovanje" ? "box" : "", person: prop === "person" ? "guest" : "owner",
