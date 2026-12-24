@@ -5,12 +5,13 @@ import { readFileSync, mkdtempSync } from "node:fs";
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
+import { gzipSync, deflateRawSync } from "node:zlib";
 import { join } from "node:path";
-import { parseProduct, shopifyJson, wooJson, wooProductId, robotsAllows, gtin, num, pricelistLink, detectPlatform, parsePricelist, pricelistFile, nameScore } from "../functions/api/price-parse.js";
+import { parseProduct, shopifyJson, wooJson, wooProductId, robotsAllows, gtin, num, pricelistLink, detectPlatform, parsePricelist, pricelistFile, pricelistFiles, pricelistSubpage, decodeText, unpack, nameScore } from "../functions/api/price-parse.js";
 import { priceReason, normRule, isSale, cleanUrl } from "../public/js/price-core.js";
 import { safeUrl } from "../functions/api/prices.js";
 
-const F = n => readFileSync(new URL("./fixtures/prices/" + n, import.meta.url), "utf8");
+const FB = n => readFileSync(new URL("./fixtures/prices/" + n, import.meta.url)), F = n => FB(n).toString("utf8");
 let checks = 0; const errs = [], ok = (c, m) => { checks++; if (!c) errs.push(m); };
 
 /* ---------- 1) parseri ---------- */
@@ -47,6 +48,28 @@ ok(pricelistFile(F("cjenici.html"), "https://t.hr/cjenik/") === "https://t.hr/up
 ok(pricelistLink(F("sifra.html"), "https://t.hr/p") === "https://t.hr/cjenik-proizvoda/", "cjenik proizvoda, ne cjenik dostave");
 ok(parseProduct(F("sifra.html"), "https://t.hr/p").sku === "HPD605843", "šifra s teksta stranice");
 ok(nameScore("Royal Canin Mini Adult 8 kg", "ROYAL CANIN Mini Adult 8kg") === 1 && nameScore("Royal Canin Mini Adult 8 kg", "Josera Mini Deluxe 4,5 kg") < 0.6, "traženje po nazivu");
+
+/* drugi načini objave: „Objava cjenika” u podnožju, popis u JSON-u stranice, jednostruki navodnici, Windows-1250, .zip/.gz */
+ok(pricelistLink('<a href="/pages/objava-cjenika" class="x">Objava cjenika</a>', "https://t.hr/") === "https://t.hr/pages/objava-cjenika" && pricelistLink('<a href="/usluge">Cjenik usluga</a><a href="/p/procjenika">Procjenik</a>', "https://t.hr/") === null, "poveznica „Objava cjenika”");
+const jf = pricelistFiles(F("cjenik-json.html").replace("BASE", "https:\\/\\/cdn.shopify.com"), "https://t.hr/pages/objava-cjenika");
+ok(jf.length === 4, "sve datoteke iz JSON-a " + JSON.stringify(jf));
+ok(pricelistFile(F("cjenik-json.html").replace("BASE\\/s\\/files\\/1\\/0001", "https:\\/\\/cdn.shopify.com\\/s\\/files\\/1\\/0001\\/0002\\/0003"), "https://t.hr/pages/objava-cjenika") === "https://t.hr/cdn/shop/files/PRODAVAONICA_GRAD_ULICA_6_PJ6_WEB_0080_20261223_230013.csv", "JSON u stranici: najnoviji cjenik web trgovine, na domeni trgovine");
+ok(pricelistFile('<a href="/f/web_20261101_0800.csv">w</a><a href="/f/Ilica_1_20261224_0800.csv">p</a>', "https://t.hr/") === "https://t.hr/f/Ilica_1_20261224_0800.csv", "zastarjeli web cjenik ne pobjeđuje današnji");
+ok(pricelistFile('<button data-url="/f/12345678901_ZA_SVA_PRODAJNA_MJESTA_PROIZVODI_1_20261224_0800.zip">Preuzmi</button><a href="/f/12345678901_ZA_SVA_PRODAJNA_MJESTA_USLUGE_1_20261224_0900.csv">u</a><a href="/sitemap.xml">x</a>', "https://t.hr/") === "https://t.hr/f/12345678901_ZA_SVA_PRODAJNA_MJESTA_PROIZVODI_1_20261224_0800.zip", "gumb s data-url, bez cjenika usluga i sitemapa");
+ok(pricelistFile('<select><option value="/f/a_20261223.xml">1</option><option value="/f/a_20261224.xml">2</option></select>', "https://t.hr/") === "https://t.hr/f/a_20261224.xml" && pricelistFile('<script>var u = "https:\\/\\/t.hr\\/f\\/b.csv"; load(u)</script>', "https://t.hr/") === "https://t.hr/f/b.csv" && pricelistFile('<a href="/apps/cjenik/preuzmi?id=7">Preuzmi CSV</a>', "https://t.hr/") === "https://t.hr/apps/cjenik/preuzmi?id=7", "izbornik, adresa u skripti, gumb „Preuzmi CSV”");
+ok(pricelistSubpage('<a href="/cjenik">Cjenik</a><a href="/cjenik-dostave">Cjenik dostave</a><a href="https://drugi.hr/cjenik">Cjenik</a><a href="/cjenik/arhiva">Arhiva cjenika</a>', "https://t.hr/cjenik") === "https://t.hr/cjenik/arhiva", "podstranica s popisom cjenika");
+const w5 = decodeText(FB("cjenik-1250.csv"), "text/csv"), p5 = parsePricelist(w5), r5 = c => p5.find(r => r.code === c);
+ok(p5.length === 3 && r5("RCMA8").name === "Mini Adult 8kg" && r5("RCMA8").gtin === "3182550402170" && r5("RCMA8").price === 60.99 && r5("RCMA8").anchor === 58.99 && !r5("RCMA8").sale, "kratki_naziv, pom_sifra i barkod u stupcu sifra " + JSON.stringify(p5[0]));
+ok(r5("AC-2").name === "Hill's šnicla žuta 2kg" && r5("AC-2").sale && r5("AC-2").reg === null && isSale(r5("AC-2")) && r5("RCMA8A").gtin === null, "Windows-1250, apostrof, akcija bez redovne cijene, interni barkod " + JSON.stringify(p5.slice(1)));
+ok(decodeText(Buffer.from("naziv;š"), "text/csv") === "naziv;š", "UTF-8 ostaje UTF-8");
+ok(parsePricelist('"Trgovina d.o.o.";;\n"Naziv";"Šifra";"Maloprodajna cijena"\n"Cijev 5"" crna";"A1";"3,50"\n')[0].name === 'Cijev 5" crna', "naslov iznad zaglavlja, udvojeni navodnici");
+const zip = (name, data, m) => { const n = Buffer.from(name), d = m ? deflateRawSync(data) : data, l = Buffer.alloc(30), c = Buffer.alloc(46), e = Buffer.alloc(22);
+  l.writeUInt32LE(0x04034b50); l.writeUInt16LE(m, 8); l.writeUInt32LE(d.length, 18); l.writeUInt32LE(data.length, 22); l.writeUInt16LE(n.length, 26);
+  c.writeUInt32LE(0x02014b50); c.writeUInt16LE(m, 10); c.writeUInt32LE(d.length, 20); c.writeUInt32LE(data.length, 24); c.writeUInt16LE(n.length, 28);
+  e.writeUInt32LE(0x06054b50); e.writeUInt16LE(1, 10); e.writeUInt32LE(46 + n.length, 12); e.writeUInt32LE(30 + n.length + d.length, 16); return new Uint8Array(Buffer.concat([l, n, d, c, n, e])); };
+const raw = FB("cjenik.csv"), same = async b => Buffer.from(await unpack(b)).equals(raw);
+ok(await same(zip("cjenik.csv", raw, 8)) && await same(zip("cjenik.csv", raw, 0)) && await same(new Uint8Array(gzipSync(raw))) && await same(new Uint8Array(raw)), "cjenik u .zip i .gz");
+ok(shopifyJson(JSON.parse(F("shopify.json")), "https://s.test/products/acana", JSON.parse(F("shopify.json")).variants[1].sku).avail === false, "Shopify: ostaje varijanta koju pratimo");
 
 /* ---------- 2) pravila obavijesti ---------- */
 const R = normRule({});
@@ -88,6 +111,18 @@ if (!process.argv.includes("--unit")) {
     if (q.url === "/hill") return html(F("sifra.html"));
     s.writeHead(404); s.end();
   }).listen(S2P);
+  /* Shopify trgovina: „Objava cjenika” u podnožju, popis datoteka u JSON-u stranice, cjenik bez dostupnosti */
+  const S3P = 8795, S3 = `http://localhost:${S3P}`, shop3 = {avail: true, hits: []};
+  createServer((q, s) => {
+    const send = (t, b) => { s.writeHead(200, {"content-type": t}); s.end(b); }; shop3.hits.push(q.url);
+    if (q.url === "/robots.txt") return send("text/plain", "User-agent: *\nAllow: /");
+    if (q.url === "/") return send("text/html", `<html><head><title>Pet Tri</title></head><body>${"<!-- cdn.shopify.com -->".repeat(100000)}<a href="/pages/objava-cjenika">Objava cjenika</a></body></html>`);
+    if (q.url === "/pages/objava-cjenika") return send("text/html; charset=utf-8", F("cjenik-json.html").replace("BASE", S3));
+    if (q.url.endsWith("PJ6_WEB_0080_20261223_230013.csv")) return send("text/csv", FB("cjenik-1250.csv"));
+    if (q.url === "/products/mini") return send("text/html", F("shopify.html"));
+    if (q.url === "/products/mini.js") return send("application/json", JSON.stringify({title: "Royal Canin Mini Adult 8 kg", variants: [{id: 1, title: "Default Title", sku: "RCMA8", barcode: "3182550402170", price: 6099, compare_at_price: null, available: shop3.avail}]}));
+    s.writeHead(404); s.end();
+  }).listen(S3P);
   const wr = spawn(process.platform === "win32" ? "npx.cmd" : "npx", ["wrangler", "dev", "-c", "tests/wrangler.test.toml", "--local", "--port", String(PORT), "--test-scheduled", "--persist-to", mkdtempSync(join(tmpdir(), "d1-"))], {stdio: ["ignore", "pipe", "pipe"]});
   let log = ""; wr.stdout.on("data", d => log += d); wr.stderr.on("data", d => log += d);
   const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -161,6 +196,18 @@ if (!process.argv.includes("--unit")) {
     shop.price = "40.00"; await fetch(B + "/run", {method: "POST"}); await wait(1500);
     const ib3 = await api(`/inbox?sid=${w3.j.sid}&k=${w3.j.secret}&since=0`);
     ok(ib3.j && ib3.j.notes.some(n => n.reason === "cheapest" && n.price === 40), "obavijest: najjeftinije među trgovinama " + JSON.stringify(ib3.j));
+    // cjenik iz JSON-a stranice (npr. Shopify tema)
+    r = await api("/shop", {method: "POST", body: {url: S3}});
+    ok(r.j && r.j.pricelist === S3 + "/pages/objava-cjenika" && r.j.list && r.j.list.rows === 3 && r.j.list.barcodes === 2 && r.j.list.sales === 1 && !r.j.list.err, "trgovina s cjenikom u JSON-u stranice " + JSON.stringify(r.j));
+    r = await api("/find", {method: "POST", body: {name: "Acana šnicla žuta 2 kg", shops: [{url: S3}]}});
+    ok(r.j && r.j.shops[0].hits.some(x => x.sku === "AC-2" && x.sale && /šnicla žuta/.test(x.name)), "traženje u Windows-1250 cjeniku " + JSON.stringify(r.j));
+    const w4 = await api("/watch", {method: "PUT", body: {items: [{url: S3 + "/products/mini"}]}}); await wait(1500);
+    const t4 = async () => (await api("/t?ids=" + w4.j.items[0].id)).j.items[0];
+    let i4 = await t4();
+    ok(i4.price === 60.99 && i4.anchor === 58.99 && i4.avail === true && !i4.sale, "Shopify proizvod: cijena i sidrena iz cjenika, dostupnost sa stranice " + JSON.stringify(i4));
+    shop3.avail = false; await fetch(B + "/run", {method: "POST"}); await wait(1200); i4 = await t4();
+    ok(i4.avail === false, "cjenik bez dostupnosti: nestanak sa zalihe se i dalje vidi " + JSON.stringify(i4));
+    ok(shop3.hits.filter(x => /\.csv$/.test(x)).length <= 2, "cjenik se ne preuzima za svaki proizvod " + JSON.stringify(shop3.hits));
     // brisanje
     ok((await api("/watch", {method: "DELETE", body: {sid, secret}})).j.ok, "brisanje pretplate");
     ok((await api(`/inbox?sid=${sid}&k=${secret}&since=0`)).s === 401, "pretplata obrisana");

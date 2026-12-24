@@ -4,7 +4,7 @@
 // pretplatama (isti proizvod se dohvaća jednom za sve).
 // Pristojnost prema trgovinama: robots.txt, iskren User-Agent i potpis bota (Web Bot Auth), rijetko (svakih 8 do 10 h),
 // najviše 2 proizvoda iste trgovine po pokretanju, poštuje 429 / Retry-After; ne zaobilazi zaštite ni prijave.
-import { parseProduct, shopifyJson, wooJson, wooProductId, robotsAllows, detectPlatform, pricelistLink, parsePricelist, pricelistFile, nameScore, gtin } from "./price-parse.js";
+import { parseProduct, shopifyJson, wooJson, wooProductId, robotsAllows, detectPlatform, pricelistLink, parsePricelist, pricelistFiles, pricelistSubpage, decodeText, unpack, nameScore, gtin } from "./price-parse.js";
 import { priceReason, normRule, isSale } from "../../public/js/price-core.js";
 import { RL_TABLE, rate, rlKey, clientIp, safeEqual, appOrigin } from "./guard.js";
 import { vapid, vapidAuth } from "./track.js";
@@ -28,7 +28,7 @@ const SCHEMA = [
 let ready = false;
 async function init(db) {
   if (ready) return; await db.batch(SCHEMA.map(s => db.prepare(s)));
-  for (const a of ["ALTER TABLE phost ADD COLUMN pricelist TEXT", "ALTER TABLE psubt ADD COLUMN grp TEXT"]) { try { await db.prepare(a).run(); } catch (e) {} }   // starije baze
+  for (const a of ["ALTER TABLE phost ADD COLUMN pricelist TEXT", "ALTER TABLE psubt ADD COLUMN grp TEXT", "ALTER TABLE ptarget ADD COLUMN sale INTEGER"]) { try { await db.prepare(a).run(); } catch (e) {} }   // starije baze
   ready = true;
 }
 
@@ -44,7 +44,7 @@ const str = (v, max = 120) => String(v ?? "").trim().slice(0, max);
 const jp = (s, d) => { try { return s ? JSON.parse(s) : d; } catch (e) { return d; } };
 const HOUR = 3600e3, DAY = 864e5;
 const KEEP_HIST = 180 * DAY, SUB_IDLE = 90 * DAY, NOTE_KEEP = 14 * DAY;
-const MAX_ITEMS = 200, MAX_BYTES = 2_000_000, MAX_LIST_BYTES = 8_000_000;
+const MAX_ITEMS = 200, MAX_BYTES = 4_000_000, MAX_LIST_BYTES = 8_000_000;
 
 /* ---------- adrese: samo javne https stranice (bez IP adresa, prijave i neobičnih portova) ---------- */
 export function safeUrl(s, env = {}) {
@@ -127,7 +127,9 @@ async function getText(db, env, url, accept = "text/html,application/xhtml+xml",
     while (n < max) { const {done, value} = await reader.read(); if (done) break; parts.push(value); n += value.length; }
     try { reader.cancel(); } catch (e) {}
     const buf = new Uint8Array(n); let o = 0; for (const p of parts) { buf.set(p.subarray(0, Math.min(p.length, n - o)), o); o += p.length; if (o >= n) break; }
-    return {text: new TextDecoder().decode(buf), url, type: r.headers.get("content-type") || ""};
+    const type = r.headers.get("content-type") || "";
+    let raw = buf; if (max === MAX_LIST_BYTES) { try { raw = await unpack(buf, max); } catch (e) { return {err: "empty"}; } }   /* cjenik u .zip ili .gz */
+    return {text: decodeText(raw, type), url, type};
   }
   return {err: "redirects"};
 }
@@ -135,42 +137,55 @@ async function getJson(db, env, url) { const r = await getText(db, env, url, "ap
 
 /* ---------- službeni cjenik trgovine: jednom dnevno, predmemorija u Workeru (isti cjenik za sve korisnike) ---------- */
 const LISTS = new Map();   // host → {at, rows, file}
-const LIST_TTL = 6 * HOUR;
+const LIST_TTL = 6 * HOUR, LIST_ERR_TTL = HOUR / 4;
 async function setPricelist(db, host, url) { await db.prepare("INSERT INTO phost(host, pricelist) VALUES(?,?) ON CONFLICT(host) DO UPDATE SET pricelist = excluded.pricelist").bind(host, url).run(); LISTS.delete(host); }
 export async function listRows(db, env, host) {
   const h = await hostRow(db, host); if (!h.pricelist) return null;
-  const c = LISTS.get(host); if (c && Date.now() - c.at < LIST_TTL) return c;
-  const page = await getText(db, env, h.pricelist, "text/html,text/csv,application/xml,text/xml;q=0.9,*/*;q=0.5", MAX_LIST_BYTES);
-  if (page.err) { const o = {at: Date.now(), rows: [], err: page.err}; LISTS.set(host, o); return o; }
-  let text = page.text, file = page.url;
-  const isData = /csv|xml/i.test(page.type) || /^\s*(\uFEFF)?\s*(<\?xml|[^<\n]*[;,\t][^<\n]*\n)/.test(text.slice(0, 2000));
-  if (!isData || /<html/i.test(text.slice(0, 2000))) {
-    file = pricelistFile(text, page.url);
-    if (!file) { const o = {at: Date.now(), rows: [], err: "nofile"}; LISTS.set(host, o); return o; }
-    const f = await getText(db, env, file, "text/csv,application/xml,text/xml,*/*;q=0.5", MAX_LIST_BYTES);
-    if (f.err) { const o = {at: Date.now(), rows: [], err: f.err}; LISTS.set(host, o); return o; }
-    text = f.text;
+  const c = LISTS.get(host); if (c && Date.now() - c.at < (c.err ? LIST_ERR_TTL : LIST_TTL)) return c;
+  const keep = o => { LISTS.set(host, o = Object.assign({at: Date.now()}, o)); return o; };
+  const get = (u, accept) => getText(db, env, u, accept, MAX_LIST_BYTES), DATA = "text/csv,application/xml,text/xml,*/*;q=0.5";
+  const isData = p => !/<html/i.test(p.text.slice(0, 2000)) && (/csv|\bxml/i.test(p.type) || /^\s*(\uFEFF)?\s*(<\?xml|[^<\n]*[;,\t][^<\n]*\n)/.test(p.text.slice(0, 2000)));
+  let page = await get(h.pricelist, "text/html,text/csv,application/xml,text/xml;q=0.9,*/*;q=0.5");
+  if (page.err) return keep({rows: [], err: page.err});
+  if (isData(page)) return keep({rows: parsePricelist(page.text), file: page.url});
+  let files = pricelistFiles(page.text, page.url);
+  if (!files.length) {   /* popis je na podstranici ili u okviru: najviše jedan korak dalje */
+    const sub = pricelistSubpage(page.text, page.url), p2 = sub && await get(sub, "text/html,*/*;q=0.5");
+    if (p2 && !p2.err) { if (isData(p2)) return keep({rows: parsePricelist(p2.text), file: p2.url}); files = pricelistFiles(p2.text, p2.url); }
   }
-  const o = {at: Date.now(), rows: parsePricelist(text), file};
-  LISTS.set(host, o); return o;
+  if (!files.length) return keep({rows: [], err: "nofile"});
+  let err = null;
+  for (const file of files.slice(0, 2)) {   /* današnja datoteka katkad još nije dostupna: tada sljedeća */
+    const f = await get(file, DATA); if (f.err) { err = f.err; continue; }
+    const rows = parsePricelist(f.text); if (rows.length) return keep({rows, file}); err = null;
+  }
+  return keep(err ? {rows: [], err} : {rows: [], file: files[0]});
 }
 const findRow = (rows, code, g) => (code && rows.find(r => r.code && r.code.toLowerCase() === String(code).toLowerCase())) || (g && rows.find(r => r.gtin === g)) || null;
-const fromRow = r => ({name: r.brand && !r.name.toLowerCase().includes(r.brand.toLowerCase()) ? r.brand + " " + r.name : r.name, price: r.price, cur: "EUR", reg: r.reg, anchor: r.anchor, avail: r.avail, gtin: r.gtin, sku: r.code, src: "cjenik"});
+const fromRow = r => ({name: r.brand && !r.name.toLowerCase().includes(r.brand.toLowerCase()) ? r.brand + " " + r.name : r.name, price: r.price, cur: "EUR", reg: r.reg, anchor: r.anchor, avail: r.avail, gtin: r.gtin, sku: r.code, sale: r.sale, src: "cjenik"});
 const plCode = url => { const m = String(url).match(/#pl=([^#]+)$/); return m ? decodeURIComponent(m[1]) : null; };
 
+/* podaci sa stranice + redak cjenika: ono što cjenik ne navodi (dostupnost, precrtana cijena, barkod) ostaje sa stranice */
+function fromList(p, r) {
+  const l = fromRow(r), o = Object.assign({}, p); for (const k of Object.keys(l)) if (l[k] != null) o[k] = l[k];
+  o.name = p.name || l.name; if (!(o.reg > o.price)) o.reg = null;
+  return o;
+}
 /* stranica proizvoda → cijena (schema.org / meta, pa Shopify ili WooCommerce JSON ako je trgovina na toj platformi) */
 export async function readProduct(db, env, url, known = {}) {
   /* proizvod samo iz cjenika */
   const pc = plCode(url);
   if (pc) { const l = await listRows(db, env, hostKey(url)); if (!l || l.err) return {err: (l && l.err) || "nolist"}; const r = findRow(l.rows, pc); return r ? fromRow(r) : {err: "notinlist"}; }
-  /* poznata šifra ili barkod i trgovina s cjenikom: dovoljan je cjenik, stranica se ne otvara */
-  if (known.sku || known.gtin) { const l = await listRows(db, env, hostKey(url)); const r = l && !l.err && findRow(l.rows, known.sku, known.gtin); if (r) return Object.assign(fromRow(r), {name: known.name || fromRow(r).name}); }
-  const page = await getText(db, env, url); if (page.err) return {err: page.err, status: page.status};
+  /* poznata šifra ili barkod i trgovina s cjenikom: dovoljan je cjenik, stranica se ne otvara (osim kad cjenik ne navodi dostupnost) */
+  const lk = known.sku || known.gtin ? await listRows(db, env, hostKey(url)) : null, kr = lk && !lk.err && findRow(lk.rows, known.sku, known.gtin);
+  const knownRow = kr ? Object.assign(fromRow(kr), {name: known.name || fromRow(kr).name}) : null;
+  if (knownRow && kr.avail != null) return knownRow;
+  const page = await getText(db, env, url); if (page.err) return knownRow && page.err !== "http" ? Object.assign(knownRow, {avail: known.avail ?? null}) : {err: page.err, status: page.status};
   let p = parseProduct(page.text, page.url);
   const u = new URL(page.url);
   if (p.platform === "shopify" && /\/products\/[^/]+/.test(u.pathname)) {
     const j = await getJson(db, env, `${u.origin}${u.pathname.replace(/\/$/, "").replace(/(\/products\/[^/]+).*$/, "$1")}.js${u.search}`);
-    const s = shopifyJson(j, page.url); if (s && s.price != null) p = Object.assign({}, p, s, {cur: p.cur || "EUR", anchor: p.anchor, img: s.img || p.img});
+    const s = shopifyJson(j, page.url, known.sku); if (s && s.price != null) p = Object.assign({}, p, s, {cur: p.cur || "EUR", anchor: p.anchor, img: s.img || p.img});
   } else if (p.platform === "woocommerce") {
     const id = wooProductId(page.text);
     if (id) { const s = wooJson(await getJson(db, env, `${u.origin}/wp-json/wc/store/v1/products/${id}`)); if (s && s.price != null) p = Object.assign({}, p, s, {anchor: p.anchor, img: s.img || p.img}); }
@@ -178,27 +193,27 @@ export async function readProduct(db, env, url, known = {}) {
   const host = hostKey(page.url);
   if (p.pricelist && !(await hostRow(db, host)).pricelist) await setPricelist(db, host, p.pricelist);
   /* cjenik ima prednost za cijenu, akciju i sidrenu cijenu (službeni podatak), kad se proizvod nađe po šifri ili barkodu */
-  if (p.sku || p.gtin) { const l = await listRows(db, env, host); const r = l && !l.err && findRow(l.rows, p.sku, p.gtin); if (r) p = Object.assign({}, p, fromRow(r), {name: p.name || fromRow(r).name, img: p.img, platform: p.platform}); }
+  if (p.sku || p.gtin) { const l = await listRows(db, env, host); const r = l && !l.err && findRow(l.rows, p.sku, p.gtin); if (r) p = fromList(p, r); }
   if (p.price == null) return {err: "noprice", name: p.name, platform: p.platform};
   return p;
 }
 
 /* ---------- osvježavanje jednog cilja i obavijesti ---------- */
 async function refresh(db, env, t, pushTo) {
-  const now = Date.now(), p = await readProduct(db, env, t.url, t.ok_at ? {sku: t.sku, gtin: t.gtin, name: t.name} : {});
+  const now = Date.now(), p = await readProduct(db, env, t.url, t.ok_at ? {sku: t.sku, gtin: t.gtin, name: t.name, avail: t.avail == null ? null : !!t.avail} : {});
   if (p.err) {
     const fail = (t.fail || 0) + 1, wait = p.err === "busy" ? 6 * HOUR : Math.min(72, 2 ** Math.min(fail, 6)) * HOUR;
     await db.prepare("UPDATE ptarget SET fail = ?, err = ?, next_at = ? WHERE id = ?").bind(fail, p.err, now + wait, t.id).run();
     return false;
   }
   const avail = p.avail === false ? 0 : 1, next = now + (p.src === "cjenik" ? 12 : 8) * HOUR + Math.floor(Math.random() * 2 * HOUR);
-  const changed = t.price == null || Math.abs(p.price - t.price) > 0.004 || (t.reg ?? null) !== (p.reg ?? null) || (t.avail ?? 1) !== avail;
-  const st = [db.prepare("UPDATE ptarget SET name = ?, price = ?, cur = ?, reg = ?, anchor = ?, avail = ?, gtin = ?, sku = ?, img = ?, src = ?, ok_at = ?, fail = 0, err = NULL, next_at = ? WHERE id = ?")
-    .bind(str(p.name, 200) || t.name, p.price, p.cur || "EUR", p.reg ?? null, p.anchor ?? t.anchor ?? null, avail, p.gtin || null, p.sku || null, p.img ? str(p.img, 500) : null, p.src || null, now, next, t.id)];
+  const changed = t.price == null || Math.abs(p.price - t.price) > 0.004 || (t.reg ?? null) !== (p.reg ?? null) || (t.avail ?? 1) !== avail || (t.sale != null && !!t.sale !== isSale(p));
+  const st = [db.prepare("UPDATE ptarget SET name = ?, price = ?, cur = ?, reg = ?, anchor = ?, avail = ?, gtin = ?, sku = ?, img = ?, src = ?, sale = ?, ok_at = ?, fail = 0, err = NULL, next_at = ? WHERE id = ?")
+    .bind(str(p.name, 200) || t.name, p.price, p.cur || "EUR", p.reg ?? null, p.anchor ?? t.anchor ?? null, avail, p.gtin || null, p.sku || null, p.img ? str(p.img, 500) : null, p.src || null, isSale(p) ? 1 : 0, now, next, t.id)];
   if (changed) st.push(db.prepare("INSERT INTO phist(tid, t, price, reg, avail) VALUES(?,?,?,?,?)").bind(t.id, now, p.price, p.reg ?? null, avail));
   await db.batch(st);
   if (!changed || t.price == null) return true;
-  const ev = {old: t.price, price: p.price, wasSale: isSale(t), sale: isSale(p), wasAvail: (t.avail ?? 1) !== 0, avail: !!avail, anchor: p.anchor ?? t.anchor, reg: p.reg};
+  const ev = {old: t.price, price: p.price, wasSale: t.sale == null && p.sale ? true : isSale(t), sale: isSale(p), wasAvail: (t.avail ?? 1) !== 0, avail: !!avail, anchor: p.anchor ?? t.anchor, reg: p.reg};
   const subs = await db.prepare("SELECT x.sid, x.rule, x.grp, s.endpoint FROM psubt x JOIN psub s ON s.sid = x.sid WHERE x.tid = ?").bind(t.id).all();
   for (const s of subs.results) {
     /* najjeftinije među trgovinama istog proizvoda (ista skupina na tom uređaju) */
@@ -259,7 +274,7 @@ async function subOf(db, sid, secret) {
   const s = await db.prepare("SELECT * FROM psub WHERE sid = ?").bind(str(sid, 40)).first();
   return s && safeEqual(s.secret, await sha(String(secret || ""))) ? s : null;
 }
-const pub = t => ({id: t.id, url: t.url, host: t.host, name: t.name, price: t.price, cur: t.cur, reg: t.reg, anchor: t.anchor, avail: t.avail == null ? null : !!t.avail, gtin: t.gtin, img: t.img, ok: t.ok_at, err: t.err, next: t.next_at});
+const pub = t => ({id: t.id, url: t.url, host: t.host, name: t.name, price: t.price, cur: t.cur, reg: t.reg, anchor: t.anchor, avail: t.avail == null ? null : !!t.avail, gtin: t.gtin, sale: !!t.sale, img: t.img, ok: t.ok_at, err: t.err, next: t.next_at});
 
 export async function handle(req, env, ctx) {
   if (req.method === "OPTIONS") return new Response(null, {headers: CORS});
@@ -276,7 +291,8 @@ export async function handle(req, env, ctx) {
     const bd = await body(req), u = safeUrl(bd.url, env); if (!u) return ERR("Neispravna adresa");
     const home = new URL("/", u).toString(), page = await getText(db, env, home);
     const host = hostKey(home), hr = await hostRow(db, host);
-    const pl = bd.pricelist ? safeUrl(bd.pricelist, env) : null;
+    let pl = bd.pricelist ? safeUrl(bd.pricelist, env) : null;
+    if (pl) { const x = new URL(pl); x.searchParams.delete("srsltid"); pl = x.toString(); }   /* oznaka iz Google rezultata */
     if (bd.pricelist && (!pl || hostKey(pl) !== host)) return ERR("Cjenik mora biti na adresi trgovine");
     if (page.err && !pl) return J({host, url: home, ok: false, err: page.err, robots: page.err !== "robots"});
     const og = page.text && (page.text.match(/<meta[^>]+property=["']og:site_name["'][^>]*content=["']([^"']+)/i) || [])[1];

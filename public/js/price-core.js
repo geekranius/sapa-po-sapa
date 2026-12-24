@@ -21,8 +21,8 @@ export function priceReason(ev, rule) {
   if (rule.cheapest && ev.cheapest) return "cheapest";
   return null;
 }
-/* akcija: oznaka trgovine (precrtana / redovna cijena veća od trenutne) */
-export const isSale = p => !!(p && p.price != null && p.reg != null && p.reg > p.price);
+/* akcija: precrtana (redovna) cijena veća od trenutne, ili oznaka posebne prodaje u službenom cjeniku koji redovnu cijenu ne navodi */
+export const isSale = p => !!(p && p.price != null && (p.sale || (p.reg != null && p.reg > p.price)));
 export const pct = (a, b) => a && b ? Math.round((a - b) / a * 100) : 0;
 export const money = (v, cur, en) => v == null ? "" : (en ? v.toFixed(2) : v.toFixed(2).replace(".", ",")) + " " + (!cur || cur === "EUR" ? "€" : cur);
 /* adresa koju korisnik upiše → https URL (bez praznina) ili null */
