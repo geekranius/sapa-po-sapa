@@ -59,7 +59,7 @@ export const CHAPTERS = [
     S("vise", 'a[href="#pracenje"]', "Praćenje", "Tracking", "Find Hub, GPS i Meshtastic oznake: gdje je pas i što ako se izgubi.", "Find Hub, GPS and Meshtastic tags: where your dog is and what to do if it gets lost."),
     S("vise", 'a[href="#kupnja"]', "Kupnja i cijene", "Shopping and prices", "Dodaj svoje trgovine i proizvode (npr. hranu): javimo ti kad cijena padne, kad je akcija ili se proizvod vrati na zalihu.", "Add your own shops and products (e.g. food): we’ll tell you when the price drops, there’s a sale or the product is back in stock."),
     S("vise", 'a[href="#kartice"]', "Moje kartice", "My cards", "Skeniraj kartice vjernosti trgovina i pokaži ih na blagajni s mobitela.", "Scan your shop loyalty cards and show them at the till from your phone."),
-    S("vise", 'a[href="#pucnjava"]', "Pucnjava", "Bangs and fireworks", "Petarde i vatromet: zabilježi kad čuješ pucanje i uključi upozorenja u blizini.", "Firecrackers and fireworks: note when you hear bangs and turn on alerts nearby."),
+    S("vise", 'a[href="#pucnjava"]', "Pucnjava", "Bangs and fireworks", "Petarde i vatromet: otvori kartu dojava i zabilježi kad čuješ pucanje.", "Firecrackers and fireworks: open the map of reports and note when you hear bangs."),
     S("vise", 'a[href="#napredak"]', "Napredak", "Progress", "Postignuća i napredak po vještinama; podijeli ga s prijateljima.", "Achievements and progress by skill; share it with friends."),
     S("vise", 'a[href="#vodic"]', "Vodič je uvijek ovdje", "The guide is always here", "Ovdje ponoviš cijeli vodič ili samo poglavlje koje ti nije jasno. Sretno s treningom!", "Here you can replay the whole guide or just the chapter that wasn’t clear. Happy training!")]}
 ];

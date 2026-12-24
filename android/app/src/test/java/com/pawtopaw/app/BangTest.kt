@@ -7,7 +7,7 @@ import kotlin.math.PI
 import kotlin.math.exp
 import kotlin.math.sin
 
-/* Slušanje pucnjave bez mobitela: umjetni zvukovi, epizode, udaljenost i smjer. */
+/* Slušanje pucnjave bez mobitela: umjetni zvukovi, epizode i zaokruživanje područja. */
 class BangTest {
     private val r = Random(7)
     /* šum razine a (0–32767), trajanje u sekundama */
@@ -56,17 +56,8 @@ class BangTest {
         assertEquals("druga četvrt", 3, run { log.add(60_000 + 12 * 60_000, -45.0, 45.83, 15.97); log.episodes.size })
         assertNotNull("bez lokacije", log.add(60_000 + 13 * 60_000, -45.0, Double.NaN, Double.NaN))
     }
-    @Test fun distanceAndDirection() {
+    @Test fun areaOnly() {
         assertEquals(1112.0, distance(45.80, 15.97, 45.81, 15.97), 2.0)
-        assertEquals(0, compass(45.80, 15.97, 45.81, 15.97)); assertEquals(2, compass(45.80, 15.97, 45.80, 15.99))
-        assertEquals(4, compass(45.80, 15.97, 45.79, 15.97)); assertEquals(7, compass(45.80, 15.97, 45.81, 15.956))
-        assertEquals(45.8, tile(45.8), 1e-9); assertEquals(45.8, tile(45.8999), 1e-9); assertEquals(45.82, coarse(45.8178), 1e-9)
-    }
-    @Test fun nearestReport() {
-        val now = 10_000_000L
-        val l = listOf(Report("far", now, 45.85, 15.97, 65), Report("near", now - 60_000, 45.805, 15.97, 65), Report("old", now - 40 * 60_000, 45.801, 15.97, 65))
-        assertEquals("near", nearestNew(l, 45.80, 15.97, 2000, emptySet(), now)!!.id)
-        assertNull(nearestNew(l, 45.80, 15.97, 2000, setOf("near"), now))
-        assertEquals("far", nearestNew(l, 45.80, 15.97, 10000, setOf("near"), now)!!.id)
+        assertEquals(45.82, coarse(45.8178), 1e-9)
     }
 }

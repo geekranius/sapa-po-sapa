@@ -63,7 +63,7 @@ class MainActivity : Activity() {
         ClickerService.send(this, ClickerService.A_SOUND)
     }
 
-    override fun onResume() { super.onResume(); draw(); updates(); if (toClicker) { toClicker = false; scroll.post { clickerTitle?.let { scroll.smoothScrollTo(0, it.top) } } }; BangAlerts.status(this) { runOnUiThread { if (!isFinishing) draw() } } }
+    override fun onResume() { super.onResume(); draw(); updates(); if (toClicker) { toClicker = false; scroll.post { clickerTitle?.let { scroll.smoothScrollTo(0, it.top) } } } }
 
     override fun onPause() { Updater.onChange = null; super.onPause() }
 
@@ -187,16 +187,6 @@ class MainActivity : Activity() {
             text = getString(R.string.listen_walks); textSize = 16f; setTextColor(ink); isChecked = Store.listen(this@MainActivity) && ListenService.micOk(this@MainActivity); setPadding(0, dp(14), 0, dp(6))
             setOnCheckedChangeListener { _, on -> Store.setListen(this@MainActivity, on); if (on && !ListenService.micOk(this@MainActivity)) requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 3) }
         })
-        /* upozorenja iz Šapokalipse: tek kad je veza uključena na poslužitelju */
-        if (Store.sapoOn(this)) {
-            root.addView(Switch(this).apply {
-                text = getString(R.string.alerts); textSize = 16f; setTextColor(ink); isChecked = Store.alerts(this@MainActivity); isEnabled = allBase(); setPadding(0, dp(6), 0, dp(6))
-                setOnCheckedChangeListener { _, on -> Store.setAlerts(this@MainActivity, on); WalkService.watch(this@MainActivity) }
-            })
-            val km = listOf(1, 2, 5, 10); val cur = Store.alertRadius(this) / 1000
-            root.addView(button(getString(R.string.alert_radius, cur), main = false) { Store.setAlertRadius(this, km[(km.indexOf(cur) + 1) % km.size] * 1000); draw() })
-        }
-
         /* mjesta */
         root.addView(text(getString(R.string.places), 20f, true).apply { setPadding(0, dp(24), 0, dp(4)) })
         root.addView(text(getString(R.string.places_intro), 14f))
