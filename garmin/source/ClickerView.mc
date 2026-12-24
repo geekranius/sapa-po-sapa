@@ -17,7 +17,7 @@ class ClickerView extends WatchUi.View {
         var c = Graphics.TEXT_JUSTIFY_CENTER;
         var items = [
             sub != null ? [yes, Graphics.FONT_MEDIUM, sub[0], sub[1], c] : [yes, Graphics.FONT_MEDIUM, w * 90 / 100, h * 27 / 100, Graphics.TEXT_JUSTIFY_RIGHT],
-            [no, Graphics.FONT_MEDIUM, w * 15 / 100, h * 82 / 100, Graphics.TEXT_JUSTIFY_LEFT],
+            [no, Graphics.FONT_MEDIUM, w * 18 / 100, h * 82 / 100, Graphics.TEXT_JUSTIFY_LEFT],
             [title, Graphics.FONT_LARGE, sub != null ? w * 33 / 100 : w / 2, h * 42 / 100, c]
         ] as Array<Array>;
         var cut = status.find("\n");

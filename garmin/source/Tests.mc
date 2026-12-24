@@ -25,14 +25,19 @@ function buttonsAreYesAndNo(log as Test.Logger) as Boolean {
     return true;
 }
 
+/* površina samo za mjerenje slova; stariji satovi nemaju get(), pa bez provjere tipova */
+(:debug, :typecheck(false))
+function measureDc() as Graphics.Dc {
+    var opt = { :width => 8, :height => 8 };
+    if (Graphics has :createBufferedBitmap) { return Graphics.createBufferedBitmap(opt).get().getDc(); }
+    return new Graphics.BufferedBitmap(opt).getDc();
+}
+
 /* mjeri natpise pravim fontovima sata: nijedan ne smije preko drugoga, preko prozorčića ni izvan zaslona */
 (:test)
 function labelsFitTheScreen(log as Test.Logger) as Boolean {
     var set = System.getDeviceSettings(), w = set.screenWidth, h = set.screenHeight, sub = ClickerView.window(), good = true;
-    var bmp;
-    if (Graphics has :createBufferedBitmap) { bmp = Graphics.createBufferedBitmap({ :width => 8, :height => 8 }); if (bmp has :get) { bmp = bmp.get(); } }
-    else { bmp = new Graphics.BufferedBitmap({ :width => 8, :height => 8 }); }
-    var dc = (bmp as Graphics.BufferedBitmap).getDc();
+    var dc = measureDc();
     log.debug(w + "x" + h + " sub " + (sub == null ? "-" : sub.toString()));
     var texts = [
         ["YES", "NO", "Clicker", "Turn on the clicker\nin Companion"], ["YES", "NO", "Clicker", "Phone ready\n12.3 s"], ["YES", "NO", "YES", "NO is off\non your phone"],
