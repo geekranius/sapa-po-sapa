@@ -1,7 +1,6 @@
 /* Donošenje, traženje i igra kao alat za trening.
    Koraci su vlastiti opis općepoznatih metoda nagrađivanja (oblikovanje, lanac uzmi–drži–daj–podigni–nosi,
    igra kao nagrada, prekidač uzbuđenja). Knjige iz D.books su preporučeno dodatno štivo, ne izvor prepisanog teksta. */
-D.cats.push("Donošenje i igra");
 
 /* stara vještina „Donesi” postaje igra donošenja u novoj kategoriji */
 (() => { const s = D.skills.find(x => x.id === "donesi"); if (s) { s.cat = "Donošenje i igra"; s.name = "Donesi kroz igru (dvije igračke)"; } })();

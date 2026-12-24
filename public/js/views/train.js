@@ -7,7 +7,7 @@ import { thumbSVG } from "../scene.js";
 import { autoShare } from "../share.js";
 import { harnessViz, initHarnessViz, stopHarnessViz } from "../harness-viz.js";
 import { track, skillStats } from "../hub.js";
-import { F, finderHTML, pickHTML, filterEvent, setTQ } from "./skillfind.js";
+import { finderHTML, filterEvent, setCat, setTQ, afterFilter } from "./skillfind.js";
 export { setTQ };
 import { fillChallenges, progState } from "./challenge.js";
 
@@ -173,7 +173,7 @@ export function vTrening() {
   const seg = `<div class="seg" role="group" aria-label="Vrsta treninga">${[["vjestine","Vještine"],["prog","Programi"],["soc","Socijalizacija"],["obog","Obogaćivanje"]].map(s => `<button data-seg="${s[0]}" aria-pressed="${trainSeg===s[0]}">${s[1]}</button>`).join("")}</div>`;
   let body = "";
   if (trainSeg === "vjestine") {
-    body = `${pickHTML()}${finderHTML()}`;
+    body = finderHTML();
   } else if (trainSeg === "prog") {
     body = (D.programs || []).map(pg => {
       const sk = pg.steps.map(id => D.skills.find(s => s.id === id)).filter(Boolean);
@@ -203,12 +203,12 @@ export function vTrening() {
   }
   return `<section class="sec"><div class="wrap"><div class="row wrapr" style="margin-bottom:12px;gap:16px"><h1>Trening</h1><span class="sp">${seg}</span></div>
   <p class="small mute">Treniraš kao <b>${esc((person()||{}).name||"")}</b>. Napredak se vodi za svakog ukućana posebno.</p>
-  <a class="btn ghost sm" id="clkOpen" href="#kliker" style="margin-top:10px">${ic("speaker")}${tl("Kliker i vježbe s klikerom", "Clicker and clicker exercises")}</a>${body}</div></section>`;
+  <a class="btn ghost sm" id="clkOpen" href="#kliker" style="margin-top:10px">${ic("speaker")}${tl("Otvori kliker", "Open the clicker")}</a>${body}</div></section>`;
 }
 export function trainEvents(t, ds) {
   if (ds.seg) { trainSeg = ds.seg; return true; }
-  if (ds.cat) { F.cat = ds.cat; return true; }
-  if (ds.tf) { filterEvent(ds.tf); return true; }
+  if (ds.cat) { trainSeg = "vjestine"; setCat(ds.cat); afterFilter(`#tCatRow [data-cat="${ds.cat}"]`, true); return true; }
+  if (ds.tf) { filterEvent(ds.tf); afterFilter(`[data-tf="${ds.tf}"]`, ["all", "home", "reset", "open"].includes(ds.tf)); return true; }
   if (ds.tprog) { trainSeg = "prog"; setTimeout(() => { const el = $("#prog-" + ds.tprog); el && el.scrollIntoView({block: "start"}); }, 60); return true; }
   if (ds.enr) { save({c:"act", dog: dog().id, at: Date.now(), t: ds.enr}); toast("check", "Zabilježeno: +4 XP"); return true; }
   return false;

@@ -3261,7 +3261,7 @@ export default {
   ".articles[kliker].body.19": ["Start with the classic click at half volume. If your dog flinches, choose “Soft clicker” or “Tongue click”. Once you’ve chosen, stick with it: your dog learns that exact sound.","bhsek2"],
   ".articles[kliker].body.20": ["Some dogs dislike every click. Then the word “Yes!” is just as good, and for deaf dogs a thumbs up.","1xhngyn"],
   ".articles[kliker].body.21": ["## The clicker in the app","1cm0o2b"],
-  ".articles[kliker].body.22": ["Open Training → Clicker. Turn on the clicker on top of the app and drag it wherever you like. The mode for a locked phone is there too.","u0z111"],
+  ".articles[kliker].body.22": ["Open Training → Open the clicker. Turn on the clicker on top of the app and drag it wherever you like. The mode for a locked phone is there too.","1ijm8rc"],
   ".articles[kliker].body.23": ["Sources: Karen Pryor Clicker Training, VCA Animal Hospitals and PDSA; on the NO signal and pitch: S. Coren, Psychology Today.","pez3eg"],
   ".social.0.0": ["People","3rvli5"],
   ".social.0.1.0": ["Man with a beard","nnrj76"],

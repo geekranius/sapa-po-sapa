@@ -151,6 +151,7 @@ document.addEventListener("click", e => {
 document.addEventListener("change", async e => {
   const t = e.target;
   if (t.dataset && t.dataset.soc) { socToggle(t.dataset.soc, t.checked); return; }
+  if (t.dataset && t.dataset.tfsel) { trainEvents(t, {tf: t.dataset.tfsel + ":" + t.value}); render(true); return; }
   if (t.dataset && t.dataset.attach) {
     const key = t.dataset.attach, files = [...(t.files || [])]; if (!files.length) return;
     t.value = ""; await attachFiles(key, files);

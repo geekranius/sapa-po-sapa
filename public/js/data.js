@@ -112,7 +112,8 @@ D.goals = [
    Razina: t = naslov, s = koraci (redom), c = kada si spreman za sljedeću razinu, h = što ako ne ide.
    a = animacija vježbe: [poza, rekvizit, ruka, oblačić, opis]
    ruka: nose (kod nosa), up (iznad glave), floor (na podu), side (uz bok), far (daleko), low (nisko ispred), none */
-D.cats = ["Temelji","Samokontrola","Vani","Život s ljudima","Njega","Mozak i zabava"];
+/* skupine vježbi, redom kao na stranici Trening; opisi i dodatne skupine: skillfind.js i D.skillAlso */
+D.cats = ["Kliker","Temelji","Mir i samokontrola","Šetnja i povodac","Dolazak na poziv","Kuća, gosti i grad","Njega i veterinar","Donošenje i igra","Trikovi","Njuškanje i mozak"];
 D.skills = [
 {id:"marker",name:"Marker („Da!” ili klikner)",en:"charging the marker clicker",cat:"Temelji",pose:"sit",prop:"treat",minW:8,diff:1,req:[],
  why:"Marker je kratak zvuk koji psu točno kaže: „Baš to je bilo dobro, sad slijedi nagrada.” S njim pas uči puno brže nego s običnom pohvalom, jer zna točno za što je nagrađen.",
@@ -184,7 +185,7 @@ D.skills = [
  tips:["Odlična vježba za plašljive pse: pas sam bira prići","Pomoću nje skineš psa s kauča bez vučenja za ogrlicu"],
  a:[["stand","","nose","","Pruži otvoren dlan kod nosa"],["stand","","nose","Da!","Nos dotakne dlan: „Da!”"],["stand","","side","","Skloni ruku i ponovi"],["walk","","far","Dodir!","Kasnije: dlan dalje, pas dolazi"]]},
 
-{id:"mjesto",name:"Mjesto i opuštanje na prostirci",en:"relax on a mat settle",cat:"Samokontrola",pose:"down",prop:"mat",minW:10,diff:2,req:["lezi"],
+{id:"mjesto",name:"Mjesto i opuštanje na prostirci",en:"relax on a mat settle",cat:"Mir i samokontrola",pose:"down",prop:"mat",minW:10,diff:2,req:["lezi"],
  why:"Prekidač za mir. Pas uči da se mirovanje na prostirci isplati. Ključno je za goste, obroke, kafiće i putovanja.",
  gear:"Prostirka ili deka, poslastice, žvakalica",
  levels:[
@@ -197,7 +198,7 @@ D.skills = [
  tips:["Nosi prostirku na putovanja: to je prenosivo sigurno mjesto","Nagrađuj mir, ne samo naredbu"],
  a:[["stand","mat","none","","Stavi prostirku na pod"],["stand","mat","none","Da!","Pas stane na prostirku: „Da!”"],["down","mat","floor","","Nagrada na prostirci"],["down","mat","none","","Nagrađuj mir i opuštanje"]]},
 
-{id:"impuls",name:"Kontrola impulsa (strpljenje za hranu)",en:"its yer choice impulse control",cat:"Samokontrola",pose:"sit",prop:"bowl",minW:10,diff:2,req:["sjedi"],
+{id:"impuls",name:"Kontrola impulsa (strpljenje za hranu)",en:"its yer choice impulse control",cat:"Mir i samokontrola",pose:"sit",prop:"bowl",minW:10,diff:2,req:["sjedi"],
  why:"Pas uči da se smirenost isplati, a navaljivanje ne. To se prenosi na vrata, igračke, ljude i ulicu. Poznata vježba „It's Yer Choice” (Susan Garrett).",
  gear:"Zdjela, poslastice",
  levels:[
@@ -209,7 +210,7 @@ D.skills = [
  tips:["Uvijek završi riječju oslobađanja („Izvoli!”)","Kratke, vesele serije"],
  a:[["sit","","low","","Poslastica u zatvorenoj šaci"],["stand","","low","","Pas njuška; ti mirno čekaš"],["sit","","low","Da!","Odmakne se: „Da!”"],["sit","bowl","none","Izvoli!","Kasnije: zdjela tek kad je miran"]]},
 
-{id:"ostani",name:"Ostani (trajanje, udaljenost, ometanje)",en:"stay duration distance",cat:"Samokontrola",pose:"sit",prop:"hand",minW:12,diff:2,req:["sjedi"],
+{id:"ostani",name:"Ostani (trajanje, udaljenost, ometanje)",en:"stay duration distance",cat:"Mir i samokontrola",pose:"sit",prop:"hand",minW:12,diff:2,req:["sjedi"],
  why:"Pas uči ostati na mjestu dok ga ne oslobodiš. Gradi se po pravilu 3 D: trajanje, udaljenost, ometanje, uvijek jedno po jedno.",
  gear:"Poslastice",
  levels:[
@@ -221,7 +222,7 @@ D.skills = [
  tips:["Nagrada dolazi dok pas ostaje","Ako pogriješi dvaput zaredom, olakšaj"],
  a:[["sit","","side","Ostani","Pas sjedi, ti stojiš uz njega"],["sit","","far","","Korak unatrag"],["sit","","nose","Da!","Vrati se i nagradi dok sjedi"],["stand","","none","Slobodno!","Oslobodi ga"]]},
 
-{id:"cekaj",name:"Čekaj na vratima",en:"wait at the door",cat:"Samokontrola",pose:"sit",prop:"door",minW:12,diff:2,req:["impuls"],
+{id:"cekaj",name:"Čekaj na vratima",en:"wait at the door",cat:"Mir i samokontrola",pose:"sit",prop:"door",minW:12,diff:2,req:["impuls"],
  why:"Sigurnost: pas ne izleti na ulicu ili iz auta. Vrata se otvaraju samo kad je pas miran.",
  gear:"Povodac (za sigurnost), poslastice",
  levels:[
@@ -233,7 +234,7 @@ D.skills = [
  tips:["Uvijek isti znak za izlaz"],
  a:[["sit","door","none","","Pas sjedi pred vratima"],["stand","door","none","","Krene li, vrata se zatvaraju"],["sit","door","nose","Da!","Miran: „Da!” i nagrada"],["walk","door","none","Idemo!","Izlazite zajedno na znak"]]},
 
-{id:"ostavi",name:"Ostavi",en:"leave it",cat:"Samokontrola",pose:"stand",prop:"treat",minW:12,diff:2,req:["impuls"],
+{id:"ostavi",name:"Ostavi",en:"leave it",cat:"Mir i samokontrola",pose:"stand",prop:"treat",minW:12,diff:2,req:["impuls"],
  why:"Pas ostavlja nešto na podu ili na šetnji (smeće, kosti, hranu), jer zna da će od tebe dobiti nešto bolje.",
  gear:"Obične poslastice i jako dobre poslastice",
  levels:[
@@ -245,7 +246,7 @@ D.skills = [
  tips:["Nagrada je uvijek bolja od onoga što pas ostavlja"],
  a:[["stand","treat","floor","","Poslastica na podu, pokrij je rukom"],["sit","treat","floor","Ostavi","Pas se odmakne"],["sit","treat","nose","Da!","Bolja nagrada od tebe"],["walk","treat","none","","Kasnije: prolazak pored na šetnji"]]},
 
-{id:"pusti",name:"Pusti (zamjena)",en:"drop it trade",cat:"Samokontrola",pose:"stand",prop:"ball",minW:10,diff:1,req:[],
+{id:"pusti",name:"Pusti (zamjena)",en:"drop it trade",cat:"Mir i samokontrola",pose:"stand",prop:"ball",minW:10,diff:1,req:[],
  why:"Pas rado ispušta predmet iz usta jer zna da slijedi nešto bolje. Sprječava čuvanje stvari i gutanje opasnih predmeta.",
  gear:"Dvije iste igračke ili poslastice",
  levels:[
@@ -256,7 +257,7 @@ D.skills = [
  tips:["Najčešće mu vrati predmet, jer se tako isplati pustiti","Opasne stvari zamijeni za jackpot"],
  a:[["stand","ball","none","","Pas drži igračku"],["stand","ball","nose","Pusti","Poslastica kod njuške"],["stand","ball","nose","Da!","Ispusti: „Da!” i nagrada"],["stand","ball","none","","Vrati mu igračku"]]},
 
-{id:"dolazak",name:"Dolazak na poziv (opoziv)",en:"recall come when called",cat:"Vani",pose:"run",prop:"leash",minW:9,diff:3,req:["ime"],
+{id:"dolazak",name:"Dolazak na poziv (opoziv)",en:"recall come when called",cat:"Dolazak na poziv",pose:"run",prop:"leash",minW:9,diff:3,req:["ime"],
  why:"Najvažnija sigurnosna vještina. Gradi se kroz igru i nagrade, tako da je dolazak k tebi najbolja stvar na svijetu.",
  gear:"Dugi povodac 5–10 m, oprsnica, jako dobre poslastice (sir, piletina)",
  levels:[
@@ -269,7 +270,7 @@ D.skills = [
  tips:["Nakon opoziva ga često pusti natrag igri","Imaj rezervni „hitni” znak koji koristiš rijetko i uvijek uz jackpot"],
  a:[["sniff","","none","","Pas njuška na dugom povodcu"],["run","","far","Ovamo!","Veselo pozovi i trči unatrag"],["run","","low","","Pas dolazi"],["sit","","nose","Da!","Jackpot: 5 poslastica"]]},
 
-{id:"povodac",name:"Labavi povodac",en:"loose leash walking",cat:"Vani",pose:"walk",prop:"leash",minW:10,diff:3,req:["kontakt"],
+{id:"povodac",name:"Labavi povodac",en:"loose leash walking",cat:"Šetnja i povodac",pose:"walk",prop:"leash",minW:10,diff:3,req:["kontakt"],
  why:"Šetnja bez natezanja. Pas uči da labav povodac vodi naprijed, a zategnut povodac zaustavlja svijet. Bez trzanja i bez ogrlica koje bole.",
  gear:"Oprsnica s prednjom kopčom, povodac 2–3 m, poslastice",
  levels:[
@@ -282,7 +283,7 @@ D.skills = [
  tips:["Razlikuj šetnju za učenje od šetnje za njuškanje (dulji povodac, pas bira smjer)","Nagrada uz nogu, ne ispred"],
  a:[["walk","leash","side","","Pas hoda uz nogu"],["walk","leash","side","Da!","Uz nogu: „Da!”"],["stand","leash","none","","Povodac se nategne: stani"],["walk","leash","side","","Povodac labav: idemo dalje"]]},
 
-{id:"okret",name:"Hitni okret („Idemo!”)",en:"emergency u-turn",cat:"Vani",pose:"walk",prop:"leash",minW:12,diff:2,req:["kontakt"],
+{id:"okret",name:"Hitni okret („Idemo!”)",en:"emergency u-turn",cat:"Dolazak na poziv",pose:"walk",prop:"leash",minW:12,diff:2,req:["kontakt"],
  why:"Kad iza ugla izađe drugi pas, mačka ili bicikl, veselo se okrenete i odete. Spašava situacije kod reaktivnih pasa.",
  gear:"Povodac, poslastice",
  levels:[
@@ -293,7 +294,7 @@ D.skills = [
  tips:["Uvježbaj ga prije nego ti zatreba"],
  a:[["walk","leash","side","","Šetnja"],["walk","leash","side","Idemo!","Veselo: „Idemo!”"],["walk","leash","side","","Okret za 180°"],["sit","leash","nose","Da!","Nagrada uz nogu"]]},
 
-{id:"ham",name:"Ham bez stresa",en:"harness desensitization",cat:"Vani",pose:"stand",prop:"",minW:8,diff:1,req:[],viz:"fit",
+{id:"ham",name:"Ham bez stresa",en:"harness desensitization",cat:"Šetnja i povodac",pose:"stand",prop:"",minW:8,diff:1,req:[],viz:"fit",
  why:"Pas koji voli svoj ham sam gurne glavu u njega. Ham koji se navlači na silu postaje nešto čega se pas boji, pa svaka šetnja počinje borbom.",
  gear:"Ham u obliku slova Y s dvije alke (leđa i prsa), poslastice",
  levels:[
@@ -306,7 +307,7 @@ D.skills = [
  tips:["Ham skidaj kod kuće, ne nosi ga stalno","Kod štenaca provjeri veličinu svakih nekoliko tjedana"],
  a:[["stand","","nose","","Ham se pokaže, pa poslastica"],["stand","","nose","Da!","Glava kroz otvor: nagrada"],["sit","","chest","","Kopčanje dok jede"],["stand","","side","","Spreman za šetnju"]]},
 
-{id:"popusti",name:"Popusti na lagani pritisak",en:"yield to leash pressure",cat:"Vani",pose:"stand",prop:"leash",minW:10,diff:2,req:["ham"],viz:"yield",
+{id:"popusti",name:"Popusti na lagani pritisak",en:"yield to leash pressure",cat:"Šetnja i povodac",pose:"stand",prop:"leash",minW:10,diff:2,req:["ham"],viz:"yield",
  why:"Pas uči da lagani pritisak povodca znači „pođi prema meni”, a ne „vuci jače”. Na tome počiva signal prsne kopče: ti pitaš, pas popusti, ti pustiš i nagradiš.",
  gear:"Ham s dvije alke, dvostruki povodac, poslastice",
  levels:[
@@ -318,7 +319,7 @@ D.skills = [
  tips:["Pritisak je pitanje, a nagrada odgovor: pusti odmah kad pas popusti","Uvijek isti mirni dodir, kao rukom na ramenu"],
  a:[["stand","leash","side","","Pas stoji uz tebe"],["stand","leash","none","","Lagani pritisak"],["stand","leash","side","Da!","Popustio je: pusti i nagradi"]]},
 
-{id:"dvakraja",name:"Hodanje na dvije kopče",en:"double ended leash front clip harness",cat:"Vani",pose:"walk",prop:"leash",minW:12,diff:2,req:["popusti"],viz:"lead",
+{id:"dvakraja",name:"Hodanje na dvije kopče",en:"double ended leash front clip harness",cat:"Šetnja i povodac",pose:"walk",prop:"leash",minW:12,diff:2,req:["popusti"],viz:"lead",
  why:"Leđna kopča nosi, a prsna daje tihe signale. Šetnja bez trzanja i napetog vrata, a pas uči hodati u ravnoteži uz labavi povodac.",
  gear:"Ham u obliku slova Y s dvije alke, dvostruki povodac od 2 m, poslastice",
  levels:[
@@ -331,7 +332,7 @@ D.skills = [
  tips:["Kad pas nauči, prsni kraj ostaje gotovo stalno labav","Ako ti je teško s dvije ruke, klizna ručka ili kratka spojnica između obje alke pretvara dvije kopče u jedan povodac"],
  a:[["walk","leash","side","","Šetnja na dvije kopče"],["walk","leash","side","","Leđni kraj nosi"],["stand","leash","none","","Signal prsnim krajem"],["walk","leash","side","Da!","Popustio je: idemo dalje"]]},
 
-{id:"pogledaj",name:"Pogledaj to (LAT)",en:"look at that game",cat:"Vani",pose:"sit",prop:"hand",minW:12,diff:2,req:["marker"],
+{id:"pogledaj",name:"Pogledaj to (LAT)",en:"look at that game",cat:"Šetnja i povodac",pose:"sit",prop:"hand",minW:12,diff:2,req:["marker"],
  why:"Pas pogleda ono što ga plaši ili uzbuđuje, ti označiš markerom, a on se okrene tebi po nagradu. Okidač tako postaje znak za nešto dobro. Metoda Leslie McDevitt (Control Unleashed).",
  gear:"Poslastice, marker",
  levels:[
@@ -342,7 +343,7 @@ D.skills = [
  tips:["Udaljenost je tvoj najbolji alat","Znakovi stresa: zijevanje, lizanje usana, ukočenost"],
  a:[["sit","","none","","U daljini se pojavi okidač"],["stand","","none","","Pas ga pogleda"],["stand","","none","Da!","Označi pogled"],["sit","","nose","","Pas se okrene tebi: nagrada"]]},
 
-{id:"pozdrav",name:"Pristojan pozdrav (šape na podu)",en:"stop jumping polite greeting",cat:"Život s ljudima",pose:"sit",prop:"person",minW:10,diff:2,req:["sjedi"],
+{id:"pozdrav",name:"Pristojan pozdrav (šape na podu)",en:"stop jumping polite greeting",cat:"Kuća, gosti i grad",pose:"sit",prop:"person",minW:10,diff:2,req:["sjedi"],
  why:"Umjesto skakanja pas uči da pozornost dobiva kad su mu sve četiri šape na podu ili kad sjedi.",
  gear:"Poslastice, pomoćnik",
  levels:[
@@ -353,7 +354,7 @@ D.skills = [
  tips:["Svi ukućani isto","Pozdrav neka bude kratak i miran"],
  a:[["stand","person","none","","Gost dolazi"],["stand","person","none","","Skoči li, gost se okrene"],["sit","person","low","Da!","Šape na podu: „Da!”"],["sit","person","low","","Gost nagradi nisko"]]},
 
-{id:"gosti",name:"Gosti u kući",en:"dog calm when guests visit doorbell",cat:"Život s ljudima",pose:"down",prop:"mat",minW:12,diff:3,req:["mjesto"],
+{id:"gosti",name:"Gosti u kući",en:"dog calm when guests visit doorbell",cat:"Kuća, gosti i grad",pose:"down",prop:"mat",minW:12,diff:3,req:["mjesto"],
  why:"Zvono i gosti su vrhunac uzbuđenja. Pas uči rutinu: zvono znači „idem na mjesto i dobivam žvakalicu”.",
  gear:"Prostirka, žvakalica ili lizalica, vratašca ili ogradica",
  levels:[
@@ -365,7 +366,7 @@ D.skills = [
  tips:["Ogradica ili druga soba nisu kazna, nego upravljanje situacijom"],
  a:[["stand","mat","none","Crr!","Zazvoni zvono"],["walk","mat","none","Mjesto!","Pas ide na prostirku"],["down","mat","floor","Da!","Nagrada na prostirci"],["down","mat","none","","Gost ulazi, pas mirno leži"]]},
 
-{id:"rukovanje",name:"Rukovanje tijelom (pristanak)",en:"cooperative care handling",cat:"Njega",pose:"stand",prop:"hand",minW:8,diff:1,req:[],
+{id:"rukovanje",name:"Rukovanje tijelom (pristanak)",en:"cooperative care handling",cat:"Njega i veterinar",pose:"stand",prop:"hand",minW:8,diff:1,req:[],
  why:"Dodir ušiju, šapa, usta i repa postaje ugodan. Pas uči da može reći „stani” i da ga se sluša, što gradi povjerenje kod veterinara.",
  gear:"Poslastice ili lizalica",
  levels:[
@@ -377,7 +378,7 @@ D.skills = [
  tips:["Lizalica s namazom zalijepljena na zid odlična je za njegu"],
  a:[["stand","","side","","Pas stoji opušteno"],["stand","","chest","","Dodirni rame 1 sekundu"],["stand","","nose","","Pa poslastica"],["stand","","none","","Stani: želi li pas još?"]]},
 
-{id:"nokti",name:"Rezanje noktiju i četkanje",en:"cooperative nail trim scratch board",cat:"Njega",pose:"down",prop:"hand",minW:10,diff:2,req:["rukovanje"],
+{id:"nokti",name:"Rezanje noktiju i četkanje",en:"cooperative nail trim scratch board",cat:"Njega i veterinar",pose:"down",prop:"hand",minW:10,diff:2,req:["rukovanje"],
  why:"Nokti i četka bez borbe. Mali koraci, češće ponavljani.",
  gear:"Grickalica ili brusilica, četka, poslastice",
  levels:[
@@ -388,7 +389,7 @@ D.skills = [
  tips:["Struganje po brusnoj dasci je odlična alternativa rezanju"],
  a:[["down","","low","","Pokaži alat"],["down","","floor","","Dodir alatom šape"],["down","","nose","Da!","Odmah nagrada"],["down","","floor","","Samo jedan nokat danas"]]},
 
-{id:"brnjica",name:"Navikavanje na brnjicu",en:"muzzle training",cat:"Njega",pose:"stand",prop:"muzzle",minW:16,diff:2,req:["dodir"],
+{id:"brnjica",name:"Navikavanje na brnjicu",en:"muzzle training",cat:"Njega i veterinar",pose:"stand",prop:"muzzle",minW:16,diff:2,req:["dodir"],
  why:"Brnjica je sigurnosni alat, ne kazna. Javni prijevoz, veterinar i hitni slučajevi lakši su ako je pas voli. Košarasta brnjica dopušta dahtanje i pijenje.",
  gear:"Košarasta brnjica, namaz (pašteta ili sir u tubi)",
  levels:[
@@ -400,7 +401,7 @@ D.skills = [
  tips:["Vježbaj i kad ti brnjica ne treba"],
  a:[["stand","","low","","Poslastica na dnu brnjice"],["stand","muzzle","nose","","Pas sam gura nos unutra"],["stand","muzzle","nose","Da!","Označi i nagradi"],["walk","muzzle","none","","Kasnije: šetnja s brnjicom"]]},
 
-{id:"sam",name:"Sam kod kuće",en:"teach dog to be home alone",cat:"Samokontrola",pose:"down",prop:"door",minW:8,diff:3,req:[],
+{id:"sam",name:"Sam kod kuće",en:"teach dog to be home alone",cat:"Kuća, gosti i grad",pose:"down",prop:"door",minW:8,diff:3,req:[],
  why:"Pas uči da je samoća sigurna i predvidljiva. Gradi se ispod praga stresa, sekundu po sekundu.",
  gear:"Kamera (npr. stari mobitel), lizalica ili kong",
  levels:[
@@ -413,7 +414,7 @@ D.skills = [
  tips:["Prije izlaska šetnja i njuškanje","Zapisuj trajanja i napredak"],
  a:[["down","door","none","","Pas leži, ti ustaješ"],["down","door","far","","Izađi na kratko"],["down","door","none","","Pas ostaje miran"],["down","door","none","","Vrati se bez drame"]]},
 
-{id:"auto",name:"Vožnja autom",en:"car travel training dog",cat:"Vani",pose:"sit",prop:"car",minW:8,diff:2,req:[],
+{id:"auto",name:"Vožnja autom",en:"car travel training dog",cat:"Kuća, gosti i grad",pose:"sit",prop:"car",minW:8,diff:2,req:[],
  why:"Opušten pas u autu: bez mučnine, cviljenja i skakanja. Strah pojačava mučninu, a postupno navikavanje pomaže kod oboje.",
  gear:"Transportni box ili sigurnosni pojas s oprsnicom, deka koja miriše na dom, žvakalica",
  levels:[
@@ -425,7 +426,7 @@ D.skills = [
  tips:["Posljednji obrok nekoliko sati prije vožnje","Ako mučnina traje, veterinar može propisati lijek protiv mučnine","Pogled prema naprijed i svjež zrak pomažu"],
  a:[["sit","car","none","","Auto stoji, motor ugašen"],["sit","car","nose","","Poslastice u autu"],["sit","car","none","Brm","Motor upaljen, opet poslastice"],["sit","car","none","","Kratka vožnja do lijepog mjesta"]]},
 
-{id:"nadi",name:"Nađi! (njuškanje i potraga)",en:"find it nose work game",cat:"Mozak i zabava",pose:"sniff",prop:"treat",minW:8,diff:1,req:[],
+{id:"nadi",name:"Nađi! (njuškanje i potraga)",en:"find it nose work game",cat:"Njuškanje i mozak",pose:"sniff",prop:"treat",minW:8,diff:1,req:[],
  why:"Njuškanje snižava puls i umara mozak više od trčanja. Odlično za mlade, starije, plašljive i energične pse.",
  gear:"Poslastice, kartonske kutije, ručnik",
  levels:[
@@ -437,7 +438,7 @@ D.skills = [
  tips:["Super mirna aktivnost nakon uzbuđenja"],
  a:[["stand","","low","Nađi!","Reci „Nađi!”"],["sniff","treat","none","","Baci poslastice"],["sniff","treat","none","","Pas njuška i traži"],["sniff","grass","none","","Kasnije: skrivanje po kući"]]},
 
-{id:"sapa",name:"Daj šapu",en:"teach paw shake",cat:"Mozak i zabava",pose:"sit",prop:"hand",minW:10,diff:1,req:["sjedi"],
+{id:"sapa",name:"Daj šapu",en:"teach paw shake",cat:"Trikovi",pose:"sit",prop:"hand",minW:10,diff:1,req:["sjedi"],
  why:"Zabavan trik koji pomaže i u njezi šapa.",gear:"Poslastice",
  levels:[
   {t:"Šapa na šaku",s:["Poslastica u zatvorenoj šaci, nisko ispred psa.","Kad šapom dotakne šaku: „Da!” i nagrada."],c:"Dira šaku šapom",h:"Šaku drži niže."},

@@ -33,9 +33,21 @@ const bad = await pg.evaluate(async () => {
     if (!s.levels.length || s.levels.some(l => !l.s.length || !l.c || !l.h)) out.push(s.id + ": nepotpuna razina");
     if (!s.viz) { const f = skillFrames(s), p = plan3(s, f); if (!p || (Array.isArray(p) && p.length !== f.length)) out.push(s.id + ": nema plana prizora"); }
   }
+  for (const k of ["skillAlso", "skillGear"]) for (const [g, l] of Object.entries(D[k])) { if (k === "skillAlso" && !D.cats.includes(g)) out.push(k + ": nepoznata skupina " + g); l.split(" ").forEach(id => all.has(id) || out.push(`${k} ${g}: nepoznata vježba ${id}`)); }
+  D.skillActive.split(" ").forEach(id => all.has(id) || out.push("skillActive: nepoznata vježba " + id));
   [...D.problems.map(p => [p.id, p.plan]), ...D.goals.map(g => [g.id, g.skills])].forEach(([n, l]) => l.forEach(id => all.has(id) || out.push(n + ": nepoznata vježba " + id)));
   return out;
 }); errs.push(...bad);
+
+// skupine: Kliker je prvi, pločica otvara popis, vježba s klikerom vidi se i uz svoju temu
+const cats = await pg.$$eval("#tCats [data-cat]", b => b.map(x => x.dataset.cat)); ok(cats[0] === "Kliker" && cats.length === await pg.evaluate(() => window.D.cats.length), "pločice skupina: " + cats);
+ok(await pg.evaluate(() => document.querySelector("#tCats").getBoundingClientRect().top < innerHeight * .75), "skupine nisu pri vrhu stranice");
+ok(await pg.locator(".tgrp").count() === cats.length && await pg.evaluate(() => [...document.querySelectorAll(".tgrp")].every(g => g.querySelector("[data-skill]"))), "početni prikaz nema vježbe iz svake skupine");
+await pg.click('#tCats [data-cat="Kliker"]'); const kl = await ids(pg); ok(kl.includes("klupoznaj") && kl.length >= 22 && await pg.locator("#tHome").isHidden() && await pg.locator("#tPick").isHidden(), "skupina Kliker: " + kl.length);
+const order = await pg.evaluate(l => l.map(id => window.CORE.SK[id].diff), kl); ok(order.every((d, i) => !i || d >= order[i - 1]), "skupina nije poredana od lakših prema težima");
+await pg.click('#tCatRow [data-cat="Njega i veterinar"]'); const nj = await ids(pg); ok(nj.includes("nokti") && nj.includes("kltableta"), "Njega nema i vježbe s klikerom");
+await pg.click('[data-tf="diff:1"]'); const nj1 = await ids(pg); ok(nj1.length && nj1.length < nj.length && nj1.every(i => nj.includes(i)), "brzi filtar unutar skupine"); await pg.click('[data-tf="diff:1"]'); ok((await ids(pg)).length === nj.length, "ponovni dodir ne isključuje filtar");
+await pg.click('[data-tf="home"]'); ok(await pg.locator("#tCats").isVisible() && await pg.locator("#tPick").isVisible(), "povratak na skupine");
 
 // pretraga svakodnevnim riječima, bez kvačica
 for (const [q, id] of [["vuče na povodcu", "povodac"], ["VUCE", "povodac"], ["nokti", "nokti"], ["pranje zubi", "zubi"], ["laje", "tiho"], ["trikovi", "vrti"], ["sit", "sjedi"]]) {
@@ -43,15 +55,20 @@ for (const [q, id] of [["vuče na povodcu", "povodac"], ["VUCE", "povodac"], ["n
   ok(await pg.evaluate(() => document.activeElement.id === "tq"), "pretraga gubi fokus");
 }
 await pg.fill("#tq", "xqzwv"); ok(!(await ids(pg)).length && await pg.locator("[data-tf=reset]").count(), "prazan rezultat bez izlaza");
-await pg.click("[data-tf=reset]"); const all = (await ids(pg)).length; ok(all >= 60, "premalo vježbi: " + all);
+await pg.click("[data-tf=reset]"); const all = (await ids(pg)).length; ok(all >= 60, "premalo vježbi: " + all); ok(all === await pg.evaluate(() => window.D.skills.length), "„Prikaži sve” ne prikazuje sve");
 
 // filtri
 await pg.click('[data-tf="open"]'); await pg.click('[data-tf="diff:1"]'); await pg.click('[data-tf="place:v"]');
 const f = await ids(pg), want = await pg.evaluate(() => { const v = new Set(window.D.skillPlace.v.split(" ")); return window.D.skills.filter(s => s.diff === 1 && v.has(s.id)).length; });
 ok(f.length === want && f.length < all, `filtri: ${f.length}, očekivano ${want}`);
 await pg.click('[data-tf="clear"]'); ok((await ids(pg)).length === all, "poništavanje filtara");
+const only = async (v, f, m) => { await pg.click(`#tFilt [data-tf="${v}"]`); const r = await ids(pg), w = await pg.evaluate(f); ok(r.length && r.length < all && r.length === w, `${m}: ${r.length}, očekivano ${w}`); await pg.click('[data-tf="clear"]'); };
+await only("pace:z", () => window.D.skillActive.split(" ").length, "tempo"); await only("gear:t", () => window.D.skillGear.t.split(" ").length, "oprema"); await only("age:pup", () => window.D.skills.filter(s => s.minW <= 10).length, "dob");
+await pg.selectOption("#tAim", "g:opoziv"); const aim = await ids(pg), gs = await pg.evaluate(() => window.D.goals.find(g => g.id === "opoziv").skills); ok(aim.length === gs.length && aim.every(i => gs.includes(i)), "filtar po cilju: " + aim);
+await pg.click('#tFilt .btn[data-tf="open"]'); ok(!await pg.locator("#tFilt").count() && (await ids(pg)).length === gs.length, "zatvaranje filtara čuva odabir"); await pg.click('[data-tf="aim:g:opoziv"]'); ok((await ids(pg)).length === all, "dodir na uključen filtar ga miče");
 
 // prijedlog
+await pg.click('[data-tf="home"]');
 const pick = () => pg.getAttribute("#tPick [data-start]", "data-start"), p1 = await pick(); await pg.click('[data-tf="skip"]'); ok(p1 !== await pick(), "„Druga” ne mijenja prijedlog");
 await pg.click('[data-tf="here:v"]'); ok(await pg.evaluate(id => window.D.skillPlace.v.split(" ").includes(id), await pick()), "prijedlog ne poštuje mjesto");
 
