@@ -5,7 +5,7 @@ import * as REG from "../reg.js";
 import { tourCardHtml, bindTourCard } from "../tour.js";
 import { trackCardToday } from "./track.js";
 import { mcpCardToday } from "./mcp.js";
-import { gameCardToday } from "./game.js";
+import { gameCardToday, gamePromo } from "./game.js";
 import { stockCardToday } from "./shop.js";
 import { switchCard } from "./foods.js";
 import { bangCardToday } from "./bangs.js";
@@ -35,7 +35,7 @@ export function vDanas() {
   };
   const tasks = fids.map(id => taskRow(SK[id], doneToday.has(id), "Fokus tjedna")).join("") + (rv ? taskRow(rv, doneToday.has(rv.id), "Ponavljanje") : "");
   const sync = status.state === "auth" ? `<a class="pill warn" href="#ukucani">${ic("cloud")}Prijavi se ponovno za sinkronizaciju</a>` : "";
-  return `<section class="band"><div class="wrap hero">
+  return `<section class="band">${gamePromo()}<div class="wrap hero">
     <div class="hero-txt">
       <div class="row small" style="gap:8px">${ic("user")}<span>Bok, <b>${esc(p ? p.name : "")}</b></span>${sync}</div>
       <h1>${esc(d.name)}</h1>
