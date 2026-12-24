@@ -85,7 +85,7 @@ if (!process.argv.includes("--static")) {
   try { await pg.goto(U + "#kupnja"); await pg.waitForTimeout(300); await pg.click("#prAdd"); await pg.waitForTimeout(300); await pg.click("[data-pm=b]"); await pg.waitForTimeout(300); await scan("kupnja: barkod"); await pg.keyboard.press("Escape"); } catch (e) { warn.push("kupnja barkod: " + e.message.split("\n")[0]); }
   await sheet("kartice: nova", "#cdAdd", "kartice");
   for (const id of await pg.evaluate(() => window.D.care.map(g => g.id))) await sheet("higijena: " + id, `#hRes [data-care=${id}]`, "higijena");
-  await sheet("pucnjava: prijava", "#bgHear", "pucnjava"); await sheet("pucnjava: primjer", "#bgDemo", "pucnjava");
+  await sheet("pucnjava: prijava", "#bgHear", "pucnjava");
   await sheet("hrana: obrok", "#mealAdd", "hrana");
   await sheet("hrana: nova hrana", "#foodAdd", "hrana");
   await sheet("hrana: težina", "#wAdd", "hrana");

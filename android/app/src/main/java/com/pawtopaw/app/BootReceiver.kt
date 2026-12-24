@@ -7,6 +7,6 @@ import android.content.Intent
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(c: Context, i: Intent) {
         if (i.action == Intent.ACTION_MY_PACKAGE_REPLACED) Updater.replaced(c)
-        if (Store.keep(c)) WalkService.watch(c)
+        if (Store.auto(c)) WalkService.watch(c)
     }
 }
