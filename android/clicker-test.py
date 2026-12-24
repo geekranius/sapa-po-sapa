@@ -14,7 +14,7 @@ def wait(what, f, secs=30):
     while time.time() < end:
         try: r = f()
         except OSError: r = None
-        if r: print("OK:", what); return r
+        if r is not None and r is not False: print("OK:", what); return r   # čvor bez djece vrijedi kao False
         time.sleep(1)
     raise SystemExit("Nije uspjelo: " + what)
 def tap(rx):
