@@ -24,12 +24,13 @@ import { vIgra, bindIgra, gameSyncAll, takeGameCode } from "./views/game.js";
 import { vAdmin, bindAdmin } from "./views/admin.js";
 import { vKupnja, bindKupnja } from "./views/shop.js";
 import { vPucnjava, bindPucnjava } from "./views/bangs.js";
+import { vTrazi, bindTrazi, openSearch, setGQ } from "./views/search.js";
 import { startAlerts } from "./bangs.js";
 import { vVise, bindVise, vUkucani, bindUkucani, vPostavke, bindPostavke, vDijeljenje, bindDijeljenje, vWelcome, bindWelcome, dogWizard, noDogs } from "./views/settings.js";
 
 const NAV = [["danas","Danas","home"],["trening","Trening","train"],["setnja","Šetnja","walk"],["dnevnik","Dnevnik","cal"],["vise","Više","grid"]];
 const ROUTES = {
-  vodic:[TOUR.vVodic, TOUR.bindVodic], danas:[vDanas, bindDanas], trening:[vTrening, () => fillChallenges($("#main"))], setnja:[vSetnja, bindWalk], dnevnik:[vDnevnik, bindDnevnik], vise:[vVise, bindVise],
+  trazi:[vTrazi, bindTrazi], vodic:[TOUR.vVodic, TOUR.bindVodic], danas:[vDanas, bindDanas], trening:[vTrening, () => fillChallenges($("#main"))], setnja:[vSetnja, bindWalk], dnevnik:[vDnevnik, bindDnevnik], vise:[vVise, bindVise],
   hrana:[vHrana, bindHrana], zdravlje:[vZdravlje, bindZdravlje], karta:[vKarta, bindKarta], podsjetnici:[vPodsjetnici, bindPodsjetnici],
   problemi:[vProblemi], znanje:[vZnanje, doSearch], novosti:[vNovosti], napredak:[vNapredak, () => { const b = $("#shareProg"); if (b) b.onclick = () => sysShare(progressText()).catch(() => {}); }],
   pracenje:[vPracenje, bindPracenje], kupnja:[vKupnja, bindKupnja], pucnjava:[vPucnjava, bindPucnjava], igra:[vIgra, bindIgra], mcp:[vMcp, bindMcp], admin:[vAdmin, bindAdmin], trener:[vTrener, bindChat], ukucani:[vUkucani, bindUkucani], postavke:[vPostavke, bindPostavke], dijeljenje:[vDijeljenje, bindDijeljenje], izvori:[vIzvori]
@@ -47,17 +48,17 @@ function render(force) {
   syncPill();
   const gone = S.recs.get(S.me); if (gone && gone.x && gone.into && get(gone.into)) { setMe(gone.into); return; } /* profil spojen na drugom uređaju */
   /* administracija radi i bez profila (npr. na novoj adresi ili tuđem uređaju) */
-  if (!person() && location.hash === "#admin") { $("#nav").style.display = "none"; $("#dogChip").style.display = "none"; $("#main").innerHTML = vAdmin() + `<p class="wrap small"><a href="#danas">${L("← Aplikacija", "← App")}</a></p>`; bindAdmin(); return; }
-  if (!person()) { if (!force && $("#welStage")) return; /* dobrodošlica vodi svoj tijek (prijava, kućanstvo, odabir osobe) */ $("#nav").style.display = "none"; $("#dogChip").style.display = "none"; $("#main").innerHTML = vWelcome(); bindWelcome(); return; }
+  if (!person() && location.hash === "#admin") { $("#nav").style.display = "none"; $("#dogChip").style.display = "none"; $("#searchBtn").hidden = true; $("#main").innerHTML = vAdmin() + `<p class="wrap small"><a href="#danas">${L("← Aplikacija", "← App")}</a></p>`; bindAdmin(); return; }
+  if (!person()) { if (!force && $("#welStage")) return; /* dobrodošlica vodi svoj tijek (prijava, kućanstvo, odabir osobe) */ $("#nav").style.display = "none"; $("#dogChip").style.display = "none"; $("#searchBtn").hidden = true; $("#main").innerHTML = vWelcome(); bindWelcome(); return; }
   if (!dog()) {
     if ($("#main #dogWiz")) return;
     /* član kućanstva bez psa na ovom uređaju: pas je možda još na Driveu ili drugom uređaju, pa ne nudi odmah novog psa */
-    if (SY.household() && !window.APP.newDog) { if (!$("#main #welStage")) { $("#nav").style.display = "none"; $("#dogChip").style.display = "none"; $("#main").innerHTML = `<section class="wrap"><div id="welStage"></div></section>`; noDogs(); } return; }
-    dogWizard({}); return;
+    if (SY.household() && !window.APP.newDog) { if (!$("#main #welStage")) { $("#nav").style.display = "none"; $("#dogChip").style.display = "none"; $("#searchBtn").hidden = true; $("#main").innerHTML = `<section class="wrap"><div id="welStage"></div></section>`; noDogs(); } return; }
+    $("#searchBtn").hidden = true; dogWizard({}); return;
   }
   const r = route(), nr = PARENT[r] || r;
   $("#nav").style.display = ""; $("#nav").innerHTML = NAV.map(t => `<a href="#${t[0]}" ${t[0]===nr?'aria-current="page"':""} class="${t[0]==="setnja"?"navwalk":""}">${ic(t[2])}<span>${t[1]}${t[0]==="setnja" && walking() ? " •" : ""}</span></a>`).join("");
-  $("#dogChip").style.display = ""; $("#dogName").textContent = dog().name; $("#dogChip").setAttribute("aria-label", "Pas: " + dog().name + (dogs().length > 1 ? ", promijeni psa" : ""));
+  $("#dogChip").style.display = ""; $("#searchBtn").hidden = false; $("#dogName").textContent = dog().name; $("#dogChip").setAttribute("aria-label", "Pas: " + dog().name + (dogs().length > 1 ? ", promijeni psa" : ""));
   const ava = $("#dogAva"); const fk = [dog().id, dog().photoThumb, dog().showPhoto, JSON.stringify(dog().look || dog().breed)].join("|"); if (ava.dataset.k !== fk) { ava.dataset.k = fk; ava.innerHTML = dogFace(dog()); }
   checkAch();
   window.stopAnims && !sheetOpen() && window.stopAnims();
@@ -116,6 +117,7 @@ window.APP = { render: () => render(true), pendingAttach: null };
 
 /* ---------- događaji ---------- */
 document.addEventListener("click", e => {
+  if (e.target.closest("[data-gsearch]")) { openSearch(e.target.closest("[data-gsearch]").dataset.gsearch); return; }
   const el = e.target.closest("[data-go],[data-skill],[data-start],[data-prob],[data-art],[data-close],[data-seg],[data-cat],[data-tf],[data-tprog],[data-enr],[data-acat],[data-ntype],[data-walk],[data-wq],[data-food],[data-meal],[data-meal-plan],[data-meal-new],[data-vet],[data-vet-new],[data-rem],[data-day],[data-view],[data-share-media],[data-ytlink],[data-yt],[data-chal],[data-progcard],[data-achcard],[data-copy],[data-consent],[data-avatar]");
   if (!el || el.tagName === "INPUT") return;
   const ds = el.dataset;
@@ -166,8 +168,11 @@ async function ytLink(key) {
   const m = save({c:"media", kind:"yt", yt: id, note: v.n || "", at: Date.now(), dog: dog().id, ctx: key});
   routeAttach(key, [m.id]); toast("check", "YouTube video dodan");
 }
-document.addEventListener("input", e => { if (e.target.id === "q") setQ(e.target.value); else if (e.target.id === "tq") setTQ(e.target.value); });
+document.addEventListener("input", e => { if (e.target.id === "q") setQ(e.target.value); else if (e.target.id === "tq") setTQ(e.target.value); else if (e.target.id === "gq") setGQ(e.target.value); });
 document.addEventListener("focusout", () => setTimeout(() => { if (pendingRender && !$("#main").contains(document.activeElement)) render(true); }, 50));
+/* tipkovnica: Ctrl+K (Cmd+K) ili / otvara pretragu svega */
+document.addEventListener("keydown", e => { if (!person() || !dog() || sheetOpen() || document.querySelector(".lightbox, #tour, #dogWiz")) return;
+  if ((e.key.toLowerCase() === "k" && (e.ctrlKey || e.metaKey)) || (e.key === "/" && !e.ctrlKey && !e.metaKey && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))) { e.preventDefault(); openSearch(); } });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !closeTopBox() && sheetOpen()) closeSheet(); });
 window.addEventListener("popstate", onBack);
 window.addEventListener("hashchange", async () => {
@@ -199,6 +204,7 @@ function checkReminders() {
   await boot();
   $("#syncBtn").onclick = () => { location.hash = "#ukucani"; };
   $("#helpBtn").onclick = () => TOUR.openHelp(); $("#helpBtn").setAttribute("aria-label", L("Pomoć: vodič i prijava problema", "Help: guide and reporting a problem"));
+  $("#searchBtn").onclick = () => openSearch(); $("#searchBtn").setAttribute("aria-label", L("Traži u cijeloj aplikaciji", "Search the whole app"));
   $("#sheetBack").onclick = () => closeSheet();
   $("#dogChip").onclick = () => dog() && dogMenu();
   try { await import("./android.js").then(m => m.takeHandoff()); } catch (e) {}

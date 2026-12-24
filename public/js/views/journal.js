@@ -7,7 +7,7 @@ import { ctx, fillMsg } from "./learn.js";
 import { VK } from "./care.js";
 import { autoShare, sysShare } from "../share.js";
 
-const MOODS = [[1,"Loše","#c2412a"],[2,"Slabije","#e88a3a"],[3,"Normalno","#c9b820"],[4,"Dobro","#7cba3c"],[5,"Odlično","#2f8a3a"]];
+export const MOODS = [[1,"Loše","#c2412a"],[2,"Slabije","#e88a3a"],[3,"Normalno","#c9b820"],[4,"Dobro","#7cba3c"],[5,"Odlično","#2f8a3a"]];
 const TAGS = ["Razigran","Miran","Umoran","Nervozan","Uplašen","Reaktivan","Lajao","Zavijao","Uništavao","Slab apetit","Povraćao","Proljev","Šepao","Češao se","Puno spavao","Nemiran noću","Nezgoda u kući","Sretan na šetnji"];
 let cur = new Date(); cur.setDate(1);
 const dayItems = (d, k) => {
@@ -44,8 +44,9 @@ export function bindDnevnik() {
   if ($("#calNext")) $("#calNext").onclick = () => { cur.setMonth(cur.getMonth()+1); window.APP.render(); };
   if ($("#aiRange")) $("#aiRange").onclick = () => analyse($("#aiFrom").value, $("#aiTo").value);
   document.querySelectorAll("[data-ai]").forEach(b => b.onclick = () => { const n = +b.dataset.ai; analyse(dkey(Date.now() - (n-1)*DAY), dkey(Date.now())); });
-  document.querySelectorAll("[data-aiv]").forEach(b => b.onclick = () => { const a = get(b.dataset.aiv); openSheet("AI analiza", `<p class="small mute">${dHR(a.from)} – ${dHR(a.to)}</p><div class="msg" id="aiOut"></div><div class="row wrapr" style="margin-top:12px"><button class="btn ghost" id="aiShare">${ic("send")}Podijeli</button></div>`); fillMsg($("#aiOut"), a.text); $("#aiShare").onclick = () => sysShare(a.text).catch(() => {}); });
+  document.querySelectorAll("[data-aiv]").forEach(b => b.onclick = () => openAi(b.dataset.aiv));
 }
+export function openAi(id) { const a = get(id); if (!a) return; openSheet("AI analiza", `<p class="small mute">${dHR(a.from)} – ${dHR(a.to)}</p><div class="msg" id="aiOut"></div><div class="row wrapr" style="margin-top:12px"><button class="btn ghost" id="aiShare">${ic("send")}Podijeli</button></div>`); fillMsg($("#aiOut"), a.text); $("#aiShare").onclick = () => sysShare(a.text).catch(() => {}); }
 export function openDay(k) {
   const d = dog(), it = dayItems(d, k), m = it.mood || {}, ppl = Object.fromEntries(people().map(p => [p.id, p]));
   let mood = m.mood || 0, energy = m.energy || 0, tags = (m.tags || []).slice(), media = (m.media || []).slice();

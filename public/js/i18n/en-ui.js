@@ -1260,5 +1260,6 @@ export default {
   "Obrisati sve podatke s ovog uređaja (pse, napredak, fotografije, prijavu i postavke)? Ostali uređaji i Google Drive kućanstva ostaju netaknuti; pri ponovnom spajanju na isto kućanstvo podaci se vrate. Za brisanje psa svima koristi „Obriši psa”.": "Delete all data from this device (dogs, progress, photos, sign-in and settings)? Other devices and the household’s Google Drive stay untouched; when you reconnect to the same household the data comes back. To delete a dog for everyone, use “Delete dog”.",
   "je obavezna jer objavu radiš za nagradu; ako mreža nudi oznaku „Plaćeno partnerstvo”, uključi i nju.": "is required because you’re posting for a reward; if the network offers a “Paid partnership” label, turn that on too.",
   "Trikovi": "Tricks",
-  "Pucnjava koju si čuo": "Bangs you heard"
+  "Pucnjava koju si čuo": "Bangs you heard",
+  "Traži u cijeloj aplikaciji": "Search the whole app"
 };

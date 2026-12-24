@@ -15,6 +15,7 @@ import { remsToday, RK } from "./care.js";
 import { walking } from "./walk.js";
 import { status } from "../sync.js";
 
+const searchField = () => `<button class="search gsopen" data-gsearch="">${ic("search")}<span>${L("Traži sve: vježbe, dnevnik, zdravlje…", "Search everything: training, journal, health…")}</span></button>`;
 export function vDanas() {
   const d = dog(), p = person(), xp = xpOf(d.id), L = lvlOf(xp), strk = streak(d.id), today = dkey(Date.now()), now = new Date();
   const nowHM = String(now.getHours()).padStart(2,"0") + ":" + String(now.getMinutes()).padStart(2,"0");
@@ -44,6 +45,7 @@ export function vDanas() {
     <div class="pic">${d.photoThumb && d.showPhoto !== false ? `<img class="herophoto" src="${esc(d.photoThumb)}" alt="${esc(d.name)}">` : ""}${dogPic({live:true, pose:"stand", scale:size(d).scale*.98+.02, cls:"hero-dog", prop:"ball", label:"Ilustracija psa " + d.name})}</div>
   </div></section>
   <section class="sec"><div class="wrap">${installSlot()}${askCard()}${tourCardHtml()}${betaCard()}
+    ${searchField()}
     <div class="quick">
       <button class="qa big" data-go="setnja">${ic("walk")}<b>${walking() ? "Šetnja u tijeku" : "Šetnja"}</b><span>${walking() ? "nastavi" : "GPS + trening"}</span></button>
       <button class="qa" data-meal-new="1">${ic("food")}<b>Obrok</b><span>${meals.length} danas</span></button>

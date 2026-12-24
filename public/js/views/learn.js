@@ -210,6 +210,7 @@ function actBtn(el, text) {
     el.appendChild(b); });
 }
 export function bindChat() {
+  if (window.APP.ask) { $("#chatIn").value = window.APP.ask; window.APP.ask = ""; }   // pitanje iz pretrage
   const box = $("#msgs"); chat.forEach(m => box.appendChild(msgNode(m)));
   const send = async text => {
     text = text.trim(); if (!text || busy) return;
