@@ -1,13 +1,11 @@
 package com.pawtopaw.app
 
-import kotlin.math.atan2
 import kotlin.math.cos
-import kotlin.math.floor
 import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.math.sqrt
 
-/* Pravila za pucnjavu bez Androida (testira se u CI-ju): odluka modela, skupljanje pucnjeva u epizode, udaljenost i smjer. */
+/* Pravila za pucnjavu bez Androida (testira se u CI-ju): odluka modela, skupljanje pucnjeva u epizode. */
 
 /* YAMNet oznake: eksplozija, pucnjevi (4), topništvo, vatromet, petarda, tutanj; protiv: lavež, oluja, grom */
 private val BANG = intArrayOf(420, 421, 422, 423, 424, 426, 427, 430)
@@ -45,26 +43,10 @@ class BangLog(private val newId: () -> String) {
     companion object { const val NEAR_DB = -34.0; const val GAP = 10 * 60_000L }
 }
 
-/* ---------- udaljenost i smjer (isto kao public/js/bang-core.js) ---------- */
 fun distance(aLat: Double, aLon: Double, bLat: Double, bLon: Double): Double {
     val r = Math.PI / 180; val dl = (bLat - aLat) * r; val dn = (bLon - aLon) * r
     val h = sin(dl / 2) * sin(dl / 2) + cos(aLat * r) * cos(bLat * r) * sin(dn / 2) * sin(dn / 2)
     return 2 * 6371000.0 * Math.asin(sqrt(h))
 }
-/* 0 = sjever, 1 = sjeveroistok … 7 = sjeverozapad */
-fun compass(aLat: Double, aLon: Double, bLat: Double, bLon: Double): Int {
-    val r = Math.PI / 180
-    val y = sin((bLon - aLon) * r) * cos(bLat * r)
-    val x = cos(aLat * r) * sin(bLat * r) - sin(aLat * r) * cos(bLat * r) * cos((bLon - aLon) * r)
-    return ((Math.toDegrees(atan2(y, x)) + 360) / 45).roundToInt() % 8
-}
-/* područje za upit poslužitelju: kvadrat od 0,1° (oko 8 × 11 km), nikad točna lokacija */
-fun tile(v: Double) = floor(v * 10 + 1e-9) / 10
 /* područje „negdje oko mene” (oko 0,8 × 1,1 km) */
 fun coarse(v: Double) = (v * 100).roundToInt() / 100.0
-
-class Report(val id: String, val at: Long, val lat: Double, val lon: Double, val r: Int)
-/* najbliža nova prijava unutar polumjera, najviše 30 min stara */
-fun nearestNew(list: List<Report>, lat: Double, lon: Double, radius: Int, seen: Set<String>, now: Long): Report? =
-    list.filter { it.id !in seen && now - it.at in -120_000L..30 * 60_000L && distance(lat, lon, it.lat, it.lon) <= radius + it.r }
-        .minByOrNull { distance(lat, lon, it.lat, it.lon) }

@@ -25,7 +25,7 @@ class HandoffActivity : Activity() {
     }
     override fun onDestroy() { launcher?.destroy(); super.onDestroy() }
     companion object { const val BASE = "https://paw-to-paw.com"
-        /* otvara stranicu Pucnjava s pripremljenom prijavom */
+        /* otvara stranicu Pucnjava s bilješkom o onome što je mobitel čuo */
         fun bangs(c: Context): PendingIntent = PendingIntent.getActivity(c, 5, Intent(c, HandoffActivity::class.java).putExtra("bangs", true), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     }
 }
