@@ -34,6 +34,15 @@ object Store {
     fun clickSound(c: Context) = sp(c).getString("clickSound", "box")!!
     fun setClickSound(c: Context, id: String) = sp(c).edit().putString("clickSound", id).apply()
 
+    /* drugi kliker, NE: uključen, zvuk i glasnoća u postocima glasnoće DA */
+    fun noOn(c: Context) = sp(c).getBoolean("noOn", false)
+    fun setNoOn(c: Context, on: Boolean) = sp(c).edit().putBoolean("noOn", on).apply()
+    /* DA i NE nikad ne zvuče isto */
+    fun noSound(c: Context): String { val n = sp(c).getString("noSound", "nope")!!; val y = clickSound(c); return if (n != y) n else if (y == "nope") "low" else "nope" }
+    fun setNoSound(c: Context, id: String) = sp(c).edit().putString("noSound", id).apply()
+    fun noVol(c: Context) = sp(c).getInt("noVol", 60)
+    fun setNoVol(c: Context, v: Int) = sp(c).edit().putInt("noVol", v).apply()
+
     /* glasnoća klikera (razina medija); −1 dok je korisnik ne postavi */
     fun clickVol(c: Context) = sp(c).getInt("clickVol", -1)
     fun setClickVol(c: Context, v: Int) = sp(c).edit().putInt("clickVol", v).apply()

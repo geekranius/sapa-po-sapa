@@ -4,12 +4,12 @@ import { L } from "../i18n.js";
 import { ic, toast } from "../ui.js";
 import { device } from "../install.js";
 import { skillCard } from "./skillfind.js";
-import { SOUNDS } from "../click-sounds.js";
+import { SOUNDS, GROUPS } from "../click-sounds.js";
 import * as C from "../clicker.js";
 
 const APK = "https://github.com/geekranius/sapa-po-sapa/releases/tag/android-latest";
 /* otvara odjeljak Kliker u Android aplikaciji s istim zvukom; ako je nema, stranicu za preuzimanje */
-const APP = () => `intent://clicker?snd=${C.cfg().snd}#Intent;scheme=pawtopaw;package=com.pawtopaw.app;S.browser_fallback_url=${encodeURIComponent(APK)};end`;
+const APP = () => `intent://clicker?snd=${C.cfg().snd}&no=${C.cfg().no ? C.cfg().nsnd : "off"}#Intent;scheme=pawtopaw;package=com.pawtopaw.app;S.browser_fallback_url=${encodeURIComponent(APK)};end`;
 const android = () => device().startsWith("android") || device() === "samsung";
 const PROGS = ["kliker", "klikzivot", "kliktrik"];
 
@@ -17,12 +17,19 @@ export function vKliker() {
   const c = C.cfg(), and = android(), ios = device().startsWith("ios");
   return `<section class="band"><div class="wrap clkhero"><div><h1>${L("Kliker", "Clicker")}</h1><p>${L("Klik točno u trenutku kad pas napravi nešto dobro, pa nagrada. Isprobaj ga ovdje.", "Click the very moment your dog does something right, then give a treat. Try it here.")}</p>
      <label class="chk clkon"><input type="checkbox" id="ckOn" ${c.on ? "checked" : ""}><span><b>${L("Drži kliker iznad aplikacije", "Keep the clicker on top of the app")}</b><br><span class="small">${L("Vidljiv je na svakoj stranici. Povuci ga kamo ti paše.", "It stays visible on every page. Drag it wherever you like.")}</span></span></label></div>
-     <button class="clkbig" id="ckTest" aria-label="${L("Klikni", "Click")}">${C.DISC}</button></div></section>
+     <button class="clkbig" id="ckTest" aria-label="${L("Klikni", "Click")}">${C.disc()}</button></div></section>
   <section class="sec"><div class="wrap grid2">
    <div>
-    <div class="card"><h2>${L("Zvuk", "Sound")}</h2><div class="clksnd" role="radiogroup" aria-label="${L("Zvuk klikera", "Clicker sound")}">${SOUNDS.map(s => `<button role="radio" data-cksnd="${s[0]}" aria-checked="${s[0] === c.snd}">${ic("speaker")}<span><b>${L(s[1], s[2])}</b><br><span class="small mute">${L(s[3], s[4])}</span></span></button>`).join("")}</div>
-     <p class="small mute">${L("Svaki klik zvuči potpuno isto i jednako glasno. Kad odabereš zvuk, drži se njega, i neka ga odaberu svi ukućani: pas uči baš taj.", "Every click sounds exactly the same, at the same volume. Once you choose a sound, stick with it, and have everyone in the household choose it too: your dog learns that exact one.")}</p></div>
-    <div class="card" style="margin-top:14px"><label class="f" for="ckVol">${L("Glasnoća", "Volume")} · <span id="ckVolT">${Math.round(c.vol * 100)}%</span></label><input type="range" id="ckVol" min="5" max="100" step="5" value="${Math.round(c.vol * 100)}">
+    <div class="card" id="clkSnd"><h2>${c.no ? L("Zvuk za DA", "Sound for YES") : L("Zvuk", "Sound")}</h2>${sounds("yes", c.snd)}
+     <p class="small mute">${L("Svaki klik zvuči potpuno isto i jednako glasno. Kad odabereš zvuk, drži se njega, i neka ga odaberu svi ukućani: pas uči baš taj.", "Every click sounds exactly the same, at the same volume. Once you choose a sound, stick with it, and have everyone in the household choose it too: your dog learns that exact one.")}</p>
+     <p class="small mute">${L("Visoke i prodorne zvukove prvo isprobaj tiho i dalje od uha psa.", "Try high and piercing sounds quietly first, away from your dog’s ears.")}</p></div>
+    <div class="card" id="clkNo" style="margin-top:14px"><h2>${L("Dva klikera: DA i NE", "Two clickers: YES and NO")}</h2>
+     <label class="chk"><input type="checkbox" id="ckNo" ${c.no ? "checked" : ""}><span><b>${L("Dodaj kliker NE", "Add a NO clicker")}</b><br><span class="small">${L("DA uvijek znači nagradu. NE mirno kaže: ovaj put bez nagrade, probaj ponovno.", "YES always means a treat. NO calmly says: no treat this time, try again.")}</span></span></label>
+     <p class="small mute">${L("NE koristi samo kod vježbi koje pas već zna i nikad kao kaznu. Dok uči nešto novo, greške samo prešuti. Zbuni li se ili odustane, isključi NE.", "Use NO only for exercises your dog already knows, and never as a punishment. While they’re learning something new, just ignore mistakes. If your dog gets confused or gives up, turn NO off.")}</p>
+     <div id="ckNoBox" ${c.no ? "" : "hidden"}><div class="row wrapr" style="margin:6px 0"><button class="btn ghost" id="ckNoTest">${ic("speaker")}${L("Isprobaj NE", "Try NO")}</button><button class="btn ghost" data-skill="klne">${ic("train")}${L("Nauči psa što znači NE", "Teach your dog what NO means")}</button></div>
+      <label class="f" for="ckNVol">${L("Glasnoća za NE", "Volume for NO")} · <span id="ckNVolT">${Math.round(c.nvol * 100)}%</span></label><input type="range" id="ckNVol" min="5" max="100" step="5" value="${Math.round(c.nvol * 100)}">
+      <h3 style="margin-top:12px">${L("Zvuk za NE", "Sound for NO")}</h3>${sounds("no", c.nsnd)}</div></div>
+    <div class="card" style="margin-top:14px"><label class="f" for="ckVol">${L("Glasnoća", "Volume")}<span id="ckVolY">${c.no ? L(" za DA", " for YES") : ""}</span> · <span id="ckVolT">${Math.round(c.vol * 100)}%</span></label><input type="range" id="ckVol" min="5" max="100" step="5" value="${Math.round(c.vol * 100)}">
      <p class="small mute">${L("Kliker ne mijenja glasnoću sam. Glasnoću medija na mobitelu drži uvijek na istoj razini, jer i ona utječe na klik.", "The clicker never changes its own volume. Keep your phone’s media volume at the same level too, because it also affects the click.")}</p>
      <label class="f" for="ckSize">${L("Veličina gumba", "Button size")}</label><input type="range" id="ckSize" min="${C.MIN}" max="${C.MAX}" step="4" value="${c.size}">
      ${navigator.vibrate && !ios ? `<label class="chk"><input type="checkbox" id="ckVib" ${c.vib ? "checked" : ""}><span>${L("Kratka vibracija uz klik", "Short vibration with each click")}</span></label>` : ""}</div>
@@ -30,16 +37,22 @@ export function vKliker() {
    <div>
     <div class="card" id="clkFullC"><h2>${L("Preko cijelog zaslona", "Full screen")}</h2><p>${L("Cijeli zaslon postaje tipka, pa klikneš bez gledanja. Zaslon ostaje upaljen, a izlaziš držanjem gumba.", "The whole screen becomes the button, so you can click without looking. The screen stays on, and you hold a button to exit.")}</p><button class="btn" id="ckFull">${ic("grid")}${L("Otvori veliki kliker", "Open the big clicker")}</button></div>
     <div class="card" id="clkLock" style="margin-top:14px"><h2>${L("Zaključan mobitel", "Locked phone")}</h2>
-     ${ios ? "" : `<h3 style="margin-top:12px">${L("Tipke za glasnoću", "Volume buttons")}</h3><p>${L("Rade u Android aplikaciji Paw to Paw: uključi kliker, zaključaj mobitel, stavi ga u džep i klikni tipkom za glasnoću.", "They work in the Paw to Paw Android app: turn the clicker on, lock the phone, put it in your pocket and click with a volume button.")}</p>
+     ${ios ? "" : `<h3 style="margin-top:12px">${L("Tipke za glasnoću", "Volume buttons")}</h3><p>${L("Rade u Android aplikaciji Paw to Paw: uključi kliker, zaključaj mobitel, stavi ga u džep i klikni tipkom za glasnoću.", "They work in the Paw to Paw Android app: turn the clicker on, lock the phone, put it in your pocket and click with a volume button.")} ${L("S dva klikera glasnije je DA, a tiše NE.", "With two clickers, volume up is YES and volume down is NO.")}</p>
      <a class="btn" id="ckApp" href="${and ? APP() : APK}" ${and ? "" : `target="_blank" rel="noopener"`}>${ic(and ? "play" : "dl")}${and ? L("Otvori u Android aplikaciji", "Open in the Android app") : L("Android aplikacija", "Android app")}</a>`}
      <h3 style="margin-top:18px">${L("Slušalice i zaključani zaslon", "Headset and lock screen")}</h3>
      <p>${ios ? L("Preglednik na iPhoneu ne vidi tipke za glasnoću. Umjesto njih klikaš tipkom na slušalicama ili gumbom ▶ na zaključanom zaslonu.", "The browser on an iPhone can’t see the volume buttons. Instead, you click with the button on your headset or with ▶ on the lock screen.") : L("Bez dodatne aplikacije klikaš tipkom na slušalicama ili gumbom ▶ na zaključanom zaslonu.", "Without another app, you click with the button on your headset or with ▶ on the lock screen.")}</p>
+     <p class="small">${L("S dva klikera ▶ je DA, a ⏮ (prethodna pjesma) je NE.", "With two clickers, ▶ is YES and ⏮ (previous track) is NO.")}</p>
      <div id="ckLockBox">${lockHtml()}</div>
      <p class="small mute">${L("Isprobaj prije treninga: neki mobiteli radi štednje baterije zaustave aplikaciju u pozadini. Dok je uključeno, druga glazba se može zaustaviti.", "Try it before training: some phones stop background apps to save battery. While it’s on, other music may stop.")}</p></div>
    </div></div></section>
   <section class="sec"><div class="wrap"><div class="row wrapr"><h2>${L("Vježbe s klikerom", "Clicker exercises")}</h2><button class="btn ghost sm sp" data-art="kliker">${ic("book")}${L("Kako radi kliker", "How the clicker works")}</button></div>
    <div class="list" style="margin:12px 0 18px">${PROGS.map(id => D.programs.find(p => p.id === id)).filter(Boolean).map(p => `<button data-ckprog="${p.id}">${ic("train")}<span><b>${esc(p.name)}</b><br><span class="small mute">${esc(p.sub)} · ${p.steps.filter(s => stBest(s).done).length}/${p.steps.length}</span></span>${ic("next", "sp")}</button>`).join("")}</div>
    <div class="grid3">${D.skills.filter(s => s.cat === "Kliker").map(s => skillCard(s)).join("")}</div></div></section>`;
+}
+/* zvukovi po skupinama; zvuk koji već koristi drugi kliker ne može se odabrati, da DA i NE nikad ne zvuče isto */
+function sounds(kind, cur) {
+  const c = C.cfg(), taken = c.no ? (kind === "no" ? c.snd : c.nsnd) : "", B = Object.fromEntries(SOUNDS.map(s => [s[0], s]));
+  return `<div role="radiogroup" data-cksnds="${kind}" aria-label="${kind === "no" ? L("Zvuk za NE", "Sound for NO") : L("Zvuk klikera", "Clicker sound")}">${(kind === "no" ? [...GROUPS].reverse() : GROUPS).map(g => `<h4 class="clkg">${L(g[0], g[1])}</h4><div class="clksnd">${g[2].map(id => B[id]).map(s => `<button role="radio" ${kind === "no" ? "data-cknsnd" : "data-cksnd"}="${s[0]}" aria-checked="${s[0] === cur}" ${s[0] === taken ? "disabled" : ""}>${ic("speaker")}<span><b>${L(s[1], s[2])}</b><br><span class="small mute">${s[0] === taken ? (kind === "no" ? L("Već je zvuk za DA", "Already the YES sound") : L("Već je zvuk za NE", "Already the NO sound")) : L(s[3], s[4])}</span></span></button>`).join("")}</div>`).join("")}</div>`;
 }
 function lockHtml() {
   if (!C.canLock()) return `<p class="alert">${L("Ovaj preglednik to ne podržava. Koristi veliki kliker preko cijelog zaslona.", "This browser doesn’t support it. Use the big full-screen clicker instead.")}</p>`;
@@ -53,15 +66,24 @@ function bindLock() {
 }
 bus.addEventListener("clicker-lock", () => { const b = $("#ckLockBox"); if (b) { b.innerHTML = lockHtml(); bindLock(); } });
 bus.addEventListener("clicker-cfg", () => { if (!$("#ckOn")) return; const c = C.cfg(); if (android() && $("#ckApp")) $("#ckApp").href = APP(); $("#ckOn").checked = c.on; $("#ckVol").value = Math.round(c.vol * 100); $("#ckVolT").textContent = Math.round(c.vol * 100) + "%"; $("#ckSize").value = c.size; $("#ckTest").style.setProperty("--s", c.size + "px");
-  document.querySelectorAll("[data-cksnd]").forEach(b => b.setAttribute("aria-checked", b.dataset.cksnd === c.snd)); });
+  $("#ckNo").checked = c.no; $("#ckNoBox").hidden = !c.no; $("#ckNVol").value = Math.round(c.nvol * 100); $("#ckNVolT").textContent = Math.round(c.nvol * 100) + "%"; $("#clkSnd h2").textContent = c.no ? L("Zvuk za DA", "Sound for YES") : L("Zvuk", "Sound"); $("#ckVolY").textContent = c.no ? L(" za DA", " for YES") : ""; $("#ckTest").classList.toggle("two", c.no);
+  const key = [c.snd, c.nsnd, c.no].join(); if (key === shown) return; shown = key;
+  for (const k of ["yes", "no"]) { const o = $(`[data-cksnds=${k}]`), at = o.contains(document.activeElement); o.outerHTML = sounds(k, k === "no" ? c.nsnd : c.snd); if (at) $(`[data-cksnds=${k}] [aria-checked=true]`).focus({preventScroll: true}); } bindSounds(); });
+let shown = "";
+function bindSounds() {
+  document.querySelectorAll("[data-cksnd]").forEach(b => b.onclick = () => { C.warm(); C.setCfg({snd: b.dataset.cksnd}); C.playSound(); });
+  document.querySelectorAll("[data-cknsnd]").forEach(b => b.onclick = () => { C.warm(); C.setCfg({nsnd: b.dataset.cknsnd}); C.playSound("no"); });
+}
 export function bindKliker() {
   C.bindDisc($("#ckTest")); $("#ckTest").style.setProperty("--s", C.cfg().size + "px");
   $("#ckOn").onchange = e => { C.show(e.target.checked); if (e.target.checked) C.warm(); };
   $("#ckVol").oninput = e => C.setCfg({vol: e.target.value / 100}); $("#ckVol").onchange = () => { C.warm(); C.playSound(); };
   $("#ckSize").oninput = e => C.setCfg({size: +e.target.value});
   if ($("#ckVib")) $("#ckVib").onchange = e => C.setCfg({vib: e.target.checked});
-  const all = [...document.querySelectorAll("[data-cksnd]")];
-  all.forEach(b => b.onclick = () => { C.warm(); C.setCfg({snd: b.dataset.cksnd}); C.playSound(); });
+  { const c = C.cfg(); shown = [c.snd, c.nsnd, c.no].join(); $("#ckTest").classList.toggle("two", c.no); } bindSounds();
+  $("#ckNo").onchange = e => { C.warm(); C.setCfg({no: e.target.checked}); };
+  C.bindDisc($("#ckNoTest"), {kind: "no"});
+  $("#ckNVol").oninput = e => C.setCfg({nvol: e.target.value / 100}); $("#ckNVol").onchange = () => { C.warm(); C.playSound("no"); };
   $("#ckFull").onclick = () => { C.warm(); C.openFull(); };
   document.querySelectorAll("[data-ckprog]").forEach(b => b.onclick = () => import("./train.js").then(m => { m.trainEvents(null, {tprog: b.dataset.ckprog}); location.hash = "#trening"; }));
   bindLock();
