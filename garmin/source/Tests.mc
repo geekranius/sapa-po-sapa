@@ -1,0 +1,64 @@
+import Toybox.Graphics;
+import Toybox.Lang;
+import Toybox.System;
+import Toybox.Test;
+import Toybox.WatchUi;
+
+(:test)
+function repliesBecomeStates(log as Test.Logger) as Boolean {
+    Test.assertEqual(Clicker.read(200, { "r" => "ok" }), Clicker.READY);
+    Test.assertEqual(Clicker.read(200, { "r" => "late" }), Clicker.LATE);
+    Test.assertEqual(Clicker.read(200, { "r" => "nooff" }), Clicker.NO_IS_OFF);
+    Test.assertEqual(Clicker.read(200, null), Clicker.OFF);
+    Test.assertEqual(Clicker.read(404, null), Clicker.OFF);
+    Test.assertEqual(Clicker.read(-104, null), Clicker.NO_PHONE);
+    Test.assertEqual(Clicker.read(-101, null), Clicker.BUSY);
+    return true;
+}
+
+(:test)
+function buttonsAreYesAndNo(log as Test.Logger) as Boolean {
+    Test.assertEqual(ClickerDelegate.kind(WatchUi.KEY_ENTER), "yes");
+    Test.assertEqual(ClickerDelegate.kind(WatchUi.KEY_DOWN), "no");
+    Test.assertEqual(ClickerDelegate.kind(WatchUi.KEY_UP), "");
+    Test.assertEqual(ClickerDelegate.kind(WatchUi.KEY_ESC), "");
+    return true;
+}
+
+/* površina samo za mjerenje slova; stariji satovi nemaju get(), pa bez provjere tipova */
+(:debug, :typecheck(false))
+function measureDc() as Graphics.Dc {
+    var opt = { :width => 8, :height => 8 };
+    if (Graphics has :createBufferedBitmap) { return Graphics.createBufferedBitmap(opt).get().getDc(); }
+    return new Graphics.BufferedBitmap(opt).getDc();
+}
+
+/* mjeri natpise pravim fontovima sata: nijedan ne smije preko drugoga, preko prozorčića ni izvan zaslona */
+(:test)
+function labelsFitTheScreen(log as Test.Logger) as Boolean {
+    var set = System.getDeviceSettings(), w = set.screenWidth, h = set.screenHeight, sub = ClickerView.window(), good = true;
+    var dc = measureDc();
+    log.debug(w + "x" + h + " sub " + (sub == null ? "-" : sub.toString()));
+    var texts = [
+        ["YES", "NO", "Clicker", "Turn on the clicker\nin Companion"], ["YES", "NO", "Clicker", "Phone ready\n12.3 s"], ["YES", "NO", "YES", "NO is off\non your phone"],
+        ["DA", "NE", "Kliker", "Uključi kliker\nu Suputniku"], ["DA", "NE", "Kliker", "Mobitel spreman\n12.3 s"], ["DA", "NE", "NE", "NE je isključen\nna mobitelu"]
+    ];
+    for (var n = 0; n < texts.size(); n++) {
+        var t = texts[n], items = ClickerView.layout(w, h, sub, t[0], t[1], t[2], t[3]), boxes = [] as Array<Array<Number> >;
+        for (var i = 0; i < items.size(); i++) {
+            var it = items[i], d = dc.getTextDimensions(it[0] as String, it[1] as Graphics.FontDefinition), x = it[2] as Number, y = it[3] as Number;
+            if (it[4] == Graphics.TEXT_JUSTIFY_CENTER) { x -= d[0] / 2; } else if (it[4] == Graphics.TEXT_JUSTIFY_RIGHT) { x -= d[0]; }
+            /* visina slova bez praznog prostora fonta */
+            var half = Graphics.getFontAscent(it[1] as Graphics.FontDefinition) * 35 / 100, b = [x, y - half, x + d[0], y + half];
+            var bad = b[0] < 0 || b[2] > w || b[1] < 0 || b[3] > h;
+            if (set.screenShape == System.SCREEN_SHAPE_ROUND) {
+                for (var q = 0; q < 4; q++) { var ex = b[q % 2 * 2] - w / 2, ey = b[q / 2 * 2 + 1] - h / 2; bad = bad || ex * ex + ey * ey > w * w / 4; }
+            }
+            if (sub != null && i > 0) { bad = bad || (b[2] > sub[0] - sub[2] && b[1] < sub[1] + sub[2]); }
+            for (var o = 0; o < boxes.size(); o++) { var p = boxes[o]; bad = bad || (b[0] < p[2] && p[0] < b[2] && b[1] < p[3] && p[1] < b[3]); }
+            boxes.add(b);
+            if (bad) { good = false; log.error((it[0] as String) + " " + b.toString() + " / " + boxes.toString()); }
+        }
+    }
+    return good;
+}

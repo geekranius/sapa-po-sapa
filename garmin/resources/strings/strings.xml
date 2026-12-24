@@ -1,0 +1,18 @@
+<strings>
+    <string id="AppName">Paw to Paw Clicker</string>
+    <string id="Title">Clicker</string>
+    <string id="Yes">YES</string>
+    <string id="No">NO</string>
+    <string id="Wait">Looking for\nyour phone</string>
+    <string id="Ready">Phone ready</string>
+    <string id="NoPhone">Phone not\nconnected</string>
+    <string id="Off">Turn on the clicker\nin Companion</string>
+    <string id="Late">Too late,\nnot clicked</string>
+    <string id="NoIsOff">NO is off\non your phone</string>
+    <string id="Busy">Too fast,\nnot clicked</string>
+    <string id="BeepOn">Watch beeps</string>
+    <string id="Again">Press again\nto exit</string>
+    <string id="MenuTitle">Click sound</string>
+    <string id="MenuPhone">From the phone</string>
+    <string id="MenuWatch">From the watch</string>
+</strings>

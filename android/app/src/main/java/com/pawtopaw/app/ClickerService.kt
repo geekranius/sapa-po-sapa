@@ -37,6 +37,8 @@ class ClickerService : Service() {
     private var lock: PowerManager.WakeLock? = null
     private var yes = 0
     private var no = 0
+    private var watch: WatchServer? = null
+    private val watchGate = WatchGate()
     private var before = -1   // glasnoća medija prije klikera: vraća se kad se isključi
     private val am by lazy { getSystemService(AUDIO_SERVICE) as AudioManager }
     private val limit = Runnable { finish() }
@@ -88,6 +90,19 @@ class ClickerService : Service() {
             })
             isActive = true
         }
+        /* bez sata kliker radi jednako: zauzet port nije razlog da se ne uključi */
+        watch = try { WatchServer(handle = ::fromWatch) } catch (e: java.io.IOException) { android.util.Log.w("clicker", e); null }
+    }
+
+    /* Garmin sat ima svoju tipku za DA i svoju za NE. NE bez uključenog drugog klikera ne radi ništa, da ne zasvira DA. */
+    private fun fromWatch(k: String, s: String, n: Long, t: Long): String {
+        val ok = synchronized(watchGate) { watchGate.fresh(s, n, t, SystemClock.elapsedRealtime()) }
+        watchAt = System.currentTimeMillis()
+        if (k == "hi") return "ok"
+        if (!ok) return "late"
+        if (k == "no" && !Store.noOn(this)) return "nooff"
+        h.postAtFrontOfQueue { if (session != null) click(k == "no") }
+        return "ok"
     }
 
     /* 1 s gotovo nečujnog zvuka u petlji: sesija ostaje ona koja „svira” */
@@ -131,7 +146,7 @@ class ClickerService : Service() {
         release(); @Suppress("DEPRECATION") stopForeground(true); stopSelf()
     }
     private fun release() {
-        active = false; h.removeCallbacks(limit)
+        active = false; watchAt = 0; h.removeCallbacks(limit); watch?.close(); watch = null
         session?.let { it.isActive = false; it.release() }; session = null
         try { idle?.stop() } catch (_: Exception) {}
         idle?.release(); idle = null; pool?.release(); pool = null; yes = 0; no = 0; stream = 0
@@ -147,6 +162,7 @@ class ClickerService : Service() {
         val ATTR: AudioAttributes = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
         val KEYS = setOf(KeyEvent.KEYCODE_HEADSETHOOK, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_MEDIA_PLAY, KeyEvent.KEYCODE_MEDIA_PAUSE, KeyEvent.KEYCODE_MEDIA_NEXT, KeyEvent.KEYCODE_MEDIA_PREVIOUS)
         @Volatile var active = false; private set
+        @Volatile var watchAt = 0L; private set   // kad se Garmin sat zadnji put javio
 
         /* isti zvukovi kao u web aplikaciji (tools/clicker-sounds.mjs); redoslijed kao clk_sounds u strings.xml */
         val SOUNDS = listOf("box" to R.raw.click_box, "button" to R.raw.click_button, "soft" to R.raw.click_soft, "pen" to R.raw.click_pen, "tongue" to R.raw.click_tongue,

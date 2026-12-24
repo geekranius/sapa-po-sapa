@@ -1,0 +1,48 @@
+# Kliker za Garmin satove (garmin/): testovi u simulatoru, izgradnja za sve satove i izdanje „garmin-latest”.
+name: garmin
+on:
+  push:
+    branches: [main]
+    paths: ["garmin/**", ".github/workflows/garmin.yml"]
+  pull_request:
+    paths: ["garmin/**", ".github/workflows/garmin.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  # Garminov SDK i opisi satova (slika matco/connectiq-tester 2.11.0, zaključana na sažetak)
+  IMAGE: ghcr.io/matco/connectiq-tester@sha256:802009faf9d65f4c321c059038272e027a79b120cf932abbb00856ae7cc4204f
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Testovi u simulatoru (svaki oblik zaslona)
+        run: |
+          r=0; for d in instinct2 instinct2s instinct3amoled45mm fenix7 venu3 fr55; do echo "== $d"; docker run --rm -v "$PWD/garmin:/app" -w /app "$IMAGE" $d || r=1; done; exit $r
+      - name: Izgradnja za sve satove
+        run: docker run --rm -v "$PWD/garmin:/app" -w /app --entrypoint /bin/bash "$IMAGE" ./build.sh
+      - name: Slike zaslona iz simulatora
+        run: docker run --rm -v "$PWD/garmin:/app" -w /app --entrypoint /bin/bash "$IMAGE" ./shots.sh instinct2 instinct2s fenix7 venu3
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: garmin-slike, path: garmin/bin/shots, if-no-files-found: ignore }
+      - uses: actions/upload-artifact@v4
+        with: { name: garmin-kliker, path: garmin/bin/*.prg }
+  release:
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: garmin-kliker, path: prg }
+      - name: Izdanje garmin-latest
+        env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
+        run: |
+          gh release delete garmin-latest --yes --cleanup-tag || true
+          gh release create garmin-latest prg/*.prg --prerelease --target "$GITHUB_SHA" \
+            --title "Paw to Paw kliker za Garmin satove (najnovije)" \
+            --notes "Preuzmi datoteku za svoj sat i kabelom je kopiraj u mapu GARMIN/Apps na satu. Upute: https://paw-to-paw.com/#kliker"
