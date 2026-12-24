@@ -20,6 +20,9 @@ class ClickGateTest {
         val g = ClickGate()
         assertTrue(g.press(1, 1000)); assertFalse(g.press(1, 1050)); assertFalse(g.press(1, 1100)); assertTrue(g.press(1, 1300))
     }
+    @Test fun otherButtonIsAlwaysNewPress() {
+        val g = ClickGate(); g.press(1, 0); g.press(0, 40); assertTrue(g.press(1, 500)); assertTrue(g.press(-1, 530)); assertFalse(g.press(-1, 580))
+    }
     @Test fun missedReleaseDoesNotBlock() {
         val g = ClickGate(); g.press(1, 0); g.press(0, 50); assertTrue(g.press(1, 500)); assertTrue(g.press(1, 2000))
     }

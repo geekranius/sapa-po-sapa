@@ -74,5 +74,13 @@
     <string name="clk_test">Klikni</string>
     <string name="clk_on">Kliker je spreman</string>
     <string name="clk_on_text">Tipka za glasnoću je klik</string>
-    <string-array name="clk_sounds"><item>Klasični kliker</item><item>Kliker s gumbom</item><item>Tihi kliker</item><item>Kemijska olovka</item><item>Coktanje</item><item>Drveni klik</item><item>Duboki ton</item><item>Zvonce</item><item>Kratki zvižduk</item></string-array>
+    <string-array name="clk_sounds"><item>Klasični kliker</item><item>Kliker s gumbom</item><item>Tihi kliker</item><item>Kemijska olovka</item><item>Coktanje</item><item>Drveni klik</item><item>Duboki ton</item><item>Zvonce</item><item>Kratki zvižduk</item><item>Visoki klik</item><item>Cvrkut</item><item>Pištava igračka</item><item>Prodorni pisak</item><item>Treperavi zvižduk</item><item>Dva visoka tona</item><item>Cmok</item><item>Kap vode</item><item>Drveni ton</item><item>Duboki „ne-ne”</item><item>Tupo kucanje</item><item>Kratki bruj</item></string-array>
+    <string name="clk_yes">DA</string>
+    <string name="clk_no">NE</string>
+    <string name="clk_on_two">Glasnije je DA, tiše je NE</string>
+    <string name="clk_two">Dva klikera: glasnije je DA, tiše je NE</string>
+    <string name="clk_two_intro">DA uvijek znači nagradu. NE mirno kaže: ovaj put bez nagrade, probaj ponovno. NE nije kazna i koristi se samo kod vježbi koje pas već zna.</string>
+    <string name="clk_sound_yes">Zvuk za DA: %1$s (dodirni za promjenu)</string>
+    <string name="clk_sound_no">Zvuk za NE: %1$s (dodirni za promjenu)</string>
+    <string name="clk_volume_no">Glasnoća za NE (u odnosu na DA)</string>
 </resources>

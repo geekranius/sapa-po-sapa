@@ -108,6 +108,7 @@ const ST = {
   klvaga: {all:{stand:[1.8,3,-2.4],fit:[[-.9,-.1,1.4]]},s:[{props:[{n:"Scale",z:2.4,s:1}]},{props:[{n:"Scale",z:1.75,s:1}],move:{pts:[[0,-1.2],[0,.35]],dur:1.8}},{props:[{n:"Scale",z:.1,s:1}],dy:.16},{props:[{n:"Scale",z:.1,s:1}],dy:.16,stand:"front"}]},
   klgluh: {all:{off:null,stand:"front"},s:[{},{g:"tool",tool:"Thumb",at:"thumb",treat:null},{},{}]},
   kldva: {all:{stand:[.8,3.3,-2.9],dog2:[2,.3,.1,"sit"],camYaw:-52,camPitch:17,fit:[[2.4,1.8,.3]],props:[{n:"Mat",z:.15,s:.8,k:0},{n:"Mat",x:2.05,z:.3,s:.8}]},s:[{},{},{},{stand:"front"}]},
+  klne: {s:[{stand:"far"},{stand:"far",g:"rest"},{},{}]},
   klkraj: {all:{off:null},s:[{},{},{},{env:"park"}]}
 };
 const OUT = new Set(["Vani"]);
