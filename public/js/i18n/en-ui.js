@@ -1264,5 +1264,6 @@ export default {
   "Traži u cijeloj aplikaciji": "Search the whole app",
   "Obroci, težina i ocjene hrane": "Meals, weight and food ratings",
   "Od danas samo nova hrana": "New food only from today",
-  "Kako podnosi novu hranu?": "How is the new food going?"
+  "Kako podnosi novu hranu?": "How is the new food going?",
+  "Kliker": "Clicker"
 };

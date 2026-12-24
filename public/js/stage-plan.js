@@ -9,6 +9,7 @@ const NAMES = {
   treat: ["Poslastica", "Treat"], palm: ["Otvoren dlan", "Open palm"], fist: ["Zatvorena šaka", "Closed fist"], cup: ["Dlan ispod brade", "Palm under the chin"], loose: ["Labav povodac", "Loose lead"], taut: ["Zategnut povodac", "Tight lead"], long: ["Dugi povodac", "Long line"],
   Ball: ["Loptica", "Ball"], RopeToy: ["Igračka za natezanje", "Tug toy"], pouch: ["Torbica", "Treat pouch"], Frisbee: ["Frizbi", "Frisbee"], Mat: ["Prostirka", "Mat"], Bowl: ["Zdjela", "Bowl"], Crate: ["Box", "Crate"], Box: ["Kutija", "Box"], Cone: ["Čunj", "Cone"], Hoop: ["Obruč", "Hoop"], Platform: ["Platforma", "Platform"], Door: ["Vrata", "Door"], Bell: ["Zvonce", "Bell"], Table: ["Tvoj stol", "Your table"], Tub: ["Kada", "Tub"], Basket: ["Košara", "Basket"], Planks: ["Daske", "Planks"], Bubblewrap: ["Folija", "Bubble wrap"], Car: ["Auto", "Car"],
   Clipper: ["Škarice za nokte", "Nail clipper"], Brush: ["Četka", "Brush"], Toothbrush: ["Četkica", "Toothbrush"], Bottle: ["Bočica", "Bottle"], Whistle: ["Zviždaljka", "Whistle"], Muzzle: ["Brnjica", "Muzzle"], Clicker: ["Kliker", "Clicker"],
+  Stick: ["Štap za metu", "Target stick"], Disc: ["Meta na podu", "Floor target"], Note: ["Papirić", "Sticky note"], Bed: ["Ležaj", "Dog bed"], Step: ["Niska stepenica", "Low step"], Radio: ["Zvučnik", "Speaker"], Pigeon: ["Golub", "Pigeon"], Scale: ["Vaga", "Scale"], Stetho: ["Stetoskop", "Stethoscope"], Thumb: ["Palac gore", "Thumbs up"], ToyBear: ["Medo", "Teddy"], doormat: ["Otirač", "Doormat"],
   dog2: ["Drugi pas", "The other dog"], space: ["Razmak", "Space"], heel: ["Mjesto uz nogu", "Heel spot"], full: ["Ovdje je hrana", "Food is here"], harness: ["Kopča na hamu", "Clip on the harness"], trigger: ["Okidač u daljini", "Trigger in the distance"], safe: ["Sigurno mjesto", "Safe spot"], door: ["Vrata", "Door"], toy: ["Igračka", "Toy"],
   bad: ["Ovako ne", "Not like this"], good: ["Ovako", "Like this"]
 };
@@ -82,7 +83,29 @@ const ST = {
   slalom: {all: {env: "park", strideP: 1, look: "none"}, s: [{stand: [0, 1.75, -PI / 2], dog: [0, -.7], look: [0, 2, 3]}, {stand: [0, .9, -PI / 2], at: [-.35, 1.2, 1.9], crouch: .12, move: {pts: [[0, -2.2], [0, .1]], dur: 2}}, {stand: [0, .1, -PI / 2], dog: [0, .5], at: "none"}, {strideP: 0, look: null}]},
   obruc: {all: {env: "park", camYaw: -46, props: [{n: "Hoop", z: 1.9, s: 1.2, kp: [0, 1.75, 0]}]}, s: [{stand: [1.7, 1.9, -PI / 2]}, {stand: [1.75, 2.1, -PI / 2], g: "point", point: [0, 1, 3.4], arrow: [[0, .07, 1.1], [0, .07, 2.4], [0, .07, 3.7]], fit: [[0, 0, 3.8]]}, {stand: [1.8, 2.4, -PI / 2], move: {pts: [[0, -.4], [0, 2.2]], dur: 2.2}, props: [{n: "Hoop", z: 1.9, s: 1.2, k: 0}], fit: [[0, 0, 3.4]]}, {props: [{n: "Hoop", z: -.9, x: .9, s: 1.2, k: 0}]}]},
   kutije: {all: {props: BOXES}, s: [{stand: [1.7, 2.7, -2.5], camPitch: 20}, {stand: [2.2, 3, -2.5], move: {pts: [[-1.5, -.6], [-.9, -.3], [0, -.2]], dur: 2, yaw: 0}, camPitch: 20}, {stand: [2.2, 3, -2.5], camPitch: 20}, {props: [{n: "Box", z: 2.3, s: .72, k: "full"}], at: "none", g: "toss", stand: [1.6, 2.8, -2.5], camPitch: 18}]},
-  pospremi: {all: {obj: "ToyBear", objS: .8, props: [{n: "Basket", z: 2.1, s: 1, x: .1}]}, s: [{stand: [1.7, 2.4, -2.4], ball: [0, 0, 1.55], props: [{n: "Basket", x: .9, z: 2.9, s: 1}]}, {stand: [1.7, 2.4, -2.4], move: {pts: [[-.2, -2], [0, 0]], dur: 1.8}, ball: "mouth"}, {ball: [.1, .55, 2.1], at: "none", stand: [1.7, 2.4, -2.4], g: "rest"}, {props: [{n: "Basket", x: 1.6, z: .4, s: 1}], stand: "front"}]}
+  pospremi: {all: {obj: "ToyBear", objS: .8, props: [{n: "Basket", z: 2.1, s: 1, x: .1}]}, s: [{stand: [1.7, 2.4, -2.4], ball: [0, 0, 1.55], props: [{n: "Basket", x: .9, z: 2.9, s: 1}]}, {stand: [1.7, 2.4, -2.4], move: {pts: [[-.2, -2], [0, 0]], dur: 1.8}, ball: "mouth"}, {ball: [.1, .55, 2.1], at: "none", stand: [1.7, 2.4, -2.4], g: "rest"}, {props: [{n: "Basket", x: 1.6, z: .4, s: 1}], stand: "front"}]},
+  /* vježbe s klikerom (data-click.js): kliker je u slobodnoj ruci (off), osim gdje piše off: null */
+  klupoznaj: {s:[{},{},{},{env:"room"}]},
+  kltajming: {all:{fit:[[-1.1,-.1,1.9]],dog:[-.2,-2.6,0],stand:[.3,1.6,-1.57],look:"none",at:"none"},s:[{g:"ball",ball:"hand"},{g:"ball",ball:[-.75,.95,1.6]},{g:"rest",ball:[-.75,.16,1.6]},{g:"rest",ball:[-.75,.16,1.6]}]},
+  kluhvati: {s:[{stand:"far"},{stand:"far"},{stand:"far"},{}]},
+  klmir: {all:{stand:[1.6,2.9,-2.5],fit:[[-1,-.1,.8]]},s:[{},{},{stand:"front"},{}]},
+  klmeta: {all:{fit:[[-.8,-.1,1.4]],props:[{n:"Disc",x:.1,z:1.55,s:1}],stand:[1.7,2.6,-2.4]},s:[{props:[{n:"Disc",x:.1,z:2.3,s:1}]},{},{props:[{n:"Disc",x:.1,z:1.2,s:1}]},{stand:"front",props:[{n:"Disc",x:-.9,z:1.2,s:1}]}]},
+  klstap: {s:[{tool:"Stick",g:"tool",treat:null,at:"stick",stand:"front",crouch:0},{tool:"Stick",g:"tool",treat:null,at:"stick",stand:"front",crouch:0},{},{tool:"Stick",g:"tool",at:"stickhigh",stand:[1.15,.95,0],walkPerson:true,env:"park",treat:null}]},
+  klvrata: {s:[{g:"palm",at:"touch",treat:null},{g:"palm",at:"touch",treat:null},{stand:[1.75,1.3,-2],dog:[0,.1],props:[{n:"Door",x:.1,z:2.05,r:0,s:1.12,kp:[-.5,3.2,0]},{n:"Note",x:0,y:2,z:1.93,s:1}],look:[0,2,3],camYaw:-128},{props:[{n:"Door",x:.1,z:-2.4,r:0,s:1.12,k:0}]}]},
+  klkosara: {all:{fit:[[-1.2,-.1,1.6]],stand:[1.9,2.4,-2.3]},s:[{props:[{n:"Bed",z:2.6,s:1}],dog:[0,-.6]},{props:[{n:"Bed",z:2.2,s:1}],move:{pts:[[0,-1],[0,.2]],dur:1.6}},{props:[{n:"Bed",z:.1,s:1.12}],dy:.1},{props:[{n:"Bed",z:.1,s:1.12}],dy:.1,stand:"front"}]},
+  klotirac: {all:{fit:[[-.8,-.1,1.4]],props:[{n:"Mat",z:1,s:.75,tint:"#b98a5a",k:"doormat"}],stand:[1.7,2.5,-2.4]},s:[{},{},{stand:"front"},{props:[{n:"Mat",z:.9,s:.75,tint:"#b98a5a",k:"doormat"},{n:"Door",x:.1,z:-2.2,r:0,s:1.12,k:0}]}]},
+  klglava: {all:{stand:"front",camYaw:-62},s:[{},{look:[-6,2,1.2]},{},{look:[-6,2,1.2]}]},
+  klstraznje: {all:{fit:[[-.7,-.1,-1.6]]},s:[{props:[{n:"Step",z:2.3,s:1}],stand:[1.8,3,-2.4],fit:[[-.7,-.1,2.3]]},{props:[{n:"Step",z:.4,s:1}],stand:[1.5,.6,0],walkPerson:true,at:"none",g:"rest",move:{pts:[[0,-2],[0,.9]],dur:2.6}},{props:[{n:"Step",z:-1.02,s:1}],stand:"front",tilt:.13,dy:.09},{props:[{n:"Step",z:-1.02,s:1}],tilt:.13,dy:.09}]},
+  kligracke: {all:{stand:[1.9,3,-2.4],fit:[[-1.3,-.1,2.7]]},s:[{props:[{n:"Ball",x:-1,y:.15,z:2.5,s:1.2,kp:[0,.1,0]},{n:"ToyBear",x:.7,z:2.5,s:.9}],g:"rest",at:"none"},{props:[{n:"Ball",x:-1,y:.15,z:2.5,s:1.2,kp:[0,.1,0]},{n:"ToyBear",x:.7,z:2.5,s:.9}],g:"rest",at:"none"},{props:[{n:"Ball",x:0,y:.15,z:1.75,s:1.2,kp:[0,.1,0]},{n:"ToyBear",x:1.5,z:1.6,s:.9}]},{stand:"front"}]},
+  klzvuk: {all:{props:[{n:"Radio",x:.3,z:4.3,r:3.9,kp:[0,.45,.3],s:1.1}],stand:[1.55,1.7,-2.2]},s:[{look:[.3,.6,4.3],sayAt:[.3,1.1,4.3],fit:[[.3,1.4,4.9]]},{look:[.3,.6,4.3],fit:[[.3,1.4,4.9]]},{stand:"front",props:[{n:"Radio",x:2,z:3.6,s:1.1,k:0}]},{fit:[[.3,1.4,4.9]]}]},
+  klkoraci: {all:{env:"park",stand:"side"},s:[{leash:"loose"},{},{},{leash:"loose"}]},
+  klgolub: {all:{env:"park",stand:"side",leash:"loose"},s:[{props:[{n:"Pigeon",x:-.5,z:5.2,r:-1.9,s:1.5}],look:[-.5,.6,5.2],fit:[[-.5,1.2,5.8],[-1.1,-.1,5.3]]},{props:[{n:"Pigeon",x:-.5,z:5.2,r:-1.9,s:1.5}],look:[-.5,.6,5.2],fit:[[-.5,1.2,5.8],[-1.1,-.1,5.3]]},{props:[{n:"Pigeon",x:-.5,z:5.2,r:-1.9,s:1.5}],look:[1.1,3.6,.3],fit:[[-.5,1.2,5.8],[-1.1,-.1,5.3]]},{}]},
+  klstetoskop: {all:{env:"vet"},s:[{tool:"Stetho",g:"tool",treat:null,at:[0,1.55,2.35],stand:[0,3.35,3.14],crouch:0},{tool:"Stetho",g:"tool",treat:null,at:"chestfront",stand:[.35,2.8,-3.02],crouch:0},{},{g:"touch",at:"back",stand:[1.25,.35,-1.57],crouch:0}]},
+  kltableta: {s:[{},{},{},{g:"feed",at:"mouth",treat:"feed"}]},
+  klvaga: {all:{stand:[1.8,3,-2.4],fit:[[-.9,-.1,1.4]]},s:[{props:[{n:"Scale",z:2.4,s:1}]},{props:[{n:"Scale",z:1.75,s:1}],move:{pts:[[0,-1.2],[0,.35]],dur:1.8}},{props:[{n:"Scale",z:.1,s:1}],dy:.16},{props:[{n:"Scale",z:.1,s:1}],dy:.16,stand:"front"}]},
+  klgluh: {all:{off:null,stand:"front"},s:[{},{g:"tool",tool:"Thumb",at:"thumb",treat:null},{},{}]},
+  kldva: {all:{stand:[.8,3.3,-2.9],dog2:[2,.3,.1,"sit"],camYaw:-52,camPitch:17,fit:[[2.4,1.8,.3]],props:[{n:"Mat",z:.15,s:.8,k:0},{n:"Mat",x:2.05,z:.3,s:.8}]},s:[{},{},{},{stand:"front"}]},
+  klkraj: {all:{off:null},s:[{},{},{},{env:"park"}]}
 };
 const OUT = new Set(["Vani"]);
 export function plan3(skill, frames) {
@@ -93,7 +116,7 @@ export function plan3(skill, frames) {
     if (["none", "side", "far", "pointleft", "pointmat"].includes(e.at)) e.at = "none";
     if (d.back === "mat") e.props = MAT; else if (d.back === "crate") e.props = CRATE;
     Object.assign(e, all, (S.s || [])[i] || {}); e.stand = e.stand || st; if (!e.stand2 && e.person === "gone") e.stand = "gone";
-    /* vrata su otvorena kad se izlazi */
+    if (skill.cat === "Kliker" && e.off === undefined && e.stand !== "gone") e.off = "Clicker";
     if (e.at === "none" && (e.g === "feed" || e.g === "lure")) e.g = "rest"; if (e.bell === undefined) e.bell = null; return e;
   });
 }

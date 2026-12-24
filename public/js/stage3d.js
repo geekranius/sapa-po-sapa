@@ -16,8 +16,30 @@ let assets = null;
 export const loadAssets = () => assets ||= Promise.all([new GLTFLoader().loadAsync("/models/trainer.glb"), new GLTFLoader().loadAsync("/models/props.glb")]).then(([t, p]) => {
   const props = {}; p.scene.children.slice().forEach(o => { o.traverse(m => { if (m.isMesh) m.material = stylize(m.material.clone()); }); props[o.name] = o; });
   { const pr = [[0, .05], [.24, .05], [.33, .02], [.36, -.05], [.33, -.06], [.3, -.01], [.22, .02], [0, .02]].map(a => new THREE.Vector2(...a)); const f = new THREE.Mesh(new THREE.LatheGeometry(pr, 40), stylize(new THREE.MeshStandardMaterial({color: CORAL, roughness: .55, side: THREE.DoubleSide}))); props.Frisbee = f; }
+  Object.assign(props, clickerProps());
   return {trainer: t, props};
 }).catch(e => { assets = null; throw e; });
+/* rekviziti vježbi s klikerom: jednostavni oblici, bez zasebnog modela */
+function clickerProps() {
+  const mt = (c, o = {}) => stylize(new THREE.MeshStandardMaterial(Object.assign({color: c, roughness: .7}, o))), G = (...ms) => { const g = new THREE.Group(); g.add(...ms); return g; };
+  const M = (geo, c, x = 0, y = 0, z = 0, o) => { const m = new THREE.Mesh(geo, mt(c, o)); m.position.set(x, y, z); return m; }, box = (w, h, d) => new THREE.BoxGeometry(w, h, d), cyl = (a, b, h, n = 28) => new THREE.CylinderGeometry(a, b, h, n), ball = (r, a = 20, b = 14) => new THREE.SphereGeometry(r, a, b);
+  const rounded = (w, d, r, h) => { const s = new THREE.Shape(), x = w / 2, y = d / 2; s.moveTo(-x + r, -y); s.lineTo(x - r, -y); s.quadraticCurveTo(x, -y, x, -y + r); s.lineTo(x, y - r); s.quadraticCurveTo(x, y, x - r, y); s.lineTo(-x + r, y); s.quadraticCurveTo(-x, y, -x, y - r); s.lineTo(-x, -y + r); s.quadraticCurveTo(-x, -y, -x + r, -y); const g = new THREE.ExtrudeGeometry(s, {depth: h, bevelEnabled: true, bevelSize: .02, bevelThickness: .02, bevelSegments: 2}); g.rotateX(-PI / 2); return g; };
+  const Stick = G(M(cyl(.022, .026, 1.25, 12), "#4a5568", 0, .5, 0), M(cyl(.05, .05, .34, 14), "#16213a", 0, -.03, 0), M(ball(.085), CORAL, 0, 1.16, 0));
+  const Disc = G(M(cyl(.42, .44, .05, 40), "#2f6fd6", 0, .03, 0), M(cyl(.24, .24, .02, 36), LIME, 0, .06, 0)), Note = G(M(box(.42, .42, .02), "#ffd84d"));
+  /* ležaj: mekan rub i jastuk */
+  const rim = M(new THREE.TorusGeometry(1.12, .24, 14, 44), "#5b7db1", 0, .22, 0); rim.rotation.x = PI / 2; rim.scale.set(.92, 1.28, 1); const Bed = G(rim, Object.assign(M(cyl(1.08, 1.08, .16, 40), "#f3e6cf", 0, .1, 0), {}));  Bed.children[1].scale.set(.92, 1, 1.28);
+  const Step = G(M(rounded(1.9, 1.05, .1, .26), "#d9a566", 0, .02, 0), M(rounded(1.7, .86, .08, .02), "#3a4a63", 0, .3, 0));
+  const Radio = G(M(rounded(.95, .5, .12, .62), "#34436b", 0, .02, 0), ...[-.24, .24].flatMap(x => { const a = M(cyl(.18, .18, .05), "#16213a", x, .34, .27), b = M(cyl(.08, .08, .06), CORAL, x, .34, .28); a.rotation.x = b.rotation.x = PI / 2; return [a, b]; }), M(box(.5, .05, .05), "#f0a63c", 0, .72, 0));
+  /* golub gleda prema +z */
+  const pb = M(ball(.2), "#8f9bb0", 0, .3, 0); pb.scale.set(.85, .9, 1.45); pb.rotation.x = -.25; const tail = M(box(.14, .03, .3), "#6d7990", 0, .24, -.34), nk = M(cyl(.07, .12, .22, 16), "#5f8f86", 0, .46, .2); nk.rotation.x = .25; const beak = M(new THREE.ConeGeometry(.025, .09, 10), "#e9b26a", 0, .6, .37); beak.rotation.x = PI / 2;
+  const wing = x => { const w = M(ball(.15), "#76839b", x, .32, -.03); w.scale.set(.3, .7, 1.6); w.rotation.x = -.2; return w; };
+  const Pigeon = G(pb, tail, nk, M(ball(.09), "#6b7a94", 0, .6, .25), beak, wing(.16), wing(-.16), M(ball(.016, 8, 6), "#e86a2c", .075, .62, .29), M(ball(.016, 8, 6), "#e86a2c", -.075, .62, .29), M(cyl(.013, .013, .14, 6), "#d9694f", .06, .07, .03), M(cyl(.013, .013, .14, 6), "#d9694f", -.06, .07, .03));
+  const Scale = G(M(rounded(1.5, 2.5, .12, .12), "#dfe6ee", 0, .02, 0), M(rounded(1.3, 2.25, .1, .015), "#42526e", 0, .145, 0));
+  const tube = pts => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => V(...p))), 28, .02, 8);
+  const Stetho = G(M(cyl(.1, .1, .05), "#c9d2dd", 0, 0, 0, {metalness: .5, roughness: .3}), M(tube([[0, .02, 0], [.12, -.22, .06], [.06, -.62, .08], [-.12, -.74, .06], [-.2, -.42, .04]]), "#2f6fd6"), M(tube([[-.2, -.42, .04], [-.3, -.25, .04], [-.28, -.05, .04]]), "#c9d2dd"), M(tube([[-.2, -.42, .04], [-.13, -.25, .04], [-.16, -.05, .04]]), "#c9d2dd"));
+  const Thumb = G(M(cyl(.034, .042, .17, 14), PEOPLE[0].Skin, 0, .1, 0), M(ball(.034), PEOPLE[0].Skin, 0, .185, 0));
+  return {Thumb, Stick, Disc, Note, Bed, Step, Radio, Pigeon, Scale, Stetho};
+}
 const shade = o => { o.traverse(m => { if (m.isMesh) { m.castShadow = m.receiveShadow = true; } }); return o; };
 
 /* ---------- trener ---------- */
@@ -209,7 +231,7 @@ export class Stage3D {
     switch (d.at) {
       case "nose": return A(p.nose, .2, 0); case "touch": return A(p.nose, .05, .02); case "mouth": return A(p.mouth, .1, -.02); case "mouthball": return A(p.mouth, .25, 0);
       case "up": return A(p.top, .1, .42); case "low": return A(p.nose, .28, -.55); case "floor": return V(p.nose.x + f.x * .25, .1, p.nose.z + f.z * .25); case "floorahead": return V(p.nose.x + f.x * .75, .12, p.nose.z + f.z * .75);
-      case "chin": return A(p.mouth, .02, -.2); case "shoulder": return A(p.neck, -.35, .06, .3); case "back": return A(p.body, -.1, .42, .05); case "ear": return A(p.head, -.02, .12, .27); case "teeth": return A(p.mouth, .02, .03, .14); case "paw": return p.paw.clone().add(V(0, .16, 0)).addScaledVector(f, .12);
+      case "chin": return A(p.mouth, .02, -.2); case "stick": return A(p.nose, 1.02, .5); case "stickhigh": return A(p.nose, .92, .68); case "thumb": return A(p.nose, .95, .75); case "chestfront": return A(p.neck, .32, -.42); case "shoulder": return A(p.neck, -.35, .06, .3); case "back": return A(p.body, -.1, .42, .05); case "ear": return A(p.head, -.02, .12, .27); case "teeth": return A(p.mouth, .02, .03, .14); case "paw": return p.paw.clone().add(V(0, .16, 0)).addScaledVector(f, .12);
       case "tug": return A(p.mouth, .85, -.1); case "drag": return V(p.nose.x + f.x * 1.3, .9, p.nose.z + f.z * 1.3); case "collar": return A(p.neck, 0, .2, .1);
       default: return null;
     }
@@ -233,7 +255,7 @@ export class Stage3D {
     const still = !d.move || t < (d.move.wait ?? .35); const kk = still ? k : 1; const D = this.dogG;
     D.position.set(fr ? mixN(fr.dx, g.x, kk) : g.x, g.y, fr ? mixN(fr.dz, g.z, kk) : g.z); const dy = fr ? Math.atan2(Math.sin(g.yaw - fr.dyaw), Math.cos(g.yaw - fr.dyaw)) : 0; D.rotation.y = fr && still ? fr.dyaw + dy * kk : g.yaw;
     if (this.lookQ) for (const [b, q] of this.lookQ) b.quaternion.multiply(q.clone().invert());
-    this.rig.update(dt * (g.pose === "run" ? 1.25 : 1)); D.updateMatrixWorld(true); this.gaze(d, dt);
+    this.rig.update(dt * (g.pose === "run" ? 1.25 : 1)); D.rotation.order = "YXZ"; D.rotation.x = d.tilt || 0; D.updateMatrixWorld(true); this.gaze(d, dt);
     const p = this.pts();
     /* okoliš se pomiče dok hodaju u mjestu */
     const E = ENV[this.env], walking = d.pose === "walk" && !d.move && E.move; if (walking) { this.scroll += dt * 1.55; (this.envs[this.env].userData.loop || []).forEach(o => { let z = o.userData.z0 - this.scroll; z = ((z + SPAN / 2) % SPAN + SPAN) % SPAN - SPAN / 2; o.position.z = z; }); this.envs[this.env].children.forEach(m => { const mp = m.material && m.material.map; if (mp) mp.offset.y = this.scroll / (m.geometry.parameters.height / mp.repeat.y); }); }
@@ -258,7 +280,7 @@ export class Stage3D {
     else if (G === "point") S[act] = {t: d.point ? pointFrom(side(0, 2.9, 0), V(...d.point)) : side(act === "R" ? -.5 : .5, 2.3, 1), g: "point"};
     else if (G === "open") S[act] = {t: side(act === "R" ? -.75 : .75, 2.5, .7), g: "open"}; else if (G === "toss") S[act] = {t: side(act === "R" ? -.5 : .5, 2.2 + Math.sin(clamp(t * 3, 0, PI)) * .9, 1), g: "toss"};
     else if (G === "ball") S[act] = {t: side(act === "R" ? -.5 : .5, 2, .6), g: "ball"}; else if (d.g === "tool" && !hand) S[act] = {t: side(act === "R" ? -.45 : .45, 2, .6), g: "tool"};
-    if (d.off) S[oth] = {t: side(oth === "R" ? -.42 : .42, 2.05, .5), g: "grip"};
+    if (d.off) S[oth] = {t: side(oth === "R" ? -.42 : .42, 2.05 - (s.c || 0) * .95, .5), g: "grip"};
     if (showMain) pr.pose(S);
     if (d.other) { const o = d.other; other.pose({x: o[0] + (o[4] ? 0 : 0), z: o[1], yaw: o[2], c: 0, walk: d.otherWalk ? t * 5.2 : null, gaze: p.head}); }
     if (this.dog2 && d.dog2) { const q = d.dog2, po = q[3] || "stand"; this.dog2.g.position.set(q[0], 0, q[1]); this.dog2.g.rotation.y = q[2]; if (this.dog2.pose !== po) { this.dog2.pose = po; this.dog2.rig.play(po, .3); } this.dog2.rig.update(dt); }
@@ -285,7 +307,7 @@ export class Stage3D {
     const BALL = d.obj || "Ball", bs = d.objS || 1;
     if (d.ball === "mouth") put(BALL, p.mouth.clone().addScaledVector(p.fwd, .06).add(V(0, -.02, 0)), this.dogG.quaternion, bs); else if (d.ball === "hand" && grip) put(BALL, grip.clone().add(V(0, .1, 0)), null, bs); else if (d.ball === "cup" && grip) put(BALL, grip.clone().add(V(0, .1, 0)), null, bs);
     else if (d.ball === "ground") put(BALL, V(p.nose.x + p.fwd.x * .22, .15, p.nose.z + p.fwd.z * .22), null, bs); else if (Array.isArray(d.ball)) put(BALL, V(...d.ball), null, bs); else if (d.ball === "thrown" && grip) { const u = clamp((t - .25) / 1.1, 0, 1), v = grip.clone().lerp(V(-.2, .15, 5.2), u); v.y += Math.sin(u * PI) * 1.5; put(BALL, v, null, bs); }
-    if (d.tool && grip) { const o = put(d.tool, pr.grip[act], q); if (d.tool === "Muzzle") { o.quaternion.copy(this.dogG.quaternion).multiply(new THREE.Quaternion().setFromAxisAngle(X, 0)); o.position.addScaledVector(p.fwd, -.12); } }
+    if (d.tool && grip) { const o = put(d.tool, pr.grip[act], q); if (d.tool === "Stick") o.quaternion.setFromUnitVectors(UP, p.nose.clone().addScaledVector(p.fwd, .12).sub(grip).normalize()); if (d.tool === "Thumb") { o.rotation.set(0, 0, 0); o.traverse(m => { if (m.isMesh && pr.m.Skin) m.material = pr.m.Skin[0]; }); } if (d.tool === "Muzzle") { o.quaternion.copy(this.dogG.quaternion).multiply(new THREE.Quaternion().setFromAxisAngle(X, 0)); o.position.addScaledVector(p.fwd, -.12); } }
     if (d.off && d.off !== true && pr.grip) put(d.off, pr.grip[oth], pr["q" + oth]);
     if (d.muzzle) { const o = this.held("Muzzle"), h = this.rig.bones.Head; const a = p.head.clone().lerp(p.mouth, .35); o.position.copy(a); o.quaternion.setFromUnitVectors(V(0, 0, 1), p.nose.clone().sub(p.head).normalize()); o.scale.setScalar(1.12); }
     if (d.bell) { const o = put("Bell", V(...d.bell)); o.rotation.z = Math.sin(t * 9) * .3 * Math.max(0, 1 - ((t - .8) % 2.6 + 2.6) % 2.6); }
@@ -356,6 +378,7 @@ export class Stage3D {
     const m = [], g = this.lastHand, P = this.pr; if (d.mk) d.mk.forEach(([k, v]) => m.push([k, v === "hand" ? g || V() : v === "dog" ? this.p.body : v === "neck" ? this.p.neck : V(...v)]));
     const gr = P.root.visible && P.grip ? P.grip[d.stand === "side" ? "R" : "L"] : null;
     if (gr) { if ((d.g === "lure" || (d.g === "feed" && d.treat === "feed" && this.t < 1.5))) m.push(["treat", gr.clone().add(V(0, .12, 0))]); else if (d.g === "palm") m.push(["palm", gr.clone().add(V(0, .1, 0))]); else if (d.g === "fist" && !d.tool) m.push(["fist", gr]); else if (d.g === "cup" && !d.ball) m.push(["cup", gr]); if (d.tool) m.push([d.tool, gr]); }
+    if (d.off === "Clicker" && P.root.visible && P.grip) m.push(["Clicker", P.grip[d.stand === "side" ? "L" : "R"]]);
     if (d.leash && gr) m.push([d.leash === "taut" ? "taut" : d.leash === "long" ? "long" : "loose", this.p.neck.clone().add(V(0, .12, 0)).lerp(gr, .5).add(V(0, d.leash === "taut" ? 0 : d.leash === "long" ? -.9 : -.2, 0))]);
     this.set.forEach(o => { const p = o.userData.p; if (p.k !== 0 && !m.some(q => q[0] === (p.k || p.n))) m.push([p.k || p.n, o.localToWorld(V(...(p.kp || [0, .3, 0])))]); });
     if (d.bell) m.push(["Bell", V(...d.bell)]); if (d.dog2 && this.dog2) m.push(["dog2", this.dog2.g.position.clone().add(V(0, 1.6, 0))]);
