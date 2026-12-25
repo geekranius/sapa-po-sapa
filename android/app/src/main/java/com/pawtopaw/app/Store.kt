@@ -90,6 +90,9 @@ object Store {
     /* korisnik je otišao u postavke dopustiti nadogradnju; na disku jer Android nakon dopuštenja često ugasi aplikaciju */
     fun installAfter(c: Context) = System.currentTimeMillis() - sp(c).getLong("installAfter", 0L) in 0..10 * 60_000L
     fun setInstallAfter(c: Context, on: Boolean) { sp(c).edit().putLong("installAfter", if (on) System.currentTimeMillis() else 0L).commit() }
+    /* sesija instalacije na ovom mobitelu ne radi: nadogradnja ide preko sustavskog programa za instalaciju */
+    fun viaSystem(c: Context) = sp(c).getBoolean("viaSystem", false)
+    fun setViaSystem(c: Context, on: Boolean) = sp(c).edit().putBoolean("viaSystem", on).apply()
     fun updating(c: Context) = sp(c).getBoolean("updating", false)
     fun setUpdating(c: Context, on: Boolean) { sp(c).edit().putBoolean("updating", on).commit() }   // odmah na disk: sustav uskoro gasi aplikaciju
 

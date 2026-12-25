@@ -9,7 +9,9 @@ import android.content.pm.PackageInstaller
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import androidx.core.content.FileProvider
 import androidx.core.content.pm.PackageInfoCompat
+import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 
@@ -17,7 +19,7 @@ import java.net.URL
    sustavu (PackageInstaller). Android sam odbija APK s drugim potpisom ili starijom verzijom.
    Preuzima se samo na dodir korisnika; sama se provjerava samo dostupna verzija. */
 object Updater {
-    enum class State { IDLE, CHECKING, LATEST, DOWNLOADING, INSTALLING, WALK, OFFLINE, FAILED }
+    enum class State { IDLE, CHECKING, LATEST, DOWNLOADING, INSTALLING, WALK, OFFLINE, FAILED, HANDED }
 
     @Volatile var state = State.IDLE; private set
     @Volatile var percent = 0; private set
@@ -107,6 +109,38 @@ object Updater {
     private fun run(c: Context): Boolean {
         val info = retrying(wait = this::pause) { fetch(c) }; resumed()
         if (available(c) == null) { set(State.LATEST); return true }
+        val apk = File(c.cacheDir, "update/PawToPaw.apk")
+        if (!sameFile(apk, info) && !download(c, info, apk)) return false   // već preuzeto i ispravno: ne preuzima se ponovno
+        waiting = false
+        if (WalkService.recording) { set(State.WALK); return true }   // šetnja je počela tijekom preuzimanja
+        Store.setUpdating(c, true); set(State.INSTALLING)
+        if (xiaomi || Store.viaSystem(c)) handToSystem(c) else commit(c, info, apk)
+        return true
+    }
+
+    private fun sameFile(f: File, info: UpdateInfo) = f.length() == info.size &&
+        ApkCopy(info, object : java.io.OutputStream() { override fun write(b: Int) {}; override fun write(b: ByteArray, o: Int, n: Int) {} }) {}.let { x -> f.inputStream().use { x.feed(it) }; x.matches() }
+
+    private fun download(c: Context, info: UpdateInfo, to: File): Boolean {
+        to.parentFile!!.mkdirs()
+        val ok = try {
+            to.outputStream().use { out ->
+                val copy = ApkCopy(info, out) { p -> percent = p; waiting = false; changed() }
+                /* prekid (slab signal, zaslon, prelazak s Wi-Fija) nastavlja preuzimanje od mjesta na kojem je stalo */
+                retrying({ copy.sum }, this::pause) {
+                    val u = open(apkUrl(c), copy.sum)
+                    try { u.inputStream.use { copy.feed(it) } } finally { u.disconnect() }
+                    if (!copy.full) throw java.io.IOException("${copy.sum}/${info.size}")
+                }
+                copy.matches()
+            }
+        } catch (_: Changed) { false }
+        if (!ok) to.delete()
+        return ok
+    }
+
+    /* uobičajeni put: sesija instalacije, na Androidu 12+ bez dodatne potvrde */
+    private fun commit(c: Context, info: UpdateInfo, apk: File) {
         val pi = c.packageManager.packageInstaller
         pi.mySessions.forEach { try { pi.abandonSession(it.sessionId) } catch (_: Exception) {} }   // ostaci prekinutih pokušaja
         val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
@@ -116,25 +150,23 @@ object Updater {
         val id = pi.createSession(params); var done = false
         try {
             pi.openSession(id).use { s ->
-                val ok = s.openWrite("PawToPaw.apk", 0, info.size).use { out ->
-                    val copy = ApkCopy(info, out) { p -> percent = p; waiting = false; changed() }
-                    /* prekid (slab signal, zaslon, prelazak s Wi-Fija) nastavlja preuzimanje od mjesta na kojem je stalo */
-                    retrying({ copy.sum }, this::pause) {
-                        val u = open(apkUrl(c), copy.sum)
-                        try { u.inputStream.use { copy.feed(it) } } finally { u.disconnect() }
-                        if (!copy.full) throw java.io.IOException("${copy.sum}/${info.size}")
-                    }
-                    copy.matches().also { if (it) s.fsync(out) }
-                }
-                if (!ok) return false
-                if (WalkService.recording) { set(State.WALK); return true }   // šetnja je počela tijekom preuzimanja
-                Store.setUpdating(c, true); set(State.INSTALLING)
+                s.openWrite("PawToPaw.apk", 0, info.size).use { out -> apk.inputStream().use { it.copyTo(out) }; s.fsync(out) }
                 /* sustav u namjeru upisuje rezultat, zato mora biti promjenjiva; cilj je izričito naš prijamnik */
                 val flags = PendingIntent.FLAG_UPDATE_CURRENT or if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0
                 s.commit(PendingIntent.getBroadcast(c, 20, Intent(c, UpdateReceiver::class.java), flags).intentSender); done = true
             }
-            return true
-        } catch (_: Changed) { return false } finally { if (!done) try { pi.abandonSession(id) } catch (_: Exception) {} }
+        } finally { if (!done) try { pi.abandonSession(id) } catch (_: Exception) {} }
+    }
+
+    /* Xiaomi (MIUI, HyperOS) sesije drugih aplikacija zna odbiti ili prekinuti („Permission denied”), pa ondje provjerenu
+       datoteku otvaramo u sustavskom programu za instalaciju, kao iz upravitelja datoteka. Isto vrijedi za svaki mobitel
+       na kojem sesija jednom ne uspije. */
+    private val xiaomi = listOf(Build.MANUFACTURER, Build.BRAND).any { b -> listOf("xiaomi", "redmi", "poco", "blackshark").any { it.equals(b, true) } }
+    private fun handToSystem(c: Context) {
+        val uri = FileProvider.getUriForFile(c, c.packageName + ".update", File(c.cacheDir, "update/PawToPaw.apk"))
+        /* vlastiti zadatak: prozor za instalaciju ne smije nestati kad sustav ugasi našu aplikaciju */
+        confirm = Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/vnd.android.package-archive").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+        set(State.HANDED)
     }
 
     fun result(status: Int, i: Intent, c: Context) {
@@ -145,9 +177,14 @@ object Updater {
             }
             PackageInstaller.STATUS_SUCCESS -> set(State.LATEST)
             else -> {
-                android.util.Log.w("update", "status $status " + i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE))
-                Store.setUpdating(c, false); confirm = null
-                if (status == PackageInstaller.STATUS_FAILURE_ABORTED) set(State.IDLE) else fail("Android $status " + (i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE) ?: ""))
+                val msg = i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE).orEmpty()
+                android.util.Log.w("update", "status $status $msg")
+                confirm = null; Store.setViaSystem(c, true)   // sljedeći pokušaj ide preko sustavskog programa
+                when {
+                    status == PackageInstaller.STATUS_FAILURE_ABORTED && !msg.contains("denied", true) -> { Store.setUpdating(c, false); set(State.IDLE) }   // korisnik je odustao
+                    status == PackageInstaller.STATUS_FAILURE_STORAGE -> { Store.setUpdating(c, false); fail("Android $status $msg") }
+                    else -> try { handToSystem(c) } catch (e: Exception) { Store.setUpdating(c, false); fail("Android $status $msg") }
+                }
             }
         }
     }
@@ -163,7 +200,7 @@ object Updater {
     }
     /* nova verzija je instalirana (aplikaciju je pritom sustav zatvorio) */
     fun replaced(c: Context) {
-        WalkService.nm(c).cancel(N_UPDATE)
+        WalkService.nm(c).cancel(N_UPDATE); File(c.cacheDir, "update").deleteRecursively()
         if (Store.updating(c)) { Store.setUpdating(c, false); note(c, c.getString(R.string.upd_done, installedName(c)), c.getString(R.string.upd_done_text)) }
     }
 }

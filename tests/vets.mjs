@@ -29,12 +29,23 @@ const pg = await open(), go = async r => { await pg.goto(U + "#" + r); await pg.
 const shot = async n => { if (SHOTS) { await pg.evaluate(() => { document.querySelector("#toasts").innerHTML = ""; }); await pg.waitForTimeout(300); await pg.screenshot({path: join(SHOTS, n + ".png")}); } };
 const wide = async w => ok(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth), w + ": ništa ne izlazi izvan zaslona");
 
+/* izmišljeni upisnik */
+await pg.route("**/data/vets-hr.json", r => r.fulfill({json: {date: "2026-02-26", list: [["Veterinarska ambulanta Šapica d.o.o.", "Probna 5", "10000 Probograd", "000/111-222", "info@sapica.test", "sapica.test", "000/333-444"], ["Veterinarska ambulanta Rep", "Duga 1", "20000 Izmislje", "", "", ""], ["Ambulanta Proba", "Izmišljena ulica 1", "Probni Grad", "", "", ""]]}}));
+
 /* prijedlozi iz starih zapisa: naziv i telefon se razdvoje, stari zapis se poveže */
 await go("vise"); await pg.click('a[href="#veterinari"]'); await pg.waitForSelector("#vcAdd");
 ok(await pg.locator("[data-vsug]").count() === 2, "dva prijedloga iz postojećih zapisa"); await shot("prazno");
 await pg.click('[data-vsug]:has-text("Ambulanta Proba")'); ok(await pg.inputValue("#vc_name") === "Ambulanta Proba" && await pg.inputValue("#vc_phone") === "000 111 222" && await pg.isChecked("#vcM"), "naziv i telefon iz teksta, matični predložen");
 await pg.fill("#vc_people", "dr. Test Testić"); await pg.fill("#vc_phone24", "+000 (0)99 333"); await pg.fill("#vc_addr", "Izmišljena ulica 1, Probni Grad"); await pg.fill("#vc_web", "ambulanta.test"); await pg.fill("#vc_hours", "pon–pet 8–20\nsub 8–13"); await shot("novi"); await pg.click("#vcF button[type=submit]"); await pg.waitForTimeout(250);
 const A = (await L("vetc"))[0]; ok((await L("dog"))[0].vetId === A.id && /1 zapis\b/.test(await pg.innerText(".vcard")), "matični veterinar i povezan stari zapis");
+/* traženje u upisniku (izmišljeni popis): prijedlozi tijekom tipkanja, popunjavanje, ništa se ne šalje */
+await pg.click("#vcAdd"); await pg.waitForFunction(() => /2026/.test(document.querySelector("#vcS").textContent)); const hits = () => pg.locator("[data-vhit]").allInnerTexts(), n0 = reqs.length;
+await pg.fill("#vcQ", "s"); ok(!(await hits()).length, "jedno slovo još ne traži"); await pg.fill("#vcQ", "sapi"); ok((await hits()).length === 1 && /Šapica[\s\S]*Probna 5, 10000 Probograd/.test((await hits())[0]), "prijedlog tijekom tipkanja, bez kvačica"); await shot("trazi");
+await pg.fill("#vcQ", "sapcia"); ok(/Šapica/.test((await hits())[0] || ""), "tipfeler"); await pg.fill("#vcQ", "izmislje rep"); ok(/Rep/.test((await hits())[0] || ""), "naziv i mjesto zajedno"); await pg.fill("#vcQ", "ambulanta proba"); ok(/Već dodan/.test((await hits())[0] || ""), "već dodani je označen");
+await pg.fill("#vcQ", "nepostojeci xyz"); ok(!(await hits()).length && /Nema ga u upisniku/.test(await pg.innerText("#vcS")) && (await pg.getAttribute("#vcG", "href")) === "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("nepostojeci xyz veterinar"), "nema ga: Google Maps s upisanim nazivom");
+await pg.fill("#vcQ", "šapica"); await pg.press("#vcQ", "ArrowDown"); await pg.keyboard.press("Enter"); ok(await pg.inputValue("#vc_name") === "Veterinarska ambulanta Šapica d.o.o." && await pg.inputValue("#vc_addr") === "Probna 5, 10000 Probograd" && await pg.inputValue("#vc_phone") === "000/111-222" && await pg.inputValue("#vc_email") === "info@sapica.test" && await pg.inputValue("#vc_web") === "sapica.test" && /000\/333-444/.test(await pg.inputValue("#vc_note")), "tipkovnicom odabran prijedlog popuni sva polja"); await wide("traženje"); await shot("popunjeno");
+ok(!reqs.slice(n0).some(x => /sapi|xyz/i.test(x)), "upisani tekst se nigdje ne šalje"); await esc();
+{ const j = JSON.parse(await readFile("public/data/vets-hr.json", "utf8")); ok(j.list.length > 300 && j.list.every(r => r[0] && r[2]) && !/\b\d{11}\b|\bvl\. /.test(j.list.map(r => r.slice(0, 3).join(" ")).join("\n")), "stvarni popis: " + j.list.length + " zapisa, bez OIB-a i imena vlasnika"); }
 await pg.click("#vcAdd"); await pg.fill("#vc_name", "Klinika Izmišljena"); ok(!(await pg.isChecked("#vcM")), "drugi veterinar nije sam od sebe matični"); await pg.click("#vcF button[type=submit]"); await pg.waitForTimeout(250);
 ok(await pg.locator(".vcard").count() === 2 && !(await pg.locator("[data-vsug]").count()) && /Matični/.test(await pg.locator(".vcard").first().innerText()), "više veterinara, matični prvi, prijedloga više nema (kvačice i velika slova nisu važni)");
 ok(await pg.getAttribute(".vcard .vurg", "href") === "tel:+00099333", "hitni telefon se može nazvati");
