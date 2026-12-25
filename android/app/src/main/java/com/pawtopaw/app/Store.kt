@@ -53,6 +53,14 @@ object Store {
     fun clickRun(c: Context) = sp(c).getBoolean("clickRun", false)
     fun setClickRun(c: Context, on: Boolean) = sp(c).edit().putBoolean("clickRun", on).apply()
 
+    /* aplikacija na Garmin satu: verzija koja se zadnja javila (−1 = nijedna) i najnovija u izdanju */
+    fun watchApp(c: Context) = sp(c).getInt("watchApp", -1)
+    fun setWatchApp(c: Context, v: Int) = sp(c).edit().putInt("watchApp", v).apply()
+    fun garminApp(c: Context) = sp(c).getInt("garminApp", 0)
+    fun setGarminApp(c: Context, v: Int) = sp(c).edit().putInt("garminApp", v).apply()
+    fun garminAt(c: Context) = sp(c).getLong("garminAt", 0L)
+    fun setGarminAt(c: Context, t: Long) = sp(c).edit().putLong("garminAt", t).apply()
+
     /* glasnoća klikera (razina medija); −1 dok je korisnik ne postavi */
     fun clickVol(c: Context) = sp(c).getInt("clickVol", -1)
     fun setClickVol(c: Context, v: Int) = sp(c).edit().putInt("clickVol", v).apply()

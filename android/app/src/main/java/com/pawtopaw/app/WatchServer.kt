@@ -9,8 +9,9 @@ import kotlin.concurrent.thread
 
 /* Prima klikove s Garmin sata (garmin/). Garmin Connect na ovom mobitelu zahtjev aplikacije sa sata šalje na
    http://127.0.0.1:48732/clicker, pa ne treba Garminov SDK. Sluša samo na 127.0.0.1 i samo dok je kliker uključen.
-   handle: vrati „ok”, „late” ili „nooff” (NE je isključen); k je „yes”, „no” ili „hi” (samo provjera veze). */
-class WatchServer(port: Int = PORT, private val handle: (k: String, s: String, n: Long, t: Long) -> String) {
+   handle: vrati „ok”, „late” ili „nooff” (NE je isključen); k je „yes”, „no” ili „hi” (samo provjera veze).
+   version: verzija aplikacije na satu; 0 su prve verzije, koje je ne šalju. */
+class WatchServer(port: Int = PORT, private val version: (Int) -> Unit = {}, private val handle: (k: String, s: String, n: Long, t: Long) -> String) {
     private val socket = ServerSocket(port, 20, InetAddress.getByName("127.0.0.1"))
     private val pool = Executors.newFixedThreadPool(3)
     val port: Int get() = socket.localPort
@@ -34,7 +35,9 @@ class WatchServer(port: Int = PORT, private val handle: (k: String, s: String, n
         if (head.any { it.startsWith("origin:", true) || it.startsWith("sec-fetch-", true) }) return null
         val q = m.groupValues[1].split("&").associate { it.substringBefore("=") to URLDecoder.decode(it.substringAfter("=", ""), "UTF-8") }
         val k = q["k"]?.takeIf { it == "yes" || it == "no" || it == "hi" } ?: return null
-        return "{\"r\":\"${handle(k, q["s"] ?: return null, q["n"]?.toLongOrNull() ?: return null, q["t"]?.toLongOrNull() ?: return null)}\"}"
+        val r = handle(k, q["s"] ?: return null, q["n"]?.toLongOrNull() ?: return null, q["t"]?.toLongOrNull() ?: return null)
+        version(q["v"]?.toIntOrNull() ?: 0)
+        return "{\"r\":\"$r\"}"
     }
 
     fun close() { try { socket.close() } catch (_: Exception) {}; pool.shutdown() }

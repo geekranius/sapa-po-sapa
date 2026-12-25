@@ -15,6 +15,8 @@ android {
         versionName = "0.3." + (System.getenv("GITHUB_RUN_NUMBER") ?: "0")
         /* odakle se aplikacija nadograđuje (Updater.kt) */
         resValue("string", "update_base", "https://github.com/geekranius/sapa-po-sapa/releases/download/android-latest")
+        /* odakle dolazi aplikacija za Garmin sat (GarminCable.kt) */
+        resValue("string", "garmin_base", "https://github.com/geekranius/sapa-po-sapa/releases/download/garmin-latest")
         manifestPlaceholders["cleartext"] = "false"
     }
     /* Ključ za potpis nikad nije u repozitoriju: CI ga stavlja u privremenu datoteku iz tajni ANDROID_KEYSTORE_BASE64

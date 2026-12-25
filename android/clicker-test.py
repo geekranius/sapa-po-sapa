@@ -56,6 +56,9 @@ try:
     # nova verzija (kao i paljenje mobitela) ugasi uslugu, a prijamnik je vrati bez otvaranja aplikacije
     adb("install", "-r", os.path.join(DIR, "PawToPaw.apk"))
     wait("kliker se sam vratio", lambda: ask("yes") == "ok"); assert not session()
+    # Garmin sat kabelom: bez spojenog sata samo jasna poruka
+    sh("input keyevent WAKEUP"); sh("wm dismiss-keyguard"); sh(f"am start -W -n {PKG}/.MainActivity"); time.sleep(2)
+    tap(r"^Install on the watch by cable$"); tap(r"^No Garmin watch found")
     err = sh(f"logcat -d AndroidRuntime:E clicker:W *:S"); assert PKG not in err and "clicker" not in err, err
     print(f"OK: samo sat (Android API {sdk})")
 except BaseException:

@@ -1,0 +1,20 @@
+Paw to Paw Kliker
+
+Kliker za dresuru psa na tvom zapešću. START je DA, klik koji psu kaže da stiže nagrada. DOWN je NE, što znači samo „ovaj put bez nagrade, probaj ponovno”. Na satu s dodirom gornja polovica zaslona je DA, a donja NE.
+
+ODABERI ODAKLE DOLAZI KLIK
+• S mobitela (zadano): klik glasno svira tvoj Android mobitel, i kad je zaključan. Za to trebaš besplatnu aplikaciju Paw to Paw Suputnik za Android i Garmin Connect. Klik se čuje malo nakon pritiska, pa ga isprobaj prije treninga.
+• Sa sata: sat sam zapišti. Ne treba ni mobitel ni druga aplikacija. Na nekim satovima ton je vrlo tih, a satovi bez tona umjesto toga zavibriraju.
+
+Uz iPhone zvuk može svirati samo sat.
+
+NEKA OSTANE OTVOREN U ŠETNJI
+Zaslon pokazuje vrijeme, datum, bateriju i broj obavijesti koje čekaju. Drži UP da ugasiš ili upališ kliker. Dok je ugašen, tipkom START biraš odakle dolazi klik. Za izlaz dvaput pritisni BACK.
+
+O APLIKACIJI PAW TO PAW
+Paw to Paw je besplatna aplikacija za dresuru i brigu o psu, s vježbama za kliker korak po korak i samo uz nagrađivanje. Radi u pregledniku: https://paw-to-paw.com
+Suputnik za Android i upute: https://paw-to-paw.com/#kliker
+
+PRIVATNOST
+Aplikacija na satu nema račun, oglase ni praćenje. Klikove šalje samo tvom mobitelu.
+https://paw-to-paw.com/privatnost.html
