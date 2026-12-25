@@ -41,7 +41,9 @@ try {
 
   /* šifrirano u bazi */
   const dump = sql("SELECT sid, kh, data FROM mcp");
-  ok(/"kh"/.test(dump) && !/Rex|Bjesno|11\.2/.test(dump), "baza: samo šifrirani podaci, bez imena psa");
+  /* šifrat je base64, pa se slova „Rex” u njemu mogu pojaviti i slučajno; otvoreni tekst iza imena ima navodnik, zarez ili razmak */
+  const leak = s => /Rex(?![A-Za-z0-9+/=_-])|Bjesno|11\.2/.test(s); ok(leak('{\\"name\\":\\"Rex\\"}') && !leak("aRexb+/="), "provjera razlikuje ime od slučajnih slova");
+  ok(/"kh"/.test(dump) && !leak(dump), "baza: samo šifrirani podaci, bez imena psa");
   ok(!dump.includes(url.split(".").pop()), "baza: ključ se ne sprema");
 
   /* MCP protokol */
