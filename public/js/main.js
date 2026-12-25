@@ -27,6 +27,7 @@ import { vKartice, bindKartice } from "./views/cards.js";
 import { vPucnjava, bindPucnjava } from "./views/bangs.js";
 import { vTrazi, bindTrazi, openSearch, setGQ } from "./views/search.js";
 import { vKliker, bindKliker } from "./views/clicker.js";
+import { vVeterinari, bindVeterinari } from "./views/vets.js";
 import { vHigijena, bindHigijena, openCare, careTabs, setHQ } from "./views/hygiene.js";
 import { vStrahovi, openFear, fearTabs, setFQ } from "./views/fears.js";
 import { startClicker } from "./clicker.js";
@@ -37,9 +38,9 @@ const ROUTES = {
   trazi:[vTrazi, bindTrazi], vodic:[TOUR.vVodic, TOUR.bindVodic], danas:[vDanas, bindDanas], trening:[vTrening, () => fillChallenges($("#main"))], setnja:[vSetnja, bindWalk], dnevnik:[vDnevnik, bindDnevnik], vise:[vVise, bindVise],
   hrana:[vHrana, bindHrana], zdravlje:[vZdravlje, bindZdravlje], karta:[vKarta, bindKarta], podsjetnici:[vPodsjetnici, bindPodsjetnici],
   problemi:[vProblemi], znanje:[vZnanje, doSearch], novosti:[vNovosti], napredak:[vNapredak, () => { const b = $("#shareProg"); if (b) b.onclick = () => sysShare(progressText()).catch(() => {}); }],
-  pracenje:[vPracenje, bindPracenje], kupnja:[vKupnja, bindKupnja], kartice:[vKartice, bindKartice], pucnjava:[vPucnjava, bindPucnjava], kliker:[vKliker, bindKliker], higijena:[vHigijena, bindHigijena], strahovi:[vStrahovi], igra:[vIgra, bindIgra], mcp:[vMcp, bindMcp], admin:[vAdmin, bindAdmin], trener:[vTrener, bindChat], ukucani:[vUkucani, bindUkucani], postavke:[vPostavke, bindPostavke], dijeljenje:[vDijeljenje, bindDijeljenje], izvori:[vIzvori]
+  pracenje:[vPracenje, bindPracenje], kupnja:[vKupnja, bindKupnja], kartice:[vKartice, bindKartice], pucnjava:[vPucnjava, bindPucnjava], kliker:[vKliker, bindKliker], veterinari:[vVeterinari, bindVeterinari], higijena:[vHigijena, bindHigijena], strahovi:[vStrahovi], igra:[vIgra, bindIgra], mcp:[vMcp, bindMcp], admin:[vAdmin, bindAdmin], trener:[vTrener, bindChat], ukucani:[vUkucani, bindUkucani], postavke:[vPostavke, bindPostavke], dijeljenje:[vDijeljenje, bindDijeljenje], izvori:[vIzvori]
 };
-const PARENT = {kliker:"trening", vodic:"vise", kartice:"vise", kupnja:"vise", pucnjava:"vise", pracenje:"vise", igra:"vise", mcp:"vise", admin:"vise", hrana:"vise", higijena:"vise", strahovi:"vise", zdravlje:"vise", karta:"vise", podsjetnici:"vise", problemi:"vise", znanje:"vise", novosti:"vise", napredak:"vise", trener:"vise", ukucani:"vise", postavke:"vise", dijeljenje:"vise", izvori:"vise"};
+const PARENT = {veterinari:"vise", kliker:"trening", vodic:"vise", kartice:"vise", kupnja:"vise", pucnjava:"vise", pracenje:"vise", igra:"vise", mcp:"vise", admin:"vise", hrana:"vise", higijena:"vise", strahovi:"vise", zdravlje:"vise", karta:"vise", podsjetnici:"vise", problemi:"vise", znanje:"vise", novosti:"vise", napredak:"vise", trener:"vise", ukucani:"vise", postavke:"vise", dijeljenje:"vise", izvori:"vise"};
 const route = () => { const h = location.hash.replace("#", ""); return ROUTES[h] ? h : "danas"; };
 let pendingRender = false;
 
@@ -122,7 +123,7 @@ window.APP = { render: () => render(true), pendingAttach: null };
 /* ---------- događaji ---------- */
 document.addEventListener("click", e => {
   if (e.target.closest("[data-gsearch]")) { openSearch(e.target.closest("[data-gsearch]").dataset.gsearch); return; }
-  const el = e.target.closest("[data-go],[data-care],[data-harea],[data-fear],[data-farea],[data-skill],[data-start],[data-prob],[data-art],[data-close],[data-seg],[data-cat],[data-tf],[data-tprog],[data-enr],[data-acat],[data-ntype],[data-walk],[data-wq],[data-food],[data-meal],[data-meal-plan],[data-meal-new],[data-vet],[data-vet-new],[data-rem],[data-foodsw],[data-day],[data-view],[data-share-media],[data-ytlink],[data-yt],[data-chal],[data-progcard],[data-achcard],[data-copy],[data-consent],[data-avatar]");
+  const el = e.target.closest("[data-go],[data-care],[data-harea],[data-fear],[data-farea],[data-skill],[data-start],[data-prob],[data-art],[data-close],[data-seg],[data-cat],[data-tf],[data-tprog],[data-enr],[data-acat],[data-ntype],[data-walk],[data-wq],[data-food],[data-meal],[data-meal-plan],[data-meal-new],[data-vet],[data-vet-new],[data-vetc],[data-vet-for],[data-appt],[data-appt-for],[data-appt-log],[data-appt-skip],[data-rem],[data-foodsw],[data-day],[data-view],[data-share-media],[data-ytlink],[data-yt],[data-chal],[data-progcard],[data-achcard],[data-copy],[data-consent],[data-avatar]");
   if (!el || el.tagName === "INPUT") return;
   const ds = el.dataset;
   if (ds.go) { location.hash = "#" + ds.go; return; }
@@ -169,7 +170,7 @@ function routeAttach(key, ids) {
   else if (key === "walk") { walkAttach(ids); render(true); }
   else if (key.startsWith("walkrec:")) { const w = get(key.slice(8)); if (w) { save(Object.assign({}, w, {media: (w.media||[]).concat(ids)})); openWalk(w.id); } }
   else if (key === "day") { const d = dog(), k = dkey(Date.now()), id = `mood_${d.id}_${k}`, m = get(id) || {id, c:"mood", dog: d.id, day: k, mood: 0, tags: []}; save(Object.assign({}, m, {media: (m.media||[]).concat(ids)})); toast("check", "Dodano u dnevnik"); }
-  else if (window.APP.pendingAttach) window.APP.pendingAttach(ids);
+  else if (window.APP.pendingAttach) window.APP.pendingAttach(ids, key);
 }
 async function ytLink(key) {
   const v = await formBox("YouTube video", `<label class="f" for="ytU">Link do videa</label><input type="url" id="ytU" name="u" placeholder="https://youtu.be/…" required><label class="f" for="ytN">Opis (po želji)</label><input type="text" id="ytN" name="n" placeholder="npr. prvi opoziv u parku">`);
@@ -202,6 +203,11 @@ function checkReminders() {
   const now = new Date(), k = dkey(now), t = hm(now), wd = (now.getDay() + 6) % 7, seen = local.get("notified", {});
   dogs().forEach(d => list("rem", r => r.dog === d.id && r.active !== false && r.time === t && (r.date ? r.date === k : (!r.days || !r.days.length || r.days.includes(wd)) && (!r.from || k >= r.from) && (!r.until || k <= r.until)) && (!r.who || !r.who.length || r.who.includes(S.me))).forEach(r => {
     const key = r.id + "_" + k; if (seen[key]) return; seen[key] = 1; notify(`${d.name}: ${r.title}`, r.grams ? r.grams + " g" : r.note || "");
+  }));
+  /* termin kod veterinara javlja se i ranije (pre = minuta prije) */
+  const soon = Object.fromEntries([60, 120, 1440].map(p => { const x = new Date(now.getTime() + p * 60000); return [p, dkey(x) + " " + hm(x)]; }));
+  dogs().forEach(d => list("rem", r => r.dog === d.id && r.vetc && r.pre && r.active !== false && soon[r.pre] === r.date + " " + r.time).forEach(r => {
+    const key = r.id + "_pre_" + k; if (seen[key]) return; seen[key] = 1; const v = get(r.vetc); notify(`${d.name}: ${r.title}`, `${dHR(r.date)} ${r.time}${v ? " · " + v.name : ""}`);
   }));
   Object.keys(seen).forEach(x => { if (!x.endsWith(k)) delete seen[x]; }); local.set("notified", seen);
 }

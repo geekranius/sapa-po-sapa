@@ -3,6 +3,7 @@
 import { list, get, save, dog, dkey, local, S, SK, PR, D, ageTxt, stageOf, grp, masteredAny, streak, weekKey, stBest } from "./core.js";
 import { L, t, isEn, APP_NAME, breedName, LOCALE } from "./i18n.js";
 
+import { vetText, vetName, vetByName } from "./vet-core.js";
 import { VKINDS, RKINDS, PROFILE_KEYS, SECTIONS } from "./action-schema.js";
 export { VKINDS, RKINDS };
 const isDate = s => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s);
@@ -106,7 +107,7 @@ export async function applyActions(actions, {dogId, media = [], source = ""} = {
       n++;
     }
     else if (a.type === "weight") { save({c: "weight", dog: d.id, at: new Date(a.date + "T12:00:00").getTime(), kg: a.kg, bcs: a.bcs}, true); n++; }
-    else if (a.type === "profile") { const up = Object.assign({}, a); delete up.type; save(Object.assign({}, get(d.id), up), true); n++; }
+    else if (a.type === "profile") { const up = Object.assign({}, a); delete up.type; if (up.vet) up.vetId = (vetByName(up.vet) || {}).id || ""; save(Object.assign({}, get(d.id), up), true); n++; }
     else if (a.type === "focus") { local.set(`focus_${d.id}_${S.me}`, {wk: weekKey(), ids: a.skills}); n++; }
   }
   save(Object.assign({}, get(d.id)));   // jedno osvježavanje prikaza i sinkronizacije
@@ -133,7 +134,7 @@ export function dossierSections(d = dog(), parts = SECTIONS) {
   const sexTxt = d.sex === "f" ? L("ženka", "female") : L("mužjak", "male"), J = a => a.filter(x => x !== null && x !== undefined && x !== "").join("\n");
   if (P.has("profile")) S2.profile = J([L("## Profil psa", "## Dog profile"), `- ${L("Ime", "Name")}: ${d.name}`, `- ${L("Pasmina", "Breed")}: ${breedName(d.breed) || "-"} (${t(grp(d).name)})`, `- ${L("Spol", "Sex")}: ${sexTxt}${d.neut ? L(", kastriran/a", ", neutered") : ""}`,
       `- ${L("Dob", "Age")}: ${ageTxt(d)} · ${L("faza", "stage")}: ${t(stageOf(d).name)}`, d.birth ? `- ${L("Rođen/a", "Born")}: ${dkey(d.birth)}` : "",
-      ...[["chip", L("Čip", "Microchip")], ["passport", L("Putovnica", "Passport")], ["color", L("Boja", "Colour")], ["allergies", L("Alergije", "Allergies")], ["conditions", L("Kronična stanja / terapija", "Chronic conditions / therapy")], ["vet", L("Veterinar", "Vet")], ["insurance", L("Osiguranje", "Insurance")]].filter(([k]) => d[k]).map(([k, l]) => `- ${l}: ${d[k]}`)]);
+      ...[["chip", L("Čip", "Microchip")], ["passport", L("Putovnica", "Passport")], ["color", L("Boja", "Colour")], ["allergies", L("Alergije", "Allergies")], ["conditions", L("Kronična stanja / terapija", "Chronic conditions / therapy")], ["_vet", L("Veterinar", "Vet")], ["insurance", L("Osiguranje", "Insurance")]].map(([k, l]) => [k === "_vet" ? vetText(d) : d[k], l]).filter(x => x[0]).map(([v, l]) => `- ${l}: ${v}`)]);
   if (P.has("training")) {
     const sk = [...new Set(list("sk", r => r.dog === d.id).map(r => r.skill))].filter(id => SK[id]).map(id => Object.assign({skill: id}, stBest(id, d.id))).sort((a, b) => (b.last || 0) - (a.last || 0)).slice(0, 40);
     const pr = list("prob", r => r.dog === d.id && !r.done && PR[r.pid]);
@@ -145,7 +146,7 @@ export function dossierSections(d = dog(), parts = SECTIONS) {
   if (P.has("health")) {
     const v = list("vet", r => r.dog === d.id).sort((a, b) => (b.date || "").localeCompare(a.date || "")).slice(0, 40);
     S2.health = J([L("## Zdravlje", "## Health"), v.length ? "" : L("_Nema zapisa._", "_No entries._"),
-      ...v.map(r => `- ${r.date || "?"} · ${VKL()[r.kind] || r.kind}: ${t(r.title)}${r.product ? " (" + r.product + ")" : ""}${r.due ? " · " + L("rok", "due") + " " + r.due : ""}${r.clinic ? " · " + r.clinic : ""}${r.notes ? " · " + r.notes.replace(/\s+/g, " ").slice(0, 160) : ""}`)]);
+      ...v.map(r => `- ${r.date || "?"} · ${VKL()[r.kind] || r.kind}: ${t(r.title)}${r.product ? " (" + r.product + ")" : ""}${r.due ? " · " + L("rok", "due") + " " + r.due : ""}${vetName(r) ? " · " + vetName(r) : ""}${[["why", L("razlog", "reason")], ["done", L("rađeno", "done")], ["dx", L("nalaz", "findings")], ["advice", L("upute", "instructions")]].filter(([k]) => r[k]).map(([k, l]) => ` · ${l}: ${r[k].replace(/\s+/g, " ").slice(0, 200)}`).join("")}${r.notes ? " · " + r.notes.replace(/\s+/g, " ").slice(0, 160) : ""}`)]);
   }
   if (P.has("food")) {
     const w = list("weight", r => r.dog === d.id).sort((a, b) => b.at - a.at).slice(0, 10), m = list("meal", r => r.dog === d.id && r.at > since), foods = list("food");

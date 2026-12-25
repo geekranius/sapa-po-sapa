@@ -136,6 +136,8 @@ const IC = {
   paw:'<ellipse cx="12" cy="16" rx="4.5" ry="3.6"/><circle cx="6.3" cy="10.5" r="1.9"/><circle cx="10" cy="6.8" r="1.9"/><circle cx="14" cy="6.8" r="1.9"/><circle cx="17.7" cy="10.5" r="1.9"/>',
   undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
   alert:'<path d="M12 3.5L2.5 20h19z"/><path d="M12 10v4.5M12 17.2v.3"/>',
+  phone:'<path d="M6 3h3l2 5-2.5 1.6a11 11 0 0 0 5.9 5.9L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z"/>',
+  steth:'<path d="M6 3H4v6a5 5 0 0 0 10 0V3h-2M9 14v2a5 5 0 0 0 10 0v-3"/><circle cx="19" cy="11" r="2"/>',
   send:'<path d="M4 12l16-7-6 16-3-7z"/>',
   news:'<rect x="3" y="5" width="18" height="15" rx="2"/><path d="M7 9h10M7 13h10M7 17h6"/>',
   play:'<path d="M8 5v14l11-7z" fill="currentColor"/>', pause:'<path d="M8 5v14M16 5v14"/>',

@@ -8,6 +8,8 @@ import { DATE_HINTS, PASSPORT_LAYOUT, dateIssues, parseDmy, isoOk, checkRecs, fr
 import { autoShare, sysShare, tgReady, tgSend } from "../share.js";
 import { canScan, scanBarcode } from "../barcode.js";
 import { stock, kgTxt } from "./shop.js";
+import { vets, vetOf, vetName, mainVet, vetText } from "../vet-core.js";
+import { vetEvents } from "./vets.js";
 import { starTag, foodSection, bindFoodSection, switchCard, openSwitch, startSwitch, rxList, signsTxt } from "./foods.js";
 
 const DAYS = ["Pon","Uto","Sri","Čet","Pet","Sub","Ned"];
@@ -75,13 +77,14 @@ function calcHtml(d, w, foods) {
    <button class="btn ghost sm" id="aiFood" style="margin-top:8px">${ic("chat")}AI preporuka hrane i količine</button>`;
 }
 export function careEvents(t, ds) {
+  if (vetEvents(ds)) return false;
   if (ds.food) { openFood(ds.food); return false; }
   if (ds.meal) { mealSheet(get(ds.meal)); return false; }
   if (ds.mealPlan) { const r = get(ds.mealPlan); const lg = list("meal", m => m.plan === r.id && dkey(m.at) === dkey(Date.now()))[0]; mealSheet(lg || {plan: r.id, food: r.food, given: r.grams}); return false; }
   if (ds.vet) { vetSheet(get(ds.vet)); return false; }
   if (ds.vetNew) { vetSheet({kind: ds.vetNew}); return false; }
   if (ds.foodsw) { openSwitch(ds.foodsw); return false; }
-  if (ds.rem) { const r = get(ds.rem); if (!(r.sw && openSwitch(r.sw))) remSheet(r); return false; }
+  if (ds.rem) { const r = get(ds.rem); if (r.vetc && vetEvents({appt: r.id})) return false; if (!(r.sw && openSwitch(r.sw))) remSheet(r); return false; }
   return false;
 }
 export function bindHrana() {
@@ -224,10 +227,11 @@ export function vZdravlje() {
   return `<section class="sec"><div class="wrap"><div class="row wrapr"><h1>Zdravlje</h1><span class="sp row wrapr"><a class="btn" href="#karta">${ic("doc")}Karta za veterinara</a><button class="btn ghost" id="scanPass">${ic("camera")}Skeniraj putovnicu</button><button class="btn ghost" id="docUp">${ic("upload")}${L("Učitaj dokument", "Add a document")}</button></span></div>
   <div class="grid2" style="margin-top:16px"><div>
    <h2>Rokovi</h2><div class="list">${upcoming.map(r => `<button data-vet="${r.id}"><span class="tag ${dueCls(r.due)}">${r.due < dkey(Date.now()) ? "Isteklo" : dShort(r.due)}</span><span>${esc(r.title)}<br><span class="small mute">${esc(VK[r.kind]||"")} · zadnje ${r.date ? dHR(r.date) : "?"}</span></span>${ic("next","sp")}</button>`).join("") || `<p class="mute">Nema rokova. Dodaj cijepljenje ili antiparazitik.</p>`}</div>
-   <a class="card row" href="#higijena" style="margin-top:18px;text-decoration:none;color:inherit">${ic("drop")}<span><b>${L("Higijena i njega", "Hygiene and care")}</b><br><span class="small mute">${L("Uši, zubi, nokti, kupanje, krpelji: korak po korak", "Ears, teeth, nails, baths, ticks: step by step")}</span></span>${ic("next", "sp")}</a>
+   <a class="card row" href="#veterinari" style="margin-top:18px;text-decoration:none;color:inherit">${ic("steth")}<span><b>${L("Veterinari", "Vets")}</b><br><span class="small mute">${mainVet(d) ? `<span translate="no">${esc(vetText(d))}</span>` : L("Kontakti, termini, posjeti i računi", "Contacts, appointments, visits and invoices")}</span></span>${ic("next", "sp")}</a>
+   <a class="card row" href="#higijena" style="margin-top:12px;text-decoration:none;color:inherit">${ic("drop")}<span><b>${L("Higijena i njega", "Hygiene and care")}</b><br><span class="small mute">${L("Uši, zubi, nokti, kupanje, krpelji: korak po korak", "Ears, teeth, nails, baths, ticks: step by step")}</span></span>${ic("next", "sp")}</a>
    <h2 style="margin-top:22px">Brzo dodaj</h2><div class="chips">${PRESETS.map((p,i) => `<button class="chip" data-preset="${i}">${esc(p[1])}</button>`).join("")}<button class="chip" data-vet-new="visit">Drugo…</button></div>
   </div><div>
-   <h2>Povijest</h2><div class="list">${recs.map(r => `<button data-vet="${r.id}"><span class="small mute" style="min-width:5.5em">${r.date ? dHR(r.date) : ""}</span><span>${esc(r.title)}<br><span class="small mute">${esc(VK[r.kind]||"")}${r.product ? " · " + esc(r.product) : ""}${r.media && r.media.length ? " · " + r.media.length + " " + plural(r.media.length, "prilog", "priloga", "priloga") : ""}</span></span>${ic("next","sp")}</button>`).join("") || `<p class="mute">Još nema zapisa.</p>`}</div>
+   <h2>Povijest</h2><div class="list">${recs.map(r => `<button data-vet="${r.id}"><span class="small mute" style="min-width:5.5em">${r.date ? dHR(r.date) : ""}</span><span>${esc(r.title)}<br><span class="small mute">${esc(t(VK[r.kind]||""))}${r.product ? " · " + esc(r.product) : ""}${vetName(r) ? ` · <span translate="no">${esc(vetName(r))}</span>` : ""}${r.media && r.media.length ? " · " + r.media.length + " " + plural(r.media.length, "prilog", "priloga", "priloga") : ""}</span></span>${ic("next","sp")}</button>`).join("") || `<p class="mute">Još nema zapisa.</p>`}</div>
   </div></div></div></section>`;
 }
 const norm2 = s => String(s||"").toLowerCase().trim();
@@ -239,24 +243,33 @@ export function bindZdravlje() {
 export function vetSheet(v) {
   const d = dog(), isNew = !v.id, today = dkey(Date.now());
   const due = v.due || (v.days ? dkey(Date.now() + v.days*DAY) : "");
-  let media = (v.media || []).slice();
+  let media = (v.media || []).slice(), inv = (v.inv || []).slice();
+  /* veterinar: spremljeni kontakt, ili slobodan tekst (stariji zapisi, ambulanta bez kontakta) */
+  const vs = vets(), own = v.id || v.vetId || v.clinic ? vetOf(v) : /^(visit|surgery|test|vaccine)$/.test(v.kind || "visit") ? mainVet(d) : null;
+  const clinic = own ? "" : v.clinic || (isNew && !vs.length ? d.vet : "") || "", pick = own ? own.id : clinic ? "other" : "";
+  const DET = /^(visit|surgery|test|med)$/, hasDet = v.why || v.done || v.dx || v.advice, area = (id, l, x) => `<label class="f" for="${id}">${l}</label><textarea id="${id}" rows="2">${esc(x || "")}</textarea>`;
+  const pics = () => { const o = media.filter(id => !inv.includes(id)), i = media.filter(id => inv.includes(id)); return (o.length ? mediaThumbs(o) : "") + (i.length ? `<p class="small mute" style="margin:8px 0 0">${L("Računi", "Invoices")}</p><div id="vfInv">${mediaThumbs(i)}</div>` : ""); };
   openSheet(isNew ? "Novi zapis" : v.title, `<form id="vf">
-   <div class="two"><div><label class="f" for="vfK">Vrsta</label><select id="vfK">${Object.entries(VK).map(([k,n]) => `<option value="${k}" ${k===(v.kind||"visit")?"selected":""}>${n}</option>`).join("")}</select></div><div><label class="f" for="vfT">Naziv</label><input type="text" id="vfT" value="${esc(t(v.title||"")||"")}" required></div></div>
+   <div class="two"><div><label class="f" for="vfK">Vrsta</label><select id="vfK">${Object.entries(VK).map(([k,n]) => `<option value="${k}" ${k===(v.kind||"visit")?"selected":""}>${n}</option>`).join("")}</select></div><div><label class="f" for="vfT">Naziv</label><input type="text" id="vfT" value="${esc(t(v.title||"")||"")}" ${DET.test(v.kind || "visit") ? "" : "required"}></div></div>
    <div class="two"><div><label class="f" for="vfD">Datum</label><input type="date" id="vfD" value="${esc(v.date||today)}"></div><div><label class="f" for="vfDue">Sljedeći rok / vrijedi do</label><input type="date" id="vfDue" value="${esc(due)}"></div></div>
    <div class="two"><div><label class="f" for="vfP">Preparat</label><input type="text" id="vfP" value="${esc(v.product||"")}"></div><div><label class="f" for="vfB">Serija (lot)</label><input type="text" id="vfB" value="${esc(v.batch||"")}"></div></div>
-   <div class="two"><div><label class="f" for="vfC">Ambulanta / veterinar</label><input type="text" id="vfC" value="${esc(v.clinic||d.vet||"")}"></div><div><label class="f" for="vfR">Podsjetnik prije roka</label><select id="vfR">${[[0,"Na dan"],[1,"1 dan prije"],[3,"3 dana prije"],[7,"Tjedan prije"],[-1,"Bez podsjetnika"]].map(o => `<option value="${o[0]}" ${o[0]==(v.remPre ?? 3)?"selected":""}>${o[1]}</option>`).join("")}</select></div></div>
+   <div class="two"><div><label class="f" for="${vs.length ? "vfV" : "vfC"}">Ambulanta / veterinar</label>${vs.length ? `<select id="vfV"><option value="">–</option>${vs.map(x => `<option value="${x.id}" ${x.id === pick ? "selected" : ""} translate="no">${esc(x.name)}</option>`).join("")}<option value="other" ${pick === "other" ? "selected" : ""}>${L("Drugi, upiši naziv", "Other, type the name")}</option></select>` : ""}<input type="text" id="vfC" aria-label="${L("Naziv ambulante", "Clinic name")}" value="${esc(clinic)}" ${vs.length && pick !== "other" ? "hidden" : ""}></div><div><label class="f" for="vfR">Podsjetnik prije roka</label><select id="vfR">${[[0,"Na dan"],[1,"1 dan prije"],[3,"3 dana prije"],[7,"Tjedan prije"],[-1,"Bez podsjetnika"]].map(o => `<option value="${o[0]}" ${o[0]==(v.remPre ?? 3)?"selected":""}>${o[1]}</option>`).join("")}</select></div></div>
+   <div id="vfDet" ${DET.test(v.kind || "visit") || hasDet ? "" : "hidden"}>${area("vfWhy", L("Što je bilo psu (razlog, znakovi, otkad)", "What was wrong (reason, signs, since when)"), v.why)}${area("vfDone", L("Što je rađeno (pregled, pretrage, zahvat, injekcije)", "What was done (examination, tests, procedure, injections)"), v.done)}${area("vfDx", L("Nalaz ili dijagnoza", "Findings or diagnosis"), v.dx)}${area("vfAdv", L("Upute i terapija za doma", "Instructions and treatment at home"), v.advice)}</div>
    <label class="f" for="vfN">Bilješke</label><textarea id="vfN">${esc(v.notes||"")}</textarea>
-   <div id="vfMed">${mediaThumbs(media)}</div>
-   <div class="row wrapr" style="margin-top:14px"><button class="btn" type="submit">${ic("check")}Spremi</button>${attachBtn("vet-form", L("Foto ili PDF nalaza / računa", "Photo or PDF of a result / invoice"), "image/*,application/pdf")}${isPassportDoc(v) ? `<button type="button" class="btn ghost sm" id="vfPP">${ic("sparkle")}${L("Ponovno očitaj putovnicu", "Read the passport again")}</button>` : `<button type="button" class="btn ghost sm" id="vfAi" ${media.some(id => get(id) && /^(img|file)$/.test(get(id).kind)) ? "" : "hidden"}>${ic("sparkle")}${L("AI: pročitaj priloge", "AI: read attachments")}</button>`}${!isNew ? `<button type="button" class="btn ghost" id="vfDel">${ic("trash")}Obriši</button>` : ""}</div><div id="vfAiOut"></div></form>`);
+   <label class="f" for="vfCost">${L("Iznos računa (€)", "Invoice amount (€)")}</label><input type="number" inputmode="decimal" step="0.01" min="0" id="vfCost" value="${esc(v.cost || "")}">
+   <div id="vfMed">${pics()}</div>
+   <div class="row wrapr" style="margin-top:14px"><button class="btn" type="submit">${ic("check")}Spremi</button>${attachBtn("vet-form", L("Dodaj nalaz (foto ili PDF)", "Add a result (photo or PDF)"), "image/*,application/pdf")}<label class="btn ghost sm attach">${ic("doc")}${L("Dodaj račun (foto ili PDF)", "Add an invoice (photo or PDF)")}<input type="file" accept="image/*,application/pdf" multiple data-attach="vet-inv" hidden></label>${isPassportDoc(v) ? `<button type="button" class="btn ghost sm" id="vfPP">${ic("sparkle")}${L("Ponovno očitaj putovnicu", "Read the passport again")}</button>` : `<button type="button" class="btn ghost sm" id="vfAi" ${media.some(id => get(id) && /^(img|file)$/.test(get(id).kind)) ? "" : "hidden"}>${ic("sparkle")}${L("AI: pročitaj priloge", "AI: read attachments")}</button>`}${!isNew ? `<button type="button" class="btn ghost" id="vfDel">${ic("trash")}Obriši</button>` : ""}</div><div id="vfAiOut"></div></form>`);
   /* rok iz brzog dodavanja (npr. godinu dana) računa se od datuma zapisa, dok ga korisnik sam ne promijeni */
   if (v.days) { let own = false; $("#vfDue").oninput = () => { own = true; }; $("#vfD").onchange = () => { if (!own && $("#vfD").value) $("#vfDue").value = dkey(new Date($("#vfD").value + "T12:00:00").getTime() + v.days*DAY); }; }
-  window.APP.pendingAttach = ids => { media.push(...ids); $("#vfMed").innerHTML = mediaThumbs(media); hydrate($("#vfMed")); if ($("#vfAi")) $("#vfAi").hidden = !media.some(id => get(id) && /^(img|file)$/.test(get(id).kind)); };
+  if ($("#vfV")) $("#vfV").onchange = e => { $("#vfC").hidden = e.target.value !== "other"; if (!$("#vfC").hidden) $("#vfC").focus(); };
+  $("#vfK").onchange = e => { const on = DET.test(e.target.value); $("#vfT").required = !on; $("#vfDet").hidden = !on && !["#vfWhy", "#vfDone", "#vfDx", "#vfAdv"].some(x => $(x).value.trim()); };
+  window.APP.pendingAttach = (ids, key) => { media.push(...ids); if (key === "vet-inv") inv.push(...ids); $("#vfMed").innerHTML = pics(); hydrate($("#vfMed")); if ($("#vfAi")) $("#vfAi").hidden = !media.some(id => get(id) && /^(img|file)$/.test(get(id).kind)); };
   if ($("#vfPP")) $("#vfPP").onclick = () => scanPassport(v.media);
   if ($("#vfAi")) $("#vfAi").onclick = async () => { const docs = media.filter(id => get(id) && /^(img|file)$/.test(get(id).kind));
-    const { readDocs } = await import("../aiflow.js"); readDocs(docs, $("#vfAiOut"), {note: [$("#vfT").value.trim(), $("#vfN").value.trim()].filter(Boolean).join(" · "), saveDoc: isNew}); };
+    const { readDocs } = await import("../aiflow.js"); readDocs(docs, $("#vfAiOut"), {note: [$("#vfT").value.trim(), $("#vfWhy").value.trim(), $("#vfN").value.trim()].filter(Boolean).join(" · "), saveDoc: isNew}); };
   if ($("#vfDel")) $("#vfDel").onclick = () => { save(Object.assign({}, v, {x:true})); list("rem", r => r.src === v.id).forEach(r => save(Object.assign({}, r, {x:true}))); closeSheet(); };
-  $("#vf").onsubmit = e => { e.preventDefault();
-    const r = save(Object.assign({c:"vet", dog: d.id}, v, {kind: $("#vfK").value, title: presetKey($("#vfT").value.trim()), date: $("#vfD").value, due: $("#vfDue").value, product: $("#vfP").value.trim(), batch: $("#vfB").value.trim(), clinic: $("#vfC").value.trim(), remPre: +$("#vfR").value, notes: $("#vfN").value, media}));
+  $("#vf").onsubmit = e => { e.preventDefault(); const kind = $("#vfK").value, sel = $("#vfV") ? $("#vfV").value : "other", vc = sel && sel !== "other" ? get(sel) : null, val = id => $(id).value.trim();
+    const r = save(Object.assign({c:"vet", dog: d.id}, v, {kind, title: presetKey(val("#vfT")) || VK[kind], date: $("#vfD").value, due: $("#vfDue").value, product: $("#vfP").value.trim(), batch: $("#vfB").value.trim(), vetId: vc ? vc.id : "", clinic: vc ? vc.name : sel ? val("#vfC") : "", why: val("#vfWhy"), done: val("#vfDone"), dx: val("#vfDx"), advice: val("#vfAdv"), cost: Math.max(0, +$("#vfCost").value || 0), inv, remPre: +$("#vfR").value, notes: $("#vfN").value, media}));
     delete r.days;
     /* stari rokovi istog naziva su riješeni novim zapisom */
     list("vet", o => o.dog === d.id && o.id !== r.id && o.kind === r.kind && norm2(o.title) === norm2(r.title) && o.due && !o.doneNext && (o.date||"") <= r.date).forEach(o => save(Object.assign({}, o, {doneNext: true}), true));
@@ -371,10 +384,12 @@ export function vKarta() {
   const by = k => recs.filter(r => r.kind === k).sort((a,b) => (b.date||"").localeCompare(a.date||""));
   const row = (l, v) => v ? `<tr><th>${l}</th><td>${esc(v)}</td></tr>` : "";
   const tbl = (k, n) => by(k).length ? `<h3>${n}</h3><table class="vtab"><thead><tr><th>Datum</th><th>Naziv / preparat</th><th>Vrijedi do</th></tr></thead><tbody>${by(k).slice(0, 12).map(r => `<tr><td>${r.date ? dHR(r.date) : ""}</td><td>${esc(r.title)}${r.product && r.product !== r.title ? " · " + esc(r.product) : ""}${r.batch ? " (lot " + esc(r.batch) + ")" : ""}</td><td>${r.due ? dHR(r.due) : ""}</td></tr>`).join("")}</tbody></table>` : "";
+  /* pregledi, zahvati i nalazi s onim što je zapisano: razlog, što je rađeno, nalaz, upute */
+  const det = (k, n) => by(k).length ? `<h3>${n}</h3><table class="vtab"><tbody>${by(k).slice(0, 12).map(r => `<tr><td class="vdate">${r.date ? dHR(r.date) : ""}</td><td><b translate="no">${esc(t(r.title))}</b>${vetName(r) ? ` · <span translate="no">${esc(vetName(r))}</span>` : ""}${[["why", L("Razlog", "Reason")], ["done", L("Rađeno", "Done")], ["dx", L("Nalaz", "Findings")], ["advice", L("Upute", "Instructions")], ["notes", L("Bilješke", "Notes")]].filter(x => r[x[0]]).map(x => `<br><span class="small">${x[1]}: <span translate="no">${esc(r[x[0]])}</span></span>`).join("")}${r.due ? `<br><span class="small">${L("Kontrola", "Next check")}: ${dHR(r.due)}</span>` : ""}</td></tr>`).join("")}</tbody></table>` : "";
   return `<section class="sec karta"><div class="wrap" style="max-width:860px"><div class="row wrapr noprint"><a class="btn ghost sm" href="#zdravlje">${ic("back")}Zdravlje</a><span class="sp row wrapr"><button class="btn sm" id="kPrint">Ispiši / PDF</button><button class="btn ghost sm" id="kShare">${ic("send")}Podijeli</button><button class="btn ghost sm" id="kEdit">${ic("gear")}Uredi podatke</button></span></div>
   <h1 style="margin-top:14px">${esc(d.name)}</h1><p class="mute">Zdravstvena karta · ${dHR(Date.now())}</p>
-  <table class="vtab"><tbody>${row("Pasmina", d.breed)}${row("Spol", (d.sex === "f" ? L("Ženka", "Female") : L("Mužjak", "Male")) + (d.neut ? L(", kastriran/a", ", neutered") : ""))}${row("Datum rođenja", d.birth ? dHR(d.birth) : "")}${row("Boja", d.color)}${row("Čip", d.chip)}${row("Putovnica", d.passport)}${row("Težina", w ? num(w.kg) + " kg (" + dHR(w.at) + ")" : "")}${row("Alergije i osjetljivosti", d.allergies)}${row("Kronična stanja / terapija", d.conditions)}${row("Matični veterinar", d.vet)}${row("Osiguranje", d.insurance)}${row("Vlasnik / kontakt", d.owner)}</tbody></table>
-  ${tbl("vaccine","Cijepljenja")}${tbl("flea","Buhe i krpelji")}${tbl("collar","Antiparazitske ogrlice")}${tbl("deworm","Unutarnji paraziti")}${tbl("med","Lijekovi i terapije")}${tbl("surgery","Zahvati")}${tbl("visit","Pregledi")}${tbl("test","Nalazi")}${rx.length ? `<h3>${L("Podnošenje hrane", "Food tolerance")}</h3><table class="vtab"><thead><tr><th>Datum</th><th>${L("Hrana", "Food")}</th><th>${L("Opažanje vlasnika", "Owner’s observation")}</th></tr></thead><tbody>${rx.slice(0, 12).map(r => `<tr><td>${dHR(r.date)}</td><td translate="no">${esc(foodName(get(r.food) || {name: "–"}))}</td><td>${esc(signsTxt(r))}${r.note ? ` <span translate="no">(${esc(r.note)})</span>` : ""}${r.vet ? " · " + L("pregledao veterinar", "seen by a vet") : ""}</td></tr>`).join("")}</tbody></table>` : ""}
+  <table class="vtab"><tbody>${row("Pasmina", d.breed)}${row("Spol", (d.sex === "f" ? L("Ženka", "Female") : L("Mužjak", "Male")) + (d.neut ? L(", kastriran/a", ", neutered") : ""))}${row("Datum rođenja", d.birth ? dHR(d.birth) : "")}${row("Boja", d.color)}${row("Čip", d.chip)}${row("Putovnica", d.passport)}${row("Težina", w ? num(w.kg) + " kg (" + dHR(w.at) + ")" : "")}${row("Alergije i osjetljivosti", d.allergies)}${row("Kronična stanja / terapija", d.conditions)}${row("Matični veterinar", vetText(d))}${row("Osiguranje", d.insurance)}${row("Vlasnik / kontakt", d.owner)}</tbody></table>
+  ${tbl("vaccine","Cijepljenja")}${tbl("flea","Buhe i krpelji")}${tbl("collar","Antiparazitske ogrlice")}${tbl("deworm","Unutarnji paraziti")}${tbl("med","Lijekovi i terapije")}${det("surgery","Zahvati")}${det("visit","Pregledi")}${det("test","Nalazi")}${rx.length ? `<h3>${L("Podnošenje hrane", "Food tolerance")}</h3><table class="vtab"><thead><tr><th>Datum</th><th>${L("Hrana", "Food")}</th><th>${L("Opažanje vlasnika", "Owner’s observation")}</th></tr></thead><tbody>${rx.slice(0, 12).map(r => `<tr><td>${dHR(r.date)}</td><td translate="no">${esc(foodName(get(r.food) || {name: "–"}))}</td><td>${esc(signsTxt(r))}${r.note ? ` <span translate="no">(${esc(r.note)})</span>` : ""}${r.vet ? " · " + L("pregledao veterinar", "seen by a vet") : ""}</td></tr>`).join("")}</tbody></table>` : ""}
   </div></section>`;
 }
 export function kartaText() {
@@ -387,7 +402,7 @@ export function bindKarta() {
   if ($("#kEdit")) $("#kEdit").onclick = healthProfileSheet;
 }
 function healthProfileSheet() {
-  const d = dog(); const f = [["chip","Broj čipa"],["passport","Broj EU putovnice"],["color","Boja"],["allergies","Alergije i osjetljivosti"],["conditions","Kronična stanja / terapija"],["vet","Matični veterinar (ime, telefon)"],["insurance","Osiguranje"],["owner","Vlasnik / kontakt"]];
+  const d = dog(); const f = [["chip","Broj čipa"],["passport","Broj EU putovnice"],["color","Boja"],["allergies","Alergije i osjetljivosti"],["conditions","Kronična stanja / terapija"],...(mainVet(d) ? [] : [["vet","Matični veterinar (ime, telefon)"]]),["insurance","Osiguranje"],["owner","Vlasnik / kontakt"]];
   openSheet("Zdravstveni podaci", `<form id="hp">${f.map(x => `<label class="f" for="hp_${x[0]}">${x[1]}</label><input type="text" id="hp_${x[0]}" value="${esc(d[x[0]]||"")}">`).join("")}<button class="btn" type="submit" style="margin-top:14px">Spremi</button></form>`);
   $("#hp").onsubmit = e => { e.preventDefault(); const up = {}; f.forEach(x => up[x[0]] = $("#hp_" + x[0]).value.trim()); save(Object.assign({}, get(d.id), up)); toast("check","Spremljeno"); closeSheet(); };
 }
