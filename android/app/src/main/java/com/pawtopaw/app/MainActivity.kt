@@ -75,7 +75,7 @@ class MainActivity : Activity() {
         if (Store.installAfter(this) && packageManager.canRequestPackageInstalls()) { Store.setInstallAfter(this, false); Updater.install(this) }
         Updater.auto(this, false)
     }
-    private fun askInstall() { val i = Updater.confirm ?: return; Updater.confirm = null; try { startActivity(i) } catch (e: Exception) { android.util.Log.w("update", e) } }
+    private fun askInstall() { val i = Updater.confirm ?: return; Updater.confirm = null; try { startActivity(i) } catch (e: Exception) { android.util.Log.w("update", e); Toast.makeText(this, R.string.upd_failed, Toast.LENGTH_LONG).show() } }
     private fun startUpdate() {
         if (packageManager.canRequestPackageInstalls()) { Updater.install(this); return }
         AlertDialog.Builder(this).setTitle(R.string.upd_allow_title).setMessage(R.string.upd_allow)
@@ -96,6 +96,7 @@ class MainActivity : Activity() {
                 Updater.State.DOWNLOADING -> box.addView(text(getString(if (Updater.waiting) R.string.upd_waiting else R.string.upd_loading, Updater.percent)))
                 Updater.State.INSTALLING -> box.addView(text(getString(R.string.upd_installing)))
                 else -> {
+                    if (st == Updater.State.HANDED) box.addView(text(getString(R.string.upd_handed)))
                     if (st == Updater.State.WALK) box.addView(text(getString(R.string.upd_walk), color = coral))
                     if (st == Updater.State.FAILED) { box.addView(text(getString(R.string.upd_failed), color = coral)); if (Updater.error.isNotEmpty()) box.addView(text(getString(R.string.upd_error, Updater.error), 12f, color = Color.GRAY)) }
                     box.addView(button(getString(R.string.upd_install, new.megabytes().toInt())) { startUpdate() })
