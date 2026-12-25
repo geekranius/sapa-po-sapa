@@ -2,7 +2,7 @@ import Toybox.Lang;
 import Toybox.System;
 import Toybox.WatchUi;
 
-/* Klik je na pritisak, ne na otpuštanje tipke. Na satovima s dodirom gornja polovica zaslona je DA, donja NE. */
+/* Klik je na pritisak, ne na otpuštanje tipke. Držanje UP pali i gasi kliker; dok je ugašen, START bira zvuk. Na satovima s dodirom gornja polovica zaslona je DA, donja NE. */
 class ClickerDelegate extends WatchUi.BehaviorDelegate {
     private var _clicker as Clicker;
     private var _down as Number = -1;      // tipka čiji je pritisak već kliknuo
@@ -20,6 +20,7 @@ class ClickerDelegate extends WatchUi.BehaviorDelegate {
     function onKeyPressed(e as WatchUi.KeyEvent) as Boolean {
         var k = kind(e.getKey());
         if (k.equals("")) { return false; }
+        if (!_clicker.on) { return true; }   // izbornik tek na otpuštanje, inače bi otpuštanje već odabralo stavku
         _down = e.getKey();
         _clicker.click(k);
         return true;
@@ -28,11 +29,12 @@ class ClickerDelegate extends WatchUi.BehaviorDelegate {
     function onKey(e as WatchUi.KeyEvent) as Boolean {
         var k = kind(e.getKey());
         if (k.equals("")) { return false; }
-        if (_down != e.getKey()) { _clicker.click(k); }
+        if (_down != e.getKey()) { if (_clicker.on) { _clicker.click(k); } else if (k.equals("yes")) { menu(); } }
         _down = -1;
         return true;
     }
     function onTap(e as WatchUi.ClickEvent) as Boolean {
+        if (!_clicker.on) { menu(); return true; }
         _clicker.click(e.getCoordinates()[1] < System.getDeviceSettings().screenHeight / 2 ? "yes" : "no");
         return true;
     }
@@ -40,16 +42,20 @@ class ClickerDelegate extends WatchUi.BehaviorDelegate {
         var now = System.getTimer();
         if (now - backAt < 2500) { return false; }
         backAt = now;
+        _clicker.touch();
         WatchUi.requestUpdate();
         return true;
     }
     function onMenu() as Boolean {
+        _clicker.toggle();
+        return true;
+    }
+    private function menu() as Void {
         var m = new WatchUi.Menu2({ :title => Rez.Strings.MenuTitle });
         m.addItem(new WatchUi.MenuItem(Rez.Strings.MenuPhone, null, :phone, null));
         m.addItem(new WatchUi.MenuItem(Rez.Strings.MenuWatch, null, :watch, null));
         m.setFocus(_clicker.watchSound ? 1 : 0);
         WatchUi.pushView(m, new SoundMenuDelegate(_clicker), WatchUi.SLIDE_IMMEDIATE);
-        return true;
     }
 }
 

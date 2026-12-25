@@ -40,8 +40,9 @@ function labelsFitTheScreen(log as Test.Logger) as Boolean {
     var dc = measureDc();
     log.debug(w + "x" + h + " sub " + (sub == null ? "-" : sub.toString()));
     var texts = [
-        ["YES", "NO", "Clicker", "Turn on the clicker\nin Companion"], ["YES", "NO", "Clicker", "Phone ready\n12.3 s"], ["YES", "NO", "YES", "NO is off\non your phone"],
-        ["DA", "NE", "Kliker", "Uključi kliker\nu Suputniku"], ["DA", "NE", "Kliker", "Mobitel spreman\n12.3 s"], ["DA", "NE", "NE", "NE je isključen\nna mobitelu"]
+        ["YES", "NO", "23:58", "Turn on the clicker\nin Companion"], ["YES", "NO", "23:58", "Wed 30 Sep  100%\nReady 12.3 s"], ["YES", "NO", "YES", "NO is off\non your phone"],
+        ["DA", "NE", "23:58", "Uključi kliker\nu Suputniku"], ["DA", "NE", "23:58", "Sri 30 Ruj  100%\nObavijesti: 12"]
+        , ["", "", "23:58", "Pon 30 Stu  100%\nKliker isključen"], ["DA", "NE", "NE", "NE je isključen\nna mobitelu"]
     ];
     for (var n = 0; n < texts.size(); n++) {
         var t = texts[n], items = ClickerView.layout(w, h, sub, t[0], t[1], t[2], t[3]), boxes = [] as Array<Array<Number> >;
