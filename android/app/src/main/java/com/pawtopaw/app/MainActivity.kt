@@ -50,7 +50,7 @@ class MainActivity : Activity() {
         WalkService.channels(this)
         root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(28), dp(20), dp(28)) }
         scroll = ScrollView(this).apply { setBackgroundColor(cream); addView(root) }
-        setContentView(scroll)
+        setContentView(scroll); underBars(scroll)
         if (b == null) link(intent)
     }
 
@@ -281,19 +281,28 @@ class MainActivity : Activity() {
         val box = garminBox ?: return; box.removeAllViews()
         val old = GarminCable.outdated(this)
         if (old && !GarminCable.busy) box.addView(text(getString(R.string.gar_new), 16f, true))
-        if (!GarminCable.busy) box.addView(button(getString(if (old) R.string.gar_update else R.string.gar_install), main = old) { GarminCable.start(this, ::pickGarmin) })
+        if (!GarminCable.busy) box.addView(button(getString(if (old) R.string.gar_update else R.string.gar_install), main = old) { GarminCable.start(this, ::askFolder) })
         if (GarminCable.text != 0) box.addView(text(getString(GarminCable.text, GarminCable.arg), 14f, true, if (GarminCable.busy || GarminCable.done) Color.parseColor("#3C7A3A") else coral))
     }
-    /* sat kao USB pohrana: sustav pita za mapu; ako je spojen jedan takav uređaj, izbor se otvara na njemu */
+    /* prije sustavskog izbora piše koju mapu potvrditi, jer se poruka ispod gumba ondje ne vidi */
+    private fun askFolder() {
+        AlertDialog.Builder(this).setTitle(R.string.gar_folder_title).setMessage(R.string.gar_folder)
+            .setPositiveButton(R.string.gar_folder_open) { _, _ -> pickGarmin() }.setNegativeButton(android.R.string.cancel) { _, _ -> GarminCable.noFolder() }
+            .setOnCancelListener { GarminCable.noFolder() }.show()
+    }
+    /* sat kao USB pohrana: sustav pita za mapu, a izbor se otvara već u mapi GARMIN, pa treba samo potvrditi */
     private fun pickGarmin() {
-        val v = (getSystemService(STORAGE_SERVICE) as android.os.storage.StorageManager).storageVolumes.filter { it.isRemovable && it.state == android.os.Environment.MEDIA_MOUNTED }
-        val i = if (Build.VERSION.SDK_INT >= 29 && v.size == 1) v[0].createOpenDocumentTreeIntent() else Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
-        try { @Suppress("DEPRECATION") startActivityForResult(i, 5) } catch (e: android.content.ActivityNotFoundException) { android.util.Log.w("garmin", e) }
+        val v = (getSystemService(STORAGE_SERVICE) as android.os.storage.StorageManager).storageVolumes.filter { it.isRemovable && it.uuid != null && it.state == android.os.Environment.MEDIA_MOUNTED }
+        val watch = v.firstOrNull { it.getDescription(this).contains("garmin", true) } ?: v.singleOrNull()
+        val i = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
+        if (watch != null) i.putExtra(android.provider.DocumentsContract.EXTRA_INITIAL_URI, android.provider.DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", watch.uuid + ":GARMIN"))
+        try { @Suppress("DEPRECATION") startActivityForResult(i, 5) } catch (e: android.content.ActivityNotFoundException) { android.util.Log.w("garmin", e); GarminCable.noFolder() }
     }
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(code: Int, res: Int, i: Intent?) {
         @Suppress("DEPRECATION") super.onActivityResult(code, res, i)
-        val u = i?.data; if (code == 5 && res == RESULT_OK && u != null) GarminCable.folder(this, u)
+        if (code != 5) return
+        val u = i?.data; if (res == RESULT_OK && u != null) GarminCable.folder(this, u) else GarminCable.noFolder()
     }
     /* koji kliker okida tipka */
     private fun keyButton(key: String, name: String): Button {

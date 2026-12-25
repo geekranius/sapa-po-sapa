@@ -58,6 +58,8 @@ object Store {
     fun setWatchApp(c: Context, v: Int) = sp(c).edit().putInt("watchApp", v).apply()
     fun garminApp(c: Context) = sp(c).getInt("garminApp", 0)
     fun setGarminApp(c: Context, v: Int) = sp(c).edit().putInt("garminApp", v).apply()
+    fun garminTree(c: Context) = sp(c).getString("garminTree", null)       // odabrana mapa GARMIN na satu
+    fun setGarminTree(c: Context, uri: String?) = sp(c).edit().putString("garminTree", uri).apply()
     fun garminAt(c: Context) = sp(c).getLong("garminAt", 0L)
     fun setGarminAt(c: Context, t: Long) = sp(c).edit().putLong("garminAt", t).apply()
 

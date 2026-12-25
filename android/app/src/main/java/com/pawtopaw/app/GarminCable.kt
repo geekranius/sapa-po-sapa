@@ -110,24 +110,35 @@ class MtpFiles(private val mtp: MtpDevice, private val usb: UsbDeviceConnection,
     override fun close() { mtp.close(); usb.close() }
 }
 
-/* USB pohrana (npr. Forerunner 55): korisnik u sustavskom prozoru jednom odabere mapu GARMIN */
+/* koja je mapa GARMIN, a koja APPS, kad korisnik odabere korijen sata ili GARMIN; id-ovi su iz sustavskog izbora („ABCD-1234:GARMIN/APPS”) */
+object GarminFolders {
+    class Doc(val id: String, val name: String, val dir: Boolean)
+    fun find(top: String, list: (String) -> List<Doc>): Pair<String, String> {
+        fun dir(id: String, name: String) = list(id).firstOrNull { it.dir && it.name.equals(name, true) }?.id
+        dir(top, "APPS")?.let { return top to it }
+        val name = top.substringAfterLast('/').substringAfterLast(':')
+        /* iz APPS se ne vidi GarminDevice.xml, a bez njega ne znamo koji je sat */
+        if (name.equals("APPS", true)) throw CableError(R.string.gar_apps)
+        val g = dir(top, "GARMIN"); val a = g?.let { dir(it, "APPS") }
+        if (g == null || a == null) throw CableError(R.string.gar_wrong, name.ifEmpty { "USB" })
+        return g to a
+    }
+}
+
+/* USB pohrana (Instinct 2 u nekim postavkama, Forerunner 55…): korisnik u sustavskom prozoru jednom odabere mapu GARMIN */
 class TreeFiles(private val c: Context, private val tree: Uri) : WatchFiles {
-    private class Doc(val id: String, val name: String, val dir: Boolean)
     private val garmin: String
     private val apps: String
 
     init {
-        val top = DocumentsContract.getTreeDocumentId(tree)
-        garmin = if (list(top).any { it.dir && it.name.equals("APPS", true) }) top else dir(top, "GARMIN") ?: throw CableError(R.string.gar_folder)
-        apps = dir(garmin, "APPS") ?: throw CableError(R.string.gar_folder)
+        val f = GarminFolders.find(DocumentsContract.getTreeDocumentId(tree), ::list); garmin = f.first; apps = f.second
     }
     private fun uri(id: String) = DocumentsContract.buildDocumentUriUsingTree(tree, id)
-    private fun list(id: String): List<Doc> {
-        val l = ArrayList<Doc>(); val cols = arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME, DocumentsContract.Document.COLUMN_MIME_TYPE)
-        c.contentResolver.query(DocumentsContract.buildChildDocumentsUriUsingTree(tree, id), cols, null, null, null)?.use { while (it.moveToNext()) l.add(Doc(it.getString(0), it.getString(1).orEmpty(), it.getString(2) == DocumentsContract.Document.MIME_TYPE_DIR)) }
+    private fun list(id: String): List<GarminFolders.Doc> {
+        val l = ArrayList<GarminFolders.Doc>(); val cols = arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME, DocumentsContract.Document.COLUMN_MIME_TYPE)
+        c.contentResolver.query(DocumentsContract.buildChildDocumentsUriUsingTree(tree, id), cols, null, null, null)?.use { while (it.moveToNext()) l.add(GarminFolders.Doc(it.getString(0), it.getString(1).orEmpty(), it.getString(2) == DocumentsContract.Document.MIME_TYPE_DIR)) }
         return l
     }
-    private fun dir(id: String, name: String) = list(id).firstOrNull { it.dir && it.name.equals(name, true) }?.id
 
     override fun read(name: String) = list(garmin).firstOrNull { it.name.equals(name, true) }?.let { d -> c.contentResolver.openInputStream(uri(d.id))?.use { it.readBytes() } }
     override fun apps() = list(apps).map { it.name }
@@ -135,7 +146,7 @@ class TreeFiles(private val c: Context, private val tree: Uri) : WatchFiles {
     override fun writeApp(name: String, data: ByteArray) {
         val made = DocumentsContract.createDocument(c.contentResolver, uri(apps), "application/octet-stream", name) ?: throw IOException("create")
         val out = c.contentResolver.openFileDescriptor(made, "w") ?: throw IOException("open")
-        out.use { f -> java.io.FileOutputStream(f.fileDescriptor).use { it.write(data); f.fileDescriptor.sync() } }   // na satu prije nego što korisnik odspoji kabel
+        out.use { f -> java.io.FileOutputStream(f.fileDescriptor).use { it.write(data); try { f.fileDescriptor.sync() } catch (_: java.io.SyncFailedException) {} } }   // na satu prije nego što korisnik odspoji kabel
     }
     override fun close() {}
 }
@@ -162,7 +173,13 @@ object GarminCable {
         if (busy) return
         val um = c.getSystemService(Context.USB_SERVICE) as UsbManager
         val d = um.deviceList.values.firstOrNull { it.vendorId == VENDOR } ?: return say(R.string.gar_none)
-        if (has(d, UsbConstants.USB_CLASS_MASS_STORAGE)) { if (pick != null) { say(R.string.gar_folder); pick() }; return }
+        if (has(d, UsbConstants.USB_CLASS_MASS_STORAGE)) {
+            val known = Store.garminTree(c)?.let(Uri::parse)
+            /* dopuštenje iz prošle uspješne instalacije: nadogradnja ne pita ponovno za mapu */
+            if (known != null && c.contentResolver.persistedUriPermissions.any { it.uri == known && it.isWritePermission }) work(c.applicationContext, known)
+            else if (pick != null) { say(0); pick() }
+            return
+        }
         if (!um.hasPermission(d)) {
             say(0)
             /* sustav u namjeru upisuje odgovor, zato mora biti promjenjiva; cilj je izričito naš prijamnik */
@@ -177,19 +194,27 @@ object GarminCable {
             MtpFiles(mtp, usb, File(app.cacheDir, "sat.prg"))
         }
     }
-    fun folder(c: Context, tree: Uri) { if (!busy) { val app = c.applicationContext; work(app) { TreeFiles(app, tree) } } }
+    fun folder(c: Context, tree: Uri) { if (!busy) work(c.applicationContext, tree) }
+    fun noFolder() = say(R.string.gar_nofolder)
+    private fun work(c: Context, tree: Uri) = work(c, tree) { TreeFiles(c, tree) }
     fun refused() = say(R.string.gar_refused)
 
-    private fun work(c: Context, open: () -> WatchFiles) {
+    private fun work(c: Context, tree: Uri? = null, open: () -> WatchFiles) {
         say(R.string.gar_working, work = true)
         Thread {
             try {
                 val r = release(c)
                 val name = open().use { GarminInstall.run(it, r) { f -> get(c, f) } }
-                Store.setWatchApp(c, r.app); say(R.string.gar_done, name, ok = true)
-            } catch (e: CableError) { android.util.Log.w("garmin", e); say(e.text, e.arg) }
-            catch (e: Exception) { android.util.Log.w("garmin", e); say(R.string.gar_failed) }
+                Store.setWatchApp(c, r.app); if (tree != null) remember(c, tree); say(R.string.gar_done, name, ok = true)
+            } catch (e: Exception) {
+                android.util.Log.w("garmin", e); if (tree != null) Store.setGarminTree(c, null)   // idući put opet pitaj za mapu
+                if (e is CableError) say(e.text, e.arg) else say(R.string.gar_failed, (e.message ?: e.javaClass.simpleName).take(80))
+            }
         }.start()
+    }
+    private fun remember(c: Context, tree: Uri) {
+        try { c.contentResolver.takePersistableUriPermission(tree, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION); Store.setGarminTree(c, tree.toString()) }
+        catch (e: SecurityException) { android.util.Log.w("garmin", e) }
     }
 
     private fun release(c: Context): GarminRelease {

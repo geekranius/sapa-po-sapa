@@ -31,7 +31,9 @@ class PlaceMapActivity : Activity() {
             override fun shouldInterceptRequest(v: WebView, r: WebResourceRequest): WebResourceResponse? = loader.shouldInterceptRequest(r.url)
         }
         web.addJavascriptInterface(Bridge(), "Android")
-        setContentView(web)
+        /* WebView zanemaruje vlastiti razmak, zato je u okviru */
+        val box = android.widget.FrameLayout(this).apply { setBackgroundColor(android.graphics.Color.WHITE); addView(web) }
+        setContentView(box); underBars(box)
 
         val ps = Store.places(this)
         val others = JSONArray()
