@@ -177,7 +177,7 @@ object GarminCable {
             val known = Store.garminTree(c)?.let(Uri::parse)
             /* dopuštenje iz prošle uspješne instalacije: nadogradnja ne pita ponovno za mapu */
             if (known != null && c.contentResolver.persistedUriPermissions.any { it.uri == known && it.isWritePermission }) work(c.applicationContext, known)
-            else if (pick != null) { say(R.string.gar_folder, work = false, ok = true); pick() }
+            else if (pick != null) { say(0); pick() }
             return
         }
         if (!um.hasPermission(d)) {

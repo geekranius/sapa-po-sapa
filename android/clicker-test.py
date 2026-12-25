@@ -27,7 +27,7 @@ def tap(rx):
         n = next((n for n in ns if re.search(rx, n.get("text", ""))), None)
         if n is None: sh(f"input swipe {W // 2} {H * 6 // 10} {W // 2} {H * 4 // 10} 400")   # manji zaslon: pomakni malo niže
         return n
-    x1, y1, x2, y2 = map(int, re.findall(r"\d+", wait(rx, hit).get("bounds")))
+    x1, y1, x2, y2 = map(int, re.findall(r"\d+", wait(rx, hit, 60).get("bounds")))
     sh(f"input tap {(x1 + x2) // 2} {(y1 + y2) // 2}")
 seq, seen = 0, ""
 def ask(k, late=0):
@@ -57,7 +57,7 @@ try:
     adb("install", "-r", os.path.join(DIR, "PawToPaw.apk"))
     wait("kliker se sam vratio", lambda: ask("yes") == "ok"); assert not session()
     # Garmin sat kabelom: bez spojenog sata samo jasna poruka
-    sh("input keyevent WAKEUP"); sh("wm dismiss-keyguard"); sh(f"am start -W -n {PKG}/.MainActivity"); time.sleep(2)
+    sh("input keyevent WAKEUP"); sh("wm dismiss-keyguard"); sh(f"am start -W -a android.intent.action.VIEW -d pawtopaw://clicker -n {PKG}/.MainActivity"); time.sleep(3)   # otvara se na klikeru, blizu gumba
     tap(r"^Install on the watch by cable$"); tap(r"^No Garmin watch found")
     err = sh(f"logcat -d AndroidRuntime:E clicker:W *:S"); assert PKG not in err and "clicker" not in err, err
     print(f"OK: samo sat (Android API {sdk})")

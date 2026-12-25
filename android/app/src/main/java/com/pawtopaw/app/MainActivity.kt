@@ -281,8 +281,14 @@ class MainActivity : Activity() {
         val box = garminBox ?: return; box.removeAllViews()
         val old = GarminCable.outdated(this)
         if (old && !GarminCable.busy) box.addView(text(getString(R.string.gar_new), 16f, true))
-        if (!GarminCable.busy) box.addView(button(getString(if (old) R.string.gar_update else R.string.gar_install), main = old) { GarminCable.start(this, ::pickGarmin) })
+        if (!GarminCable.busy) box.addView(button(getString(if (old) R.string.gar_update else R.string.gar_install), main = old) { GarminCable.start(this, ::askFolder) })
         if (GarminCable.text != 0) box.addView(text(getString(GarminCable.text, GarminCable.arg), 14f, true, if (GarminCable.busy || GarminCable.done) Color.parseColor("#3C7A3A") else coral))
+    }
+    /* prije sustavskog izbora piše koju mapu potvrditi, jer se poruka ispod gumba ondje ne vidi */
+    private fun askFolder() {
+        AlertDialog.Builder(this).setTitle(R.string.gar_folder_title).setMessage(R.string.gar_folder)
+            .setPositiveButton(R.string.gar_folder_open) { _, _ -> pickGarmin() }.setNegativeButton(android.R.string.cancel) { _, _ -> GarminCable.noFolder() }
+            .setOnCancelListener { GarminCable.noFolder() }.show()
     }
     /* sat kao USB pohrana: sustav pita za mapu, a izbor se otvara već u mapi GARMIN, pa treba samo potvrditi */
     private fun pickGarmin() {

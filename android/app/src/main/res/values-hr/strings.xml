@@ -75,7 +75,9 @@
     <string name="gar_none">Nije pronađen Garmin sat. Provjeri kabel i USB-C (OTG) prilagodnik. Na nekim mobitelima OTG treba uključiti u postavkama.</string>
     <string name="gar_refused">Bez tvog dopuštenja aplikacija ne može kopirati na sat. Ponovno dodirni gumb i dopusti pristup.</string>
     <string name="gar_mode">Mobitel vidi sat, ali ne može otvoriti njegove datoteke. Na satu drži MENU, odaberi Sustav i USB rad (System, USB Mode), pa umjesto Garmin odaberi MTP ili masovnu pohranu. Odspoji sat i ponovno ga spoji.</string>
-    <string name="gar_folder">Na idućem zaslonu provjeri je li otvorena mapa GARMIN i dodirni „Koristi ovu mapu”.</string>
+    <string name="gar_folder_title">Odaberi mapu GARMIN</string>
+    <string name="gar_folder_open">Otvori mape</string>
+    <string name="gar_folder">Na idućem zaslonu provjeri je li otvorena mapa GARMIN i dodirni „Koristi ovu mapu” (Use this folder). Ako je otvoreno nešto drugo, u izborniku nađi sat i otvori GARMIN. Ne ulazi u APPS.</string>
     <string name="gar_apps">Odabrana je mapa APPS, a aplikaciji treba GARMIN, mapa u kojoj se APPS nalazi, da vidi koji je ovo sat. Ponovno dodirni gumb: GARMIN se otvori sam, pa samo dodirni „Koristi ovu mapu”.</string>
     <string name="gar_wrong">Odabrano je „%1$s”, ali ondje nema mape GARMIN s mapom APPS. Ponovno dodirni gumb i odaberi GARMIN na satu.</string>
     <string name="gar_nofolder">Mapa nije odabrana, pa ništa nije kopirano. Ponovno dodirni gumb, otvori GARMIN na satu i dodirni „Koristi ovu mapu”.</string>
