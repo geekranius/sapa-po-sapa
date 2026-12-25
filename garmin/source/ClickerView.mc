@@ -15,15 +15,15 @@ class ClickerView extends WatchUi.View {
 
     /* svi natpisi: [tekst, font, x, y sredine, poravnanje]; Tests.mc provjerava da se ne preklapaju i da stanu na zaslon */
     static function layout(dc as Graphics.Dc, w as Number, h as Number, sub as Array<Number>?, yes as String, no as String, title as String, status as String) as Array<Array> {
-        var c = Graphics.TEXT_JUSTIFY_CENTER;
+        var c = Graphics.TEXT_JUSTIFY_CENTER, y = sub != null ? [54, 70, 79, 88] : [48, 66, 75, 85];   // na Instinctu je vrijeme ispod okvira prozorčića
         var items = [
             sub != null ? [yes, Graphics.FONT_MEDIUM, sub[0], sub[1], c] : [yes, Graphics.FONT_MEDIUM, w * 90 / 100, h * 27 / 100, Graphics.TEXT_JUSTIFY_RIGHT],
-            [no, Graphics.FONT_MEDIUM, w * 20 / 100, h * 85 / 100, Graphics.TEXT_JUSTIFY_LEFT],
-            [title, title.find(":") == null ? Graphics.FONT_LARGE : bigFont(dc, title, w * 88 / 100, h * 25 / 100), w / 2, h * 48 / 100, c]
+            [no, Graphics.FONT_MEDIUM, w * 20 / 100, h * y[3] / 100, Graphics.TEXT_JUSTIFY_LEFT],
+            [title, title.find(":") == null ? Graphics.FONT_LARGE : bigFont(dc, title, w * 88 / 100, h * 25 / 100), w / 2, h * y[0] / 100, c]
         ] as Array<Array>;
         var cut = status.find("\n");
-        items.add([cut == null ? status : status.substring(0, cut), Graphics.FONT_XTINY, w / 2, h * 66 / 100, c]);
-        if (cut != null) { items.add([status.substring(cut + 1, status.length()), Graphics.FONT_XTINY, w / 2, h * 75 / 100, c]); }
+        items.add([cut == null ? status : status.substring(0, cut), Graphics.FONT_XTINY, w / 2, h * y[1] / 100, c]);
+        if (cut != null) { items.add([status.substring(cut + 1, status.length()), Graphics.FONT_XTINY, w / 2, h * y[2] / 100, c]); }
         return items;
     }
     /* najveći font sata u koji vrijeme stane; fontovi NUMBER imaju samo znamenke i dvotočku */

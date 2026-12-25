@@ -43,7 +43,8 @@ function measureDc() as Graphics.Dc {
     return new Graphics.BufferedBitmap(opt).getDc();
 }
 
-/* mjeri natpise pravim fontovima sata: nijedan ne smije preko drugoga, preko prozorčića ni izvan zaslona */
+/* okvir prozorčića pokriva još trećinu polumjera.
+   mjeri natpise pravim fontovima sata: nijedan ne smije preko drugoga, preko prozorčića ni izvan zaslona */
 (:test)
 function labelsFitTheScreen(log as Test.Logger) as Boolean {
     var set = System.getDeviceSettings(), w = set.screenWidth, h = set.screenHeight, sub = ClickerView.window(), good = true;
@@ -67,7 +68,7 @@ function labelsFitTheScreen(log as Test.Logger) as Boolean {
             if (set.screenShape == System.SCREEN_SHAPE_ROUND) {
                 for (var q = 0; q < 4; q++) { var ex = b[q % 2 * 2] - w / 2, ey = b[q / 2 * 2 + 1] - h / 2; bad = bad || ex * ex + ey * ey > w * w / 4; }
             }
-            if (sub != null && i > 0) { bad = bad || (b[2] > sub[0] - sub[2] && b[1] < sub[1] + sub[2]); }
+            if (sub != null && i > 0) { bad = bad || (b[2] > sub[0] - sub[2] * 4 / 3 && b[1] < sub[1] + sub[2] * 4 / 3); }
             for (var o = 0; o < boxes.size(); o++) { var p = boxes[o]; bad = bad || (b[0] < p[2] && p[0] < b[2] && b[1] < p[3] && p[1] < b[3]); }
             boxes.add(b);
             if (bad) { good = false; log.error((it[0] as String) + " " + b.toString() + " / " + boxes.toString()); }
