@@ -121,6 +121,7 @@
     <string name="upd_loading">Downloading… %1$d%%</string>
     <string name="upd_waiting">Connection interrupted at %1$d%%. Trying again…</string>
     <string name="upd_error">Details: %1$s</string>
+    <string name="upd_handed">Confirm the installation in the Android window. If it closed without installing, tap again. The update is already downloaded.</string>
     <string name="upd_installing">Installing… The app will close. Open it again in a moment.</string>
     <string name="upd_walk">A walk is being recorded. Finish it first, then update.</string>
     <string name="upd_failed">The update didn’t work. Check your internet connection and storage, then try again.</string>

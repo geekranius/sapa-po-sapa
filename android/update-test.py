@@ -33,11 +33,12 @@ def start(): sh("am", "start", "-W", "-n", PKG + "/.MainActivity")
 
 class Release(http.server.BaseHTTPRequestHandler):
     """Izdanje na GitHubu, s nastavkom preuzimanja (Range). Kvarovi: down = toliko odgovora 503, cut = toliko prekida usred APK-a."""
-    down = cut = 0
+    down = cut = apks = 0
     def do_GET(self):
         name = os.path.basename(self.path)
         if name not in ("version.properties", "PawToPaw.apk"): return self.send_error(404)
         if Release.down: Release.down -= 1; return self.send_error(503)
+        Release.apks += name.endswith(".apk")
         data = open(os.path.join(DIR, name), "rb").read(); rng = self.headers.get("Range")
         start = int(re.match(r"bytes=(\d+)-", rng)[1]) if rng else 0
         self.send_response(206 if rng else 200); self.send_header("Content-Length", str(len(data) - start))
@@ -76,7 +77,12 @@ try:
     Release.down, Release.cut = 2, 2
     open(props, "w").write(good)
     tap(find(r"^Update now"))
-    if sdk < 31: tap(find(r"(?i)^(install|update)$"))   # stariji Android uvijek traži potvrdu
+    if sdk < 31:   # stariji Android uvijek traži potvrdu
+        # odustajanje, pa drugi pokušaj: ide preko sustavskog programa za instalaciju (kao na Xiaomiju), bez novog preuzimanja
+        find(r"(?i)^(install|update)$"); tap(find(r"(?i)^cancel$")); n = Release.apks
+        tap(find(r"^Update now")); tap(find(r"(?i)^(install|update)$"))
+        assert Release.apks == n, "APK je nepotrebno preuzet ponovno"
+        print("OK: sustavski program za instalaciju")
     end = time.time() + 90
     while version() != NEW and time.time() < end: time.sleep(2)
     if version() != NEW: find(r"^\0$", 1)   # ispiši što je na zaslonu

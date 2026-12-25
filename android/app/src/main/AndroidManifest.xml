@@ -58,6 +58,10 @@
         <service android:name=".ClickerService" android:exported="false" android:foregroundServiceType="mediaPlayback|connectedDevice" />
         <receiver android:name=".ActionReceiver" android:exported="false" />
         <receiver android:name=".UsbReceiver" android:exported="false" />
+        <!-- preuzeti APK za sustavski program za instalaciju (Updater.kt); čita ga samo onaj kome damo dopuštenje -->
+        <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.update" android:exported="false" android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/update_paths" />
+        </provider>
         <receiver android:name=".UpdateReceiver" android:exported="false" />
         <receiver android:name=".BootReceiver" android:exported="true">
             <intent-filter>
