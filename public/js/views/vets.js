@@ -30,12 +30,13 @@ export function vVeterinari() {
    ${up.length ? `<h2>${L("Dogovoreni termini", "Upcoming appointments")}</h2><div class="list" style="margin-bottom:20px">${up.map(apptRow).join("")}</div>` : ""}
    <h2>${L("Posjeti i zapisi", "Visits and entries")} · ${no(d.name)}</h2>${spent ? `<p class="small mute" id="vSpent">${L("Troškovi ove godine", "Spent this year")}: <b>${eur(spent)}</b></p>` : ""}
    <div class="list">${all.slice(0, 15).map(r => recRow(r, true)).join("") || `<p class="mute">${L("Još nema zapisa.", "No entries yet.")}</p>`}</div>
-   <div class="row wrapr" style="margin-top:12px"><a class="btn ghost sm" href="#zdravlje">${ic("heart")}${L("Sve u Zdravlju", "Everything in Health")}</a><a class="btn ghost sm" href="#karta">${ic("doc")}${L("Karta za veterinara", "Vet card")}</a></div>
+   <div class="row wrapr" style="margin-top:12px"><a class="btn ghost sm" href="#zdravlje">${ic("heart")}${L("Sve u Zdravlju", "Everything in Health")}</a><a class="btn ghost sm" href="#karta">${ic("doc")}${L("Karta za veterinara", "Vet card")}</a><button class="btn ghost sm" id="vcShare">${ic("qr")}${L("Pokaži veterinaru", "Show to the vet")}</button></div>
   </div></div>
   <p class="small mute" style="margin-top:20px">${L("Kontakti i posjeti spremaju se na tvoj uređaj, a uz sinkronizaciju i u Google Drive kućanstva. Veterinar ih ne vidi dok mu ih sam ne pokažeš ili pošalješ.", "Contacts and visits are stored on your device and, if you sync, in your household’s Google Drive. The vet doesn’t see them unless you show or send them.")}</p>
   </div></section>`;
 }
 export function bindVeterinari() {
+  $("#vcShare").onclick = () => import("./vetshare.js").then(m => m.openVetShare());
   $("#vcAdd").onclick = () => editVet({}); const sug = suggestions(dogs());
   document.querySelectorAll("[data-vsug]").forEach(b => b.onclick = () => { const s = sug[+b.dataset.vsug]; editVet({name: s.name, phone: s.phone, alias: [s.raw]}); });
 }
