@@ -6,11 +6,11 @@ import { esc } from "./core.js";
 const INK = "#16213a", SKIN = "#f0b7a4", SKIN2 = "#e39a87", FUR = "#c9975f", BAD = "#e0413f", OK = "#2fa36b", CORAL = "#ff6b4a", BLUE = "#5fb4e3";
 const FS = 11.5;
 /* natpis s crtom do dijela: [x, y teksta, x, y cilja, hr, en, poravnanje] */
-const tag = ([x, y, tx, ty, hr, en, a = "start", c = INK]) => { const s = L(hr, en), w = s.length * FS * .56 + 12, bx = a === "end" ? x - w : a === "middle" ? x - w / 2 : x; const ex = Math.max(bx + 6, Math.min(bx + w - 6, tx)), ey = ty > y ? y + 7 : y - 13;
+export const tag = ([x, y, tx, ty, hr, en, a = "start", c = INK]) => { const s = L(hr, en), w = s.length * FS * .56 + 12, bx = a === "end" ? x - w : a === "middle" ? x - w / 2 : x; const ex = Math.max(bx + 6, Math.min(bx + w - 6, tx)), ey = ty > y ? y + 7 : y - 13;
   return `<path d="M${ex} ${ey}L${tx} ${ty}" stroke="${c}" stroke-width="1.4" fill="none"/><circle cx="${tx}" cy="${ty}" r="2.4" fill="${c}"/><rect x="${bx}" y="${y - 13}" width="${w}" height="19" rx="6" fill="${c}"/><text x="${bx + w / 2}" y="${y + .8}" text-anchor="middle" font-size="${FS}" font-weight="800" fill="#fff">${esc(s)}</text>`; };
-const arrow = (d, c = CORAL, w = 4, cls = "cdash") => `<path class="${cls}" d="${d}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round" marker-end="url(#ca-${c.slice(1)})"/>`;
+export const arrow = (d, c = CORAL, w = 4, cls = "cdash") => `<path class="${cls}" d="${d}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round" marker-end="url(#ca-${c.slice(1)})"/>`;
 const mark = c => `<marker id="ca-${c.slice(1)}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3.6" markerHeight="3.6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${c}"/></marker>`;
-const cross = (x, y, r = 9) => `<g transform="translate(${x} ${y})"><circle r="${r}" fill="${BAD}"/><path d="M-3.5-3.5L3.5 3.5M3.5-3.5L-3.5 3.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></g>`, tick = (x, y, r = 9) => `<g transform="translate(${x} ${y})"><circle r="${r}" fill="${OK}"/><path d="M-4 0L-1 3.4L4.4-3" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+export const cross = (x, y, r = 9) => `<g transform="translate(${x} ${y})"><circle r="${r}" fill="${BAD}"/><path d="M-3.5-3.5L3.5 3.5M3.5-3.5L-3.5 3.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></g>`, tick = (x, y, r = 9) => `<g transform="translate(${x} ${y})"><circle r="${r}" fill="${OK}"/><path d="M-4 0L-1 3.4L4.4-3" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`;
 const hair = (x, y, h, k, w, c) => `<path d="M${x} ${y}q${k * .2} ${-h * .55} ${k} ${-h}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`;
 
 const ART = {
@@ -56,7 +56,9 @@ const ART = {
     tags: [[12, 184, 80, 148, "Rilce u koži", "Mouthparts in the skin"], [150, 32, 58, 118, "Uz samu kožu", "Right at the skin", "end", OK], [288, 184, 252, 116, "Ne stišći tijelo", "Don’t squeeze", "end", BAD]]}
 };
 export const hasArt = id => id in ART;
-export function careArt(id) {
-  const a = ART[id]; if (!a) return ""; const cap = L(...a.cap);
+/* <figure> s crtežom; koristi ga i fear-art.js */
+export function artFigure(id, a) {
+  const cap = L(...a.cap);
   return `<figure class="cart2 ca-${id}"><svg viewBox="0 0 320 200" role="img" aria-label="${esc(cap)}"><defs>${[CORAL, OK].map(mark).join("")}<clipPath id="caR-${id}"><rect width="320" height="200" rx="14"/></clipPath></defs><g clip-path="url(#caR-${id})"><rect width="320" height="200" fill="#fdf5e6"/>${a.svg()}${a.tags.map(tag).join("")}</g></svg><figcaption>${esc(cap)}</figcaption></figure>`;
 }
+export const careArt = id => ART[id] ? artFigure(id, ART[id]) : "";

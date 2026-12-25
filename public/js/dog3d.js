@@ -291,6 +291,14 @@ export class Rig {
       tilt(9, -.1, 0);
       for (const s of ["L", "R"]) { const sho = this.wpos("FrontUpperLeg" + s), ikb = this.wpos("IKBackLeg" + s), lo = this.wpos("BackLowerLeg" + s); this.legFront(s, new THREE.Vector3(sho.x, fy, sho.z + .12 * S.z)); this.legBack(s, ikb, lo); }
       rotWorld(B.Neck1, X, 62); rotWorld(B.Head, X, -8);
+    } else if (kind === "fear" || kind === "hide") {   // strah: spušteno tijelo, spuštena glava, uši natrag, podvijen rep
+      if (kind === "hide") { this.makePose("down"); rotWorld(B.Neck1, X, 40); rotWorld(B.Head, X, -8); if (B.Tail1) rotWorld(B.Tail1, X, -58); }
+      else {
+        const feet = ["L", "R"].map(s => [this.wpos("IKFrontLeg" + s), this.wpos("IKBackLeg" + s), this.wpos("BackLowerLeg" + s)]); tilt(-7, -(this.len.fa + this.len.fb) * .3 * S.y, -.06 * S.z);
+        ["L", "R"].forEach((s, i) => { this.legFront(s, feet[i][0].add(new THREE.Vector3(0, 0, .06 * S.z))); this.legBack(s, feet[i][1], feet[i][2].add(new THREE.Vector3(0, -this.len.bc * .3 * S.y, -.04 * S.z))); });
+        rotWorld(B.Neck1, X, 30); rotWorld(B.Head, X, -4); if (B.Tail1) rotWorld(B.Tail1, X, -72); if (B.Tail2) rotWorld(B.Tail2, X, -25);
+      }
+      for (const s of ["L", "R"]) if (B["Ear1" + s]) rotWorld(B["Ear1" + s], X, this.L.ears === "drop" || this.L.ears === "long" || this.L.ears === "feather" ? -14 : -52);
     } else if (kind === "side") {   // leži na boku: cijelo tijelo i šape okrenuti oko uzdužne osi
       const Z = new THREE.Vector3(0, 0, 1), piv = this.wpos("Body"), q = new THREE.Quaternion().setFromAxisAngle(Z, -80 * Math.PI / 180), drop = piv.y - .4 * S.x;
       const feet = Object.keys(B).filter(k => k.startsWith("IK")).map(k => [k, this.wpos(k).sub(piv).applyQuaternion(q).add(piv).add(new THREE.Vector3(0, -drop, 0)), B[k].getWorldQuaternion(new THREE.Quaternion()).premultiply(q)]);
@@ -303,7 +311,7 @@ export class Rig {
     const tracks = [], t = [0, dur / 2, dur];
     for (const [k, b] of Object.entries(this.bones)) {
       const q = b.quaternion;
-      if (/^Tail[12]$/.test(k)) { const ax = new THREE.Vector3(0, 0, 1), q1 = q.clone().multiply(_q.setFromAxisAngle(ax, .32)), q2 = q.clone().multiply(_q2.setFromAxisAngle(ax, -.32));
+      if (/^Tail[12]$/.test(k)) { const ax = new THREE.Vector3(0, 0, 1), wag = /fear|hide/.test(name) ? .02 : .32, q1 = q.clone().multiply(_q.setFromAxisAngle(ax, wag)), q2 = q.clone().multiply(_q2.setFromAxisAngle(ax, -wag));
         tracks.push(new THREE.QuaternionKeyframeTrack(b.name + ".quaternion", [0, dur / 4, dur * 3 / 4, dur], [...q.toArray(), ...q1.toArray(), ...q2.toArray(), ...q.toArray()])); }
       else if (k === "Torso2") { const q1 = q.clone().multiply(_q.setFromAxisAngle(X, .025)); tracks.push(new THREE.QuaternionKeyframeTrack(b.name + ".quaternion", t, [...q.toArray(), ...q1.toArray(), ...q.toArray()])); }
       else tracks.push(new THREE.QuaternionKeyframeTrack(b.name + ".quaternion", [0], q.toArray()));
@@ -313,7 +321,7 @@ export class Rig {
   }
   buildPoses() {
     this.root.updateMatrixWorld(true); this.measure();
-    for (const k of ["sit", "down", "bow", "paw", "up", "jump", "side", "sniff"]) { this.makePose(k); this.clips["P_" + k] = this.snapshotClip("P_" + k); }
+    for (const k of ["sit", "down", "bow", "paw", "up", "jump", "side", "sniff", "fear", "hide"]) { this.makePose(k); this.clips["P_" + k] = this.snapshotClip("P_" + k); }
     this.resetPose(); this.mixer.stopAllAction(); this.actions = {}; this.cur = null;
     this.earQ = this.earOffsets(); this.earOn = false;
   }
@@ -321,7 +329,7 @@ export class Rig {
   clear() { if (this.earOn) for (const [b, q] of this.earQ) b.quaternion.multiply(q.clone().invert()); this.earOn = false; this.mixer.stopAllAction(); this.actions = {}; this.cur = null; }
   action(name) { return this.actions[name] ||= this.mixer.clipAction(this.clips[name]); }
   play(pose, fade = .55) {
-    const map = {stand: "Idle", walk: "Walk", run: "Gallop", sniff: "P_sniff", sit: "P_sit", down: "P_down", bow: "P_bow", paw: "P_paw", up: "P_up", jump: "P_jump", side: "P_side", eat: "Eating"};
+    const map = {stand: "Idle", walk: "Walk", run: "Gallop", sniff: "P_sniff", sit: "P_sit", down: "P_down", bow: "P_bow", paw: "P_paw", up: "P_up", jump: "P_jump", side: "P_side", fear: "P_fear", hide: "P_hide", eat: "Eating"};
     const name = map[pose] || "Idle"; if (!this.clips[name]) return;
     const a = this.action(name); if (this.cur === a) return;
     a.reset().setEffectiveWeight(1).fadeIn(this.cur ? fade : 0).play();

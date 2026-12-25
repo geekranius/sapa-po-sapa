@@ -29,7 +29,7 @@ else { await pg.click("#betaFb"); await pg.waitForSelector("#fbText", {timeout: 
 await pg.evaluate(() => { const C = window.CORE, d = C.dog(), k = C.dkey(Date.now()); C.save({id: `mood_${d.id}_${k}`, c: "mood", dog: d.id, day: k, mood: 0, tags: [], note: "bilješka"}); });
 await pg.goto(U + "#trening"); await pg.waitForTimeout(150); await pg.goto(U + "#dnevnik"); await pg.waitForTimeout(300);
 if (!(await pg.locator("#main .calg").count())) errs.push("Dnevnik se ne prikazuje kad današnji zapis nema raspoloženje");
-for (const r of ["danas","trening","setnja","dnevnik","vise","hrana","zdravlje","higijena","karta","podsjetnici","problemi","znanje","novosti","napredak","trener","mcp","ukucani","postavke","dijeljenje","izvori"]) {
+for (const r of ["danas","trening","setnja","dnevnik","vise","hrana","zdravlje","higijena","strahovi","karta","podsjetnici","problemi","znanje","novosti","napredak","trener","mcp","ukucani","postavke","dijeljenje","izvori"]) {
   await pg.goto(U + "#" + r); await pg.waitForTimeout(200);
   const w = await pg.evaluate(() => document.documentElement.scrollWidth); if (w > 390) errs.push(`horizontalni scroll na #${r}: ${w}px`);
   if (await pg.locator("#errReport").count()) errs.push(`#${r} se ne može prikazati (greška u stranici)`);

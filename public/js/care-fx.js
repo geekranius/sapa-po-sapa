@@ -60,6 +60,7 @@ export class Coat {
   /* jednom: položaji svih vrhova i kostiju u stojećoj pozi */
   bind() {
     const r = this.rig, inv = r.root.parent ? r.root.parent.matrixWorld.clone().invert() : new THREE.Matrix4(), v = V(), w = k => r.bones[k].getWorldPosition(V()).applyMatrix4(inv); this.pts = [];
+    this.bone0 = {}; for (const k in r.bones) this.bone0[k] = inv.clone().multiply(r.bones[k].matrixWorld).invert();   // prostor psa → prostor kosti (oprema na psu)
     const eyes = [[], []];
     for (const m of this.mesh) { m.skeleton.update(); const P = m.geometry.attributes.position, mat = inv.clone().multiply(m.matrixWorld), eye = /Eyes|Material\.00[23]/.test(([].concat(m.material)[0] || {}).name || ""), ix = m.geometry.index, tri = new Int32Array(P.count).fill(-1);
       for (let t = 0; t < (ix ? ix.count : P.count); t += 3) for (let j = 0; j < 3; j++) tri[ix ? ix.getX(t + j) : t + j] = t;

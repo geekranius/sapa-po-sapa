@@ -7,6 +7,7 @@ import { clone as skClone } from "three/addons/utils/SkeletonUtils.js";
 import { Rig, loadModel, modelFor, stylize, aimBone, rotWorld } from "./dog3d.js";
 import { plan3, LABEL } from "./stage-plan.js";
 import { careProps, careFx, Coat, TOOLS, isSpot } from "./care-fx.js";
+import { fearProps, fearFx, wearable } from "./fear-fx.js";
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0), X = V(1, 0, 0), PI = Math.PI;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mixN = (a, b, k) => a + (b - a) * k, ease = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
@@ -17,7 +18,7 @@ let assets = null;
 export const loadAssets = () => assets ||= Promise.all([new GLTFLoader().loadAsync("/models/trainer.glb"), new GLTFLoader().loadAsync("/models/props.glb")]).then(([t, p]) => {
   const props = {}; p.scene.children.slice().forEach(o => { o.traverse(m => { if (m.isMesh) m.material = stylize(m.material.clone()); }); props[o.name] = o; });
   { const pr = [[0, .05], [.24, .05], [.33, .02], [.36, -.05], [.33, -.06], [.3, -.01], [.22, .02], [0, .02]].map(a => new THREE.Vector2(...a)); const f = new THREE.Mesh(new THREE.LatheGeometry(pr, 40), stylize(new THREE.MeshStandardMaterial({color: CORAL, roughness: .55, side: THREE.DoubleSide}))); props.Frisbee = f; }
-  Object.assign(props, clickerProps(), careProps(stylize));
+  Object.assign(props, clickerProps(), careProps(stylize)); Object.assign(props, fearProps(stylize, props));
   return {trainer: t, props};
 }).catch(e => { assets = null; throw e; });
 /* rekviziti vježbi s klikerom: jednostavni oblici, bez zasebnog modela */
@@ -164,6 +165,14 @@ export const ENV = {
     for (let i = 0; i < 2; i++) { const o = i * 16 - 8; add("TreeA", 5.2, 0, o - 3, .6, 1.25); add("TreeB", 7.4, 0, o + 1.2, 0, 1.3); add("Bush", 4.4, 0, o + 3.2, 1.2, 1.1); add("TreeA", 8.8, 0, o + 6, 2, 1.5); add("Fence", 6.4, 0, o + 4.4, -PI / 2, 1); add("Fence", 6.4, 0, o + .8, -PI / 2, 1);
       for (const [x, z] of [[2.9, .4], [3.4, 5.4], [-2.6, 2.2], [-3, -1.6], [3.1, -4], [-2.4, 6.2]]) add("Tuft", x, 0, o + z, x, 1); }
   }},
+  /* plaža: pijesak, a voda počinje ispred psa (z > 1.6) */
+  beach: {sky: "#cfeaf6", fog: ["#cfeaf6", 20, 60], build(g, P) {
+    g.add(flat(90, 90, std("#f0dcae"), 0, 0, 0, -PI / 2)); const sea = flat(90, 60, std("#58b4dc", {roughness: .18, transparent: true, opacity: .86}), 0, .07, 31.6, -PI / 2), foam = flat(90, .28, std("#ffffff", {emissive: "#fff", emissiveIntensity: .35}), 0, .075, 1.62, -PI / 2); g.add(sea, foam);
+    for (const [x, z, s, c] of [[26, -14, 9, "#9ccf83"], [34, 10, 12, "#8cc47a"]]) { const h = new THREE.Mesh(new THREE.SphereGeometry(s, 28, 16), std(c)); h.scale.y = .42; h.position.set(x, -.6, z); g.add(h); } P("TreeB", 6.4, 0, -4.4, 0, 1.2, g); P("Bush", 4.6, 0, -2.2, 1, 1, g); P("Tuft", 2.6, 0, -1.6, 1, 1, g); P("Tuft", -2.2, 0, -2.6, 2, 1, g);
+  }},
+  storm: {sky: "#8d9ab0", dim: [.95, .7, "#dfe8f5"], fog: ["#8d9ab0", 14, 40], move: true, build: (g, P) => ENV.park.build(g, P)},
+  night: {sky: "#232f52", dim: [.62, .55, "#a9bcf0"], fog: ["#232f52", 14, 40], move: true, build(g, P) { ENV.street.build(g, P); }},
+  nightroom: {sky: "#39405f", dim: [.75, .5, "#b9c6f0"], build(g, P) { ENV.room.build(g, P); }},
   street: {sky: "#d6e9f4", fog: ["#d6e9f4", 18, 50], move: true, build(g, P) {
     g.add(flat(60, 90, std("#fff", {map: canvasTex(128, 128, (c, w, h) => { c.fillStyle = "#dcdde0"; c.fillRect(0, 0, w, h); c.strokeStyle = "#c4c6cc"; c.lineWidth = 3; c.strokeRect(0, 0, w, h); }, 32, 48)}), 0, 0, 0, -PI / 2)); const lawn = flat(1.5, 90, std("#a3d077"), 3.6, .02, 0, -PI / 2); g.add(lawn);
     const t = g.userData.loop = [], cols = ["#f2b48c", "#f4d58d", "#9cc9c2", "#e9a3a0"], add = (...a) => t.push(P(...a, g));
@@ -182,10 +191,10 @@ export class Stage3D {
     const r = this.renderer = new THREE.WebGLRenderer({antialias: true, preserveDrawingBuffer: !!o.offscreen, powerPreference: "low-power"});
     r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.NeutralToneMapping || THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.02; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
     this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(24, 1.2, .5, 90); this.envs = {}; this.pool = {};
-    this.scene.add(new THREE.HemisphereLight("#fffaf0", "#b99f7e", 1.55));
+    this.scene.add(this.hemi = new THREE.HemisphereLight("#fffaf0", "#b99f7e", 1.55));
     const sun = this.sun = new THREE.DirectionalLight("#fff2dc", 2.35); sun.position.set(-4.5, 8.5, 1.5); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, {left: -6, right: 6, top: 7, bottom: -6, near: 1, far: 24}); sun.shadow.radius = 5; sun.shadow.bias = -.0006; sun.shadow.normalBias = .03; this.scene.add(sun, sun.target);
     const fill = new THREE.DirectionalLight("#cfe3ff", .65); fill.position.set(-3, 3, 8); this.scene.add(fill);
-    this.fx = new THREE.Group(); this.scene.add(this.fx);
+    this.fill = fill; this.fx = new THREE.Group(); this.scene.add(this.fx);
     if (!o.offscreen) {
       this.canvas = r.domElement; this.canvas.className = "st3d"; this.over = document.createElement("canvas"); this.over.className = "st3o"; this.over.setAttribute("aria-hidden", "true"); this.canvas.setAttribute("role", "img"); this.canvas.setAttribute("aria-label", o.skill.name);
       host.append(this.canvas, this.over); this.ro = new ResizeObserver(() => this.resize()); this.ro.observe(host);
@@ -198,7 +207,8 @@ export class Stage3D {
     if (!this.person) { this.person = new Person(A.trainer, PEOPLE[this.o.who || 0]); this.guest = new Person(A.trainer, GUEST); this.scene.add(this.person.root, this.guest.root); }
     const key = JSON.stringify(look);
     if (this.lookKey !== key) { if (this.rig) this.dogG.remove(this.rig.root); const L = window.DOG ? window.DOG.normLook({look}) : look; const g = await loadModel(modelFor(L)); if (this.dead) return this;
-      this.rig = new Rig(g, L); this.rig.root.scale.multiplyScalar(.79); shade(this.rig.root); (this.rig.hulls || []).forEach(h => { h.castShadow = false; }); if (!this.dogG) { this.dogG = new THREE.Group(); this.scene.add(this.dogG); } this.dogG.add(this.rig.root); this.lookKey = key; this.lookQ = null; this.coat = null; }
+      this.rig = new Rig(g, L); this.rig.root.scale.multiplyScalar(.79); shade(this.rig.root); (this.rig.hulls || []).forEach(h => { h.castShadow = false; }); if (!this.dogG) { this.dogG = new THREE.Group(); this.scene.add(this.dogG); } this.dogG.add(this.rig.root); this.lookKey = key; this.lookQ = null; this.coat = null; this.worn = {};
+      const D = this.dogG; this.rig.clear(); this.rig.play("stand", 0); this.rig.update(.01); D.updateMatrixWorld(true); this.rig.tall = D.worldToLocal(this.rig.bones.Head.getWorldPosition(V())).y; this.pose = null; }
     this.skill = skill; this.steps = plan3(skill, frames); this.i = -1; this.from = null; this.prev = null; this.camS = null;
     return this;
   }
@@ -207,6 +217,7 @@ export class Stage3D {
   setEnv(n) {
     if (this.env === n) return; const E = ENV[n] || ENV.room; if (!this.envs[n]) { const g = this.envs[n] = new THREE.Group(); E.build(g, (nm, x, y, z, ry, s, p) => this.prop(nm, x, y, z, ry, s, p)); (g.userData.loop || []).forEach(o => o.userData.z0 = o.position.z); this.scene.add(g); }
     for (const k in this.envs) this.envs[k].visible = k === n; this.env = n; this.scene.background = hx(E.sky); this.scene.fog = E.fog ? new THREE.Fog(...E.fog) : null; this.scroll = 0;
+    const m = E.dim || [1.55, 2.35, "#fff2dc"]; this.hemi.intensity = m[0]; this.sun.intensity = m[1]; this.sun.color.set(m[2]); this.fill.intensity = E.dim ? .3 : .65;   // noć i oluja
   }
   /* --- korak --- */
   show(i) {
@@ -214,13 +225,13 @@ export class Stage3D {
     this.prevAnchor = this.cur ? this.lastHand && this.lastHand.clone() : null; this.prevLure = !!(this.cur && this.cur.g === "lure" && this.cur.stand === d.stand); this.i = i; this.cur = d; this.t = 0; this.setEnv(d.env);
     if (d.dog2) this.loadDog2(); if (this.set) this.set.forEach(o => this.scene.remove(o)); this.set = d.props.map(p => { const o = this.prop(p.n, p.x || 0, p.y || 0, p.z || 0, p.r || 0, p.s || 1); if (p.tint) o.traverse(m => { if (m.isMesh) { m.material = m.material.clone(); m.material.color.set(p.tint); } }); o.userData.p = p; return o; });
     if (this.dog2) this.dog2.g.visible = !!d.dog2;
-    this.fx.clear(); this.fxMade = false; if (this.cfx) { this.scene.remove(this.cfx); this.cfx = null; } this.kick();
+    this.fx.clear(); this.fxMade = false; if (this.cfx) { this.scene.remove(this.cfx); this.cfx = null; } if (this.ffx) { this.scene.remove(this.ffx); this.ffx = null; } if (d.ff) { this.ffx = fearFx(d.ff); this.scene.add(this.ffx); } this.kick();
   }
   loadDog2() { return this.dog2P ||= this.makeDog2(); }
   async makeDog2() { const L = window.DOG.normLook({look: {build: "medium", c1: "#f3ece0", c2: "#3a3532", c3: "#ffffff", pattern: "pied", ears: "button", tail: "saber", acc: {collar: "#2f6fd6", tag: false}}}); const g = await loadModel("shiba"); if (this.dead) return; const rig = new Rig(g, L), G = new THREE.Group(); rig.root.scale.multiplyScalar(.74); shade(rig.root); G.add(rig.root); this.scene.add(G); this.dog2 = {rig, g: G}; G.visible = !!(this.cur && this.cur.dog2); this.kick(); }
   /* pas: položaj, okret i poza u trenutku t */
   dogAt(d, t) {
-    const m = d.move, p = {x: 0, z: 0, yaw: 0, pose: d.pose, y: d.dy || 0}; if (d.dog) { p.x = d.dog[0]; p.z = d.dog[1]; p.yaw = d.dog[2] || 0; }
+    const m = d.move, p = {x: 0, z: 0, yaw: 0, pose: d.pose, y: d.head ? d.head - this.rig.tall : d.swim ? -this.rig.tall * d.swim : d.dy || 0}; if (d.dog) { p.x = d.dog[0]; p.z = d.dog[1]; p.yaw = d.dog[2] || 0; }
     if (!m) return p; const T = m.dur || 1.9, u = clamp((t - (m.wait ?? .35)) / T, 0, 1), e = u < 1 ? u : 1, at = (pts, k) => { const c = m.curve ||= new THREE.CatmullRomCurve3(pts.map(q => V(q[0], q[2] || 0, q[1])), !!m.closed, "centripetal"); const a = c.getPointAt(k), b = c.getTangentAt(clamp(k, .001, .999)); return [a.x, a.z, Math.atan2(b.x, b.z) + (m.back ? PI : 0), a.y]; };
     if (m.spin) { p.yaw += e * 2 * PI * m.spin; p.pose = u > 0 && u < 1 ? "walk" : d.pose; p.x += Math.sin(p.yaw) * -.0; return p; }
     const q = at(m.pts, m.loop ? ((t / T) % 1) : e); p.x = q[0]; p.z = q[1]; p.yaw = q[2]; p.y = Math.max(0, q[3]); if (u >= 1 && !m.loop && m.yaw != null) p.yaw = p.yaw + Math.atan2(Math.sin(m.yaw - p.yaw), Math.cos(m.yaw - p.yaw)) * ease(clamp((t - T - (m.wait ?? .35)) / .5, 0, 1));
@@ -238,14 +249,20 @@ export class Stage3D {
       default: return null;
     }
   }
+  bindCoat(d) {
+    if (this.coat) return; const D = this.dogG;   // točke se biraju jednom, u stojećoj pozi bez okreta
+    const c = this.coat = new Coat(this.rig), pose = this.pose, back = (this.lookQ || []); back.forEach(([b, q]) => b.quaternion.multiply(q.clone().invert())); this.rig.clear(); this.rig.play("stand", 0); this.rig.update(.01); D.updateMatrixWorld(true); c.bind();
+    this.rig.clear(); this.rig.play(pose, 0); this.rig.update(.01); this.lookQ = null; D.updateMatrixWorld(true); this.gaze(d, .01);
+  }
+  /* oprema na psu (oprsnica, prsluk, kabanica): izradi se u stojećoj pozi i pričvrsti za kost */
+  wear(d) {
+    const want = [].concat(d.wear || []); if (!want.length && !Object.keys(this.worn || {}).length) return; this.worn ||= {}; const show = g => { g.visible = want.includes(g.userData.kind); (g.userData.skins || []).forEach(s => { s.visible = g.visible; }); }; for (const k in this.worn) show(this.worn[k]);
+    for (const k of want) if (!this.worn[k]) { this.coat = null; this.bindCoat(d); const g = wearable(k, this.coat, stylize), B = this.rig.bones[g.userData.bone] || this.rig.bones.Torso2; g.applyMatrix4(this.coat.bone0[g.userData.bone] || this.coat.bone0.Torso2); B.add(g); g.userData.kind = k; this.worn[k] = g; show(g); }
+  }
   /* njega: točka na dlaci, potez ruke i položaj šake; {p, n} = dodir, path = cijeli potez */
   care(d, p, t) {
     if (!d.care || !isSpot(d.at)) return null; const D = this.dogG, m = d.side || -1;
-    if (!this.coat) {   // točke se biraju jednom, u stojećoj pozi bez okreta
-      const c = this.coat = new Coat(this.rig), pose = this.pose, back = (this.lookQ || []); back.forEach(([b, q]) => b.quaternion.multiply(q.clone().invert())); this.rig.clear(); this.rig.play("stand", 0); this.rig.update(.01); D.updateMatrixWorld(true); c.bind();
-      this.rig.clear(); this.rig.play(pose, 0); this.rig.update(.01); this.lookQ = null; D.updateMatrixWorld(true); this.gaze(d, .01);
-    }
-    this.coat.update(); const N = d.stroke ? 7 : 1, path = []; for (let i = 0; i < N; i++) path.push(this.coat.at(this.coat.find(d.at, m, d.stroke && i ? V(...d.stroke).multiplyScalar(i / (N - 1)) : null), D.quaternion));
+    this.bindCoat(d); this.coat.update(); const N = d.stroke ? 7 : 1, path = []; for (let i = 0; i < N; i++) path.push(this.coat.at(this.coat.find(d.at, m, d.stroke && i ? V(...d.stroke).multiplyScalar(i / (N - 1)) : null), D.quaternion));
     if (N > 1) for (let i = 1; i < N - 1; i++) { path[i].p.lerp(path[i - 1].p.clone().lerp(path[i + 1].p, .5), .5); path[i].n.add(path[i - 1].n).add(path[i + 1].n).normalize(); }
     const sp = d.fxAt && this.coat.at(this.coat.find(d.fxAt, m), D.quaternion), T = d.beat || 2.1, u = ((t + T * .162) % T) / T, go = d.stroke ? (u < .68 ? ease(u / .68) : 1 - ease((u - .68) / .32)) : 0, lift = d.stroke && u > .68 ? Math.sin((u - .68) / .32 * PI) * .14 : 0, x = go * (N - 1), i = Math.min(N - 2, Math.floor(x));
     const a = N > 1 ? {p: path[i].p.clone().lerp(path[i + 1].p, x - i), n: path[i].n.clone().lerp(path[i + 1].n, x - i).normalize()} : path[0]; return {p: a.p, n: a.n, base: path[Math.floor((N - 1) / 2)].p, path, lift, spot: sp, head: p.head, tool: a.p};
@@ -283,10 +300,11 @@ export class Stage3D {
     this.rig.update(dt * (g.pose === "run" ? 1.25 : 1)); D.rotation.order = "YXZ"; D.rotation.x = d.tilt || 0; D.updateMatrixWorld(true); this.gaze(d, dt);
     if (d.earUp) for (const [b, q] of this.rig.earQ) if (/^Ear\d?R/.test(b.name.replace(/\./g, ""))) { const q1 = q.clone().invert(); b.quaternion.multiply(q1); this.lookQ.push([b, q1]); }   // podignuta uška, da se vidi unutrašnjost
     if (d.shake) { const h = this.rig.bones.Head, q0 = h.quaternion.clone(); rotWorld(h, V(0, 0, 1).applyQuaternion(D.quaternion), Math.sin(t * 17) * 24); this.lookQ.push([h, q0.invert().multiply(h.quaternion)]); }
-    const p = this.pts();
+    if (d.mood === 2 && !this.reduce && /^(fear|hide)$/.test(g.pose)) D.position.x += Math.sin(t * 46) * .007;   // drhti
+    this.wear(d); const p = this.pts();
     /* okoliš se pomiče dok hodaju u mjestu */
     const E = ENV[this.env], walking = d.pose === "walk" && !d.move && E.move; if (walking) { this.scroll += dt * 1.55; (this.envs[this.env].userData.loop || []).forEach(o => { let z = o.userData.z0 - this.scroll; z = ((z + SPAN / 2) % SPAN + SPAN) % SPAN - SPAN / 2; o.position.z = z; }); this.envs[this.env].children.forEach(m => { const mp = m.material && m.material.map; if (mp) mp.offset.y = this.scroll / (m.geometry.parameters.height / mp.repeat.y); }); }
-    this.set.forEach(o => { const q = o.userData.p; if (q.scroll && walking) o.position.z = (q.z || 0) - t * 1.55; if (q.swing) o.rotation.z = Math.sin(t * 7) * .22 * Math.exp(-((t % 3)) * 1.2); });
+    this.set.forEach(o => { const q = o.userData.p; if (q.scroll && walking) o.position.z = (q.z || 0) - t * 1.55; if (q.drive) { const u = (t / q.drive[2]) % 1; o.position.x = (q.x || 0) + q.drive[0] * u; o.position.z = (q.z || 0) + q.drive[1] * u; } if (q.swing) o.rotation.z = Math.sin(t * 7) * .22 * Math.exp(-((t % 3)) * 1.2); });
     /* osoba i ruka */
     const C = this.C = this.care(d, p, t), a = C ? C.base.clone() : this.anchor(d, p), st = this.stance(d, p, a), last = this.last || {}, moved = fr ? Math.hypot(st.x - fr.x, st.z - fr.z) : 0;
     const s = fr ? {x: mixN(fr.x, st.x, k), z: mixN(fr.z, st.z, k), yaw: fr.yaw + Math.atan2(Math.sin(st.yaw - fr.yaw), Math.cos(st.yaw - fr.yaw)) * k, c: mixN(fr.c, st.c, k), vis: st.vis, wide: st.wide} : st;
@@ -312,17 +330,20 @@ export class Stage3D {
       const w = d.hold || (/^(paw|dewclaw)$/.test(d.at) && d.g !== "cup" ? "pawunder" : 0); if (w) { const q = this.coat.at(this.coat.find(w, d.side || -1), D.quaternion); S[oth] = {t: q.p.addScaledVector(UP, -.05).addScaledVector(p.fwd, w === "pawunder" ? -.13 : 0), g: "cup"}; }
     }
     if (showMain) pr.pose(S);
-    if (d.other) { const o = d.other; other.pose({x: o[0] + (o[4] ? 0 : 0), z: o[1], yaw: o[2], c: 0, walk: d.otherWalk ? t * 5.2 : null, gaze: p.head}); }
+    other.root.scale.setScalar(1); if (d.other) { const o = d.other, m = d.otherTo, u = m ? (t / m[2]) % 1 : 0, at = (x, y, z) => V(o[0], 0, o[1]).add(V(x, y, z).applyAxisAngle(UP, o[2])), h = d.otherHand;
+      const q = {x: o[0] + (m ? m[0] * u : 0), z: o[1] + (m ? m[1] * u : 0), yaw: o[2], c: d.otherC || 0, walk: d.otherWalk ? t * 5.2 : null, gaze: d.otherGaze ? V(...d.otherGaze) : d.otherAway ? at(0, 3.3, 6) : p.head}; if (h) for (const [k, sg] of [["L", 1], ["R", -1]]) if (h[k]) q[k] = {t: at(sg * h[k][0], h[k][1], h[k][2]).add(V(m ? m[0] * u : 0, 0, m ? m[1] * u : 0)), g: h.g || "grip"};
+      other.pose(q); if (d.otherS) { other.root.scale.setScalar(d.otherS); other.b.Head.scale.setScalar(1.22); } else other.b.Head.scale.setScalar(1); if (d.otherY) other.root.position.y = d.otherY; }
     if (this.dog2 && d.dog2) { const q = d.dog2, po = q[3] || "stand"; this.dog2.g.position.set(q[0], 0, q[1]); this.dog2.g.rotation.y = q[2]; if (this.dog2.pose !== po) { this.dog2.pose = po; this.dog2.rig.play(po, .3); } this.dog2.rig.update(dt); }
     this.objects(d, p, pr, act, oth, t, k, hand); this.last = {x: s.x, z: s.z, yaw: st.yaw, c: s.c, hand: hand || (S[act] && S[act].t.clone()) || null, g: G, dx: D.position.x, dz: D.position.z, dyaw: D.rotation.y}; this.lastHand = this.last.hand; this.p = p; this.S = s; this.pr = pr;
     for (const n in this.pool) this.pool[n].visible = this.used.has(n);
     if (!this.fxMade && k >= 1) { this.fxMade = true; this.arrows(d, p); } this.fx.children.forEach(m => m.userData.tick && m.userData.tick(t));
     if (d.fx && d.care) { if (!this.cfx) { this.cfx = careFx(this, d); this.scene.add(this.cfx); } if (this.cfx.userData.run) this.cfx.userData.run(t, this.C ? this.C.spot ? Object.assign({}, this.C, this.C.spot) : this.C : {p: p.head, n: UP, head: p.head, tool: p.head, path: [{p: p.head, n: UP}]}); this.cfx.visible = k > .9; }
+    if (this.ffx) { this.ffx.userData.run(t); this.ffx.visible = k > .6; }
     this.frame(d, p, s, dt);
   }
   /* pas pogledom prati ruku ili lice osobe */
   gaze(d, dt) {
-    const B = this.rig.bones, on = !["sniff", "run", "side", "eat"].includes(this.pose) && d.look !== "none", h = B.Head.getWorldPosition(V()); const near = NEAR.has(this.cur.at) || (d.care && isSpot(d.at)); let y = 0, x = 0;
+    const B = this.rig.bones, on = !["sniff", "run", "side", "eat", "hide"].includes(this.pose) && d.look !== "none", h = B.Head.getWorldPosition(V()); const near = NEAR.has(this.cur.at) || (d.care && isSpot(d.at)); let y = 0, x = 0;
     if (on) { const T = d.look ? V(...d.look) : this.lastHand && this.cur.at !== "none" && this.cur.g !== "rest" && !near ? this.lastHand : this.last ? V(this.last.x, near ? h.y + .35 : 3.75 - this.last.c * 1.2, this.last.z) : null;   // ruka uz njušku prati glavu, pa pas tada gleda ravno prema osobi
       if (T) { const v = T.clone().sub(h).applyAxisAngle(UP, -this.dogG.rotation.y); y = clamp(Math.atan2(v.x, v.z) * 57.3, -58, 58); x = clamp(-Math.atan2(v.y, Math.hypot(v.x, v.z)) * 57.3 * .55, -30, 26); } }
     this.gy = mixN(this.gy ?? y, y, this.reduce ? 1 : Math.min(1, dt * 7)); this.gx = mixN(this.gx ?? x, x, this.reduce ? 1 : Math.min(1, dt * 7));
@@ -384,6 +405,8 @@ export class Stage3D {
     const rr = (x, y, a, b, r) => { c.beginPath(); c.roundRect ? c.roundRect(x, y, a, b, r) : c.rect(x, y, a, b); };
     c.lineJoin = "round";
     if (d.bad || d.good) { const x = 22 * u, y = 22 * u; c.fillStyle = d.bad ? RED : OKG; c.beginPath(); c.arc(x, y, 14 * u, 0, 7); c.fill(); c.strokeStyle = "#fff"; c.lineWidth = 3.4 * u; c.lineCap = "round"; c.beginPath(); if (d.bad) { c.moveTo(x - 5 * u, y - 5 * u); c.lineTo(x + 5 * u, y + 5 * u); c.moveTo(x + 5 * u, y - 5 * u); c.lineTo(x - 5 * u, y + 5 * u); } else { c.moveTo(x - 6 * u, y); c.lineTo(x - 1.5 * u, y + 5 * u); c.lineTo(x + 6.5 * u, y - 5 * u); } c.stroke(); if (!o.thumb) { c.font = F(14); const tx = LABEL(d.bad ? "bad" : "good"), tw = c.measureText(tx).width; c.fillStyle = "rgba(255,255,255,.94)"; rr(x + 18 * u, y - 13 * u, tw + 16 * u, 26 * u, 13 * u); c.fill(); c.fillStyle = d.bad ? RED : OKG; c.textBaseline = "middle"; c.textAlign = "left"; c.fillText(tx, x + 26 * u, y + 1 * u); } taken.push([0, 0, 130 * u, 40 * u]); }
+    /* raspoloženje psa: zeleno miran, žuto napet, crveno strah */
+    if (d.mood != null) { const k = ["calm", "tense", "scared"][d.mood], col = [OKG, "#d98a12", RED][d.mood], r = 5 * u, x = 10 * u, y = h - 34 * u; c.font = F(o.thumb ? 15 : 13); const tx = LABEL(k), tw = c.measureText(tx).width + 12 * u, bw = tw + 58 * u; c.fillStyle = "rgba(255,255,255,.94)"; rr(x, y, bw, 25 * u, 12.5 * u); c.fill(); [OKG, "#f0a63c", RED].forEach((q, i) => { c.globalAlpha = i <= d.mood ? 1 : .18; c.fillStyle = q; c.beginPath(); c.arc(x + (13 + i * 14) * u, y + 12.5 * u, i === d.mood ? r * 1.15 : r * .85, 0, 7); c.fill(); }); c.globalAlpha = 1; c.fillStyle = col === "#d98a12" ? "#8a5300" : col; c.textAlign = "left"; c.textBaseline = "middle"; c.fillText(tx, x + 52 * u, y + 13.5 * u); taken.push([x, y, bw, 25 * u]); }
     if (d.say) {
       const from = d.sayAt === "dog" ? this.p.head : d.sayAt ? V(...d.sayAt) : null, vis = !from && this.pr.root.visible, hd = from ? this.proj(from) : vis ? this.proj(this.pr.b.Head.getWorldPosition(V()).add(V(0, .3, 0))) : [.8, .3], fs = o.thumb ? 21 : 17; c.font = F(fs); const tw = c.measureText(d.say).width, bw = Math.max(tw + 26 * u, 46 * u), bh = (fs + 15) * u, pop = this.reduce ? 1 : clamp(.75 + this.t, .75, 1);
       /* oblačić stoji pokraj glave, a vrh repa staje na rubu kose, nikad preko lica */
@@ -407,7 +430,7 @@ export class Stage3D {
       if (!best) continue; const [bx, by] = best; taken.push([bx, by, tw, th], [x - 6 * u, y - 6 * u, 12 * u, 12 * u]); c.strokeStyle = "#fff"; c.lineWidth = 4 * u; const ex = clamp(x, bx + 8 * u, bx + tw - 8 * u), ey = y > by + th / 2 ? by + th : by; c.beginPath(); c.moveTo(ex, ey); c.lineTo(x, y); c.stroke(); c.strokeStyle = INK; c.lineWidth = 1.8 * u; c.beginPath(); c.moveTo(ex, ey); c.lineTo(x, y); c.stroke(); c.fillStyle = INK; c.beginPath(); c.arc(x, y, 3 * u, 0, 7); c.fill(); rr(bx, by, tw, th, 8 * u); c.fill(); c.fillStyle = "#fff"; c.fillText(tx, bx + 8 * u, by + th / 2 + 1 * u); }
   }
   marks(d) {
-    const m = [], g = this.lastHand, P = this.pr; if (d.mk) d.mk.forEach(([k, v]) => m.push([k, v === "hand" ? g || V() : v === "dog" ? this.p.body : v === "neck" ? this.p.neck : V(...v)]));
+    const m = [], g = this.lastHand, P = this.pr; if (d.mk) d.mk.forEach(([k, v]) => m.push([k, v === "hand" ? g || V() : v === "dog" ? this.p.body : v === "neck" ? this.p.neck : v === "back" ? this.rig.bones.Torso2.getWorldPosition(V()) : V(...v)]));
     const gr = P.root.visible && P.grip ? P.grip[d.stand === "side" ? "R" : "L"] : null;
     if (gr) { if ((d.g === "lure" || (d.g === "feed" && d.treat === "feed" && this.t < 1.5))) m.push(["treat", gr.clone().add(V(0, .12, 0))]); else if (d.g === "palm") m.push(["palm", gr.clone().add(V(0, .1, 0))]); else if (d.g === "fist" && !d.tool) m.push(["fist", gr]); else if (d.g === "cup" && !d.ball && (!d.care || d.at === "chin")) m.push(["cup", gr]); if (d.tool) m.push([d.tool, gr]); }
     if (this.C && !d.tool && d.at !== "chin") m.push(["@" + d.at, this.C.p.clone()]);
@@ -417,7 +440,7 @@ export class Stage3D {
     if (d.bell) m.push(["Bell", V(...d.bell)]); if (d.dog2 && this.dog2) m.push(["dog2", this.dog2.g.position.clone().add(V(0, 1.6, 0))]);
     /* loptica, frizbi, igračka ili poslastica na podu; ako nema ničega, torbica, da „Što je što” uvijek nešto pokaže */
     if (!m.length) for (const [n, k] of [["Ball", "Ball"], ["Frisbee", "Frisbee"], ["RopeToy", "RopeToy"], ["Treat#0", "treat"], ["Treat", "treat"]]) if (this.pool[n] && this.pool[n].visible) { m.push([k, this.pool[n].position.clone()]); break; }
-    if (!m.length && P.root.visible && d.person !== "guest") m.push(["pouch", P.b.Hips.localToWorld(P.pouch.clone())]);
+    if (!m.length && P.root.visible && d.person !== "guest" && d.mood == null) m.push(["pouch", P.b.Hips.localToWorld(P.pouch.clone())]);
     return m.slice(0, 3);
   }
   /* --- petlja i ručno okretanje --- */

@@ -5,7 +5,7 @@ const PR = () => window.PROPS;
 export const DX = -14, SCALE = .86;
 const G = 142, MARK = /^(da|yes|klik|click)!$/i, ease = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const BACKS = new Set(["mat", "door", "crate", "car", "grass", "bowl", "box"]);
-const POSE2 = {up: "paw", side: "down"}, p2 = x => POSE2[x] || x;   // poze koje postoje samo u 3D-u
+const POSE2 = {up: "paw", side: "down", fear: "stand", hide: "down"}, p2 = x => POSE2[x] || x;   // poze koje postoje samo u 3D-u
 const STILL = /^(pusti|drop|let go|release)/i;
 
 /* posebnosti pojedinih vještina (gesta, točka, loptica, poslastica, osoba) — ostalo se zaključuje iz koraka */

@@ -28,6 +28,7 @@ import { vPucnjava, bindPucnjava } from "./views/bangs.js";
 import { vTrazi, bindTrazi, openSearch, setGQ } from "./views/search.js";
 import { vKliker, bindKliker } from "./views/clicker.js";
 import { vHigijena, bindHigijena, openCare, careTabs, setHQ } from "./views/hygiene.js";
+import { vStrahovi, openFear, fearTabs, setFQ } from "./views/fears.js";
 import { startClicker } from "./clicker.js";
 import { vVise, bindVise, vUkucani, bindUkucani, vPostavke, bindPostavke, vDijeljenje, bindDijeljenje, vWelcome, bindWelcome, dogWizard, noDogs } from "./views/settings.js";
 
@@ -36,9 +37,9 @@ const ROUTES = {
   trazi:[vTrazi, bindTrazi], vodic:[TOUR.vVodic, TOUR.bindVodic], danas:[vDanas, bindDanas], trening:[vTrening, () => fillChallenges($("#main"))], setnja:[vSetnja, bindWalk], dnevnik:[vDnevnik, bindDnevnik], vise:[vVise, bindVise],
   hrana:[vHrana, bindHrana], zdravlje:[vZdravlje, bindZdravlje], karta:[vKarta, bindKarta], podsjetnici:[vPodsjetnici, bindPodsjetnici],
   problemi:[vProblemi], znanje:[vZnanje, doSearch], novosti:[vNovosti], napredak:[vNapredak, () => { const b = $("#shareProg"); if (b) b.onclick = () => sysShare(progressText()).catch(() => {}); }],
-  pracenje:[vPracenje, bindPracenje], kupnja:[vKupnja, bindKupnja], kartice:[vKartice, bindKartice], pucnjava:[vPucnjava, bindPucnjava], kliker:[vKliker, bindKliker], higijena:[vHigijena, bindHigijena], igra:[vIgra, bindIgra], mcp:[vMcp, bindMcp], admin:[vAdmin, bindAdmin], trener:[vTrener, bindChat], ukucani:[vUkucani, bindUkucani], postavke:[vPostavke, bindPostavke], dijeljenje:[vDijeljenje, bindDijeljenje], izvori:[vIzvori]
+  pracenje:[vPracenje, bindPracenje], kupnja:[vKupnja, bindKupnja], kartice:[vKartice, bindKartice], pucnjava:[vPucnjava, bindPucnjava], kliker:[vKliker, bindKliker], higijena:[vHigijena, bindHigijena], strahovi:[vStrahovi], igra:[vIgra, bindIgra], mcp:[vMcp, bindMcp], admin:[vAdmin, bindAdmin], trener:[vTrener, bindChat], ukucani:[vUkucani, bindUkucani], postavke:[vPostavke, bindPostavke], dijeljenje:[vDijeljenje, bindDijeljenje], izvori:[vIzvori]
 };
-const PARENT = {kliker:"trening", vodic:"vise", kartice:"vise", kupnja:"vise", pucnjava:"vise", pracenje:"vise", igra:"vise", mcp:"vise", admin:"vise", hrana:"vise", higijena:"vise", zdravlje:"vise", karta:"vise", podsjetnici:"vise", problemi:"vise", znanje:"vise", novosti:"vise", napredak:"vise", trener:"vise", ukucani:"vise", postavke:"vise", dijeljenje:"vise", izvori:"vise"};
+const PARENT = {kliker:"trening", vodic:"vise", kartice:"vise", kupnja:"vise", pucnjava:"vise", pracenje:"vise", igra:"vise", mcp:"vise", admin:"vise", hrana:"vise", higijena:"vise", strahovi:"vise", zdravlje:"vise", karta:"vise", podsjetnici:"vise", problemi:"vise", znanje:"vise", novosti:"vise", napredak:"vise", trener:"vise", ukucani:"vise", postavke:"vise", dijeljenje:"vise", izvori:"vise"};
 const route = () => { const h = location.hash.replace("#", ""); return ROUTES[h] ? h : "danas"; };
 let pendingRender = false;
 
@@ -121,7 +122,7 @@ window.APP = { render: () => render(true), pendingAttach: null };
 /* ---------- događaji ---------- */
 document.addEventListener("click", e => {
   if (e.target.closest("[data-gsearch]")) { openSearch(e.target.closest("[data-gsearch]").dataset.gsearch); return; }
-  const el = e.target.closest("[data-go],[data-care],[data-harea],[data-skill],[data-start],[data-prob],[data-art],[data-close],[data-seg],[data-cat],[data-tf],[data-tprog],[data-enr],[data-acat],[data-ntype],[data-walk],[data-wq],[data-food],[data-meal],[data-meal-plan],[data-meal-new],[data-vet],[data-vet-new],[data-rem],[data-foodsw],[data-day],[data-view],[data-share-media],[data-ytlink],[data-yt],[data-chal],[data-progcard],[data-achcard],[data-copy],[data-consent],[data-avatar]");
+  const el = e.target.closest("[data-go],[data-care],[data-harea],[data-fear],[data-farea],[data-skill],[data-start],[data-prob],[data-art],[data-close],[data-seg],[data-cat],[data-tf],[data-tprog],[data-enr],[data-acat],[data-ntype],[data-walk],[data-wq],[data-food],[data-meal],[data-meal-plan],[data-meal-new],[data-vet],[data-vet-new],[data-rem],[data-foodsw],[data-day],[data-view],[data-share-media],[data-ytlink],[data-yt],[data-chal],[data-progcard],[data-achcard],[data-copy],[data-consent],[data-avatar]");
   if (!el || el.tagName === "INPUT") return;
   const ds = el.dataset;
   if (ds.go) { location.hash = "#" + ds.go; return; }
@@ -134,6 +135,8 @@ document.addEventListener("click", e => {
   if (ds.start) { startSession(ds.start); return; }
   if (ds.skill) { openSkill(ds.skill); return; }
   if (ds.care) { openCare(ds.care); return; }
+  if (ds.fear) { openFear(ds.fear); return; }
+  if (ds.farea) { fearTabs(ds.farea); return; }
   if (ds.harea) { careTabs(ds.harea); return; }
   if (ds.prob) { openProblem(ds.prob); return; }
   if (ds.art) { openArt(ds.art); return; }
@@ -174,7 +177,7 @@ async function ytLink(key) {
   const m = save({c:"media", kind:"yt", yt: id, note: v.n || "", at: Date.now(), dog: dog().id, ctx: key});
   routeAttach(key, [m.id]); toast("check", "YouTube video dodan");
 }
-document.addEventListener("input", e => { if (e.target.id === "q") setQ(e.target.value); else if (e.target.id === "tq") setTQ(e.target.value); else if (e.target.id === "hq") setHQ(e.target.value); else if (e.target.id === "gq") setGQ(e.target.value); });
+document.addEventListener("input", e => { if (e.target.id === "q") setQ(e.target.value); else if (e.target.id === "tq") setTQ(e.target.value); else if (e.target.id === "hq") setHQ(e.target.value); else if (e.target.id === "fq") setFQ(e.target.value); else if (e.target.id === "gq") setGQ(e.target.value); });
 document.addEventListener("focusout", () => setTimeout(() => { if (pendingRender && !$("#main").contains(document.activeElement)) render(true); }, 50));
 /* tipkovnica: Ctrl+K (Cmd+K) ili / otvara pretragu svega */
 document.addEventListener("keydown", e => { if (!person() || !dog() || sheetOpen() || document.querySelector(".lightbox, #tour, #dogWiz")) return;
