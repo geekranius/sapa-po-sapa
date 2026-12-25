@@ -43,7 +43,6 @@ class MainActivity : Activity() {
     private var listenAfter = false
     private var updateBox: LinearLayout? = null
     private var updateOnTop = false
-    private var installAfter = false
 
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
@@ -71,7 +70,7 @@ class MainActivity : Activity() {
     private fun updates() {
         Updater.onChange = { if (updateOnTop != (Updater.available(this) != null)) draw() else drawUpdate(); askInstall() }
         askInstall()
-        if (installAfter) { installAfter = false; if (packageManager.canRequestPackageInstalls()) Updater.install(this) }
+        if (Store.installAfter(this) && packageManager.canRequestPackageInstalls()) { Store.setInstallAfter(this, false); Updater.install(this) }
         Updater.auto(this, false)
     }
     private fun askInstall() { val i = Updater.confirm ?: return; Updater.confirm = null; try { startActivity(i) } catch (e: Exception) { android.util.Log.w("update", e) } }
@@ -79,21 +78,24 @@ class MainActivity : Activity() {
         if (packageManager.canRequestPackageInstalls()) { Updater.install(this); return }
         AlertDialog.Builder(this).setTitle(R.string.upd_allow_title).setMessage(R.string.upd_allow)
             .setPositiveButton(R.string.upd_allow_open) { _, _ ->
-                installAfter = true
+                Store.setInstallAfter(this, true)
                 startActivity(Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, android.net.Uri.parse("package:$packageName")))
             }.setNegativeButton(android.R.string.cancel, null).show()
     }
     private fun drawUpdate() {
         val box = updateBox ?: return; box.removeAllViews()
         val new = Updater.available(this); val st = Updater.state
+        /* dok se preuzima, zaslon ostaje upaljen: s ugašenim Android zna zaustaviti mrežu */
+        val keep = android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+        if (st == Updater.State.DOWNLOADING) window.addFlags(keep) else window.clearFlags(keep)
         if (new != null) {
             box.addView(text(getString(R.string.upd_new, new.name), 18f, true))
             when (st) {
-                Updater.State.DOWNLOADING -> box.addView(text(getString(R.string.upd_loading, Updater.percent)))
+                Updater.State.DOWNLOADING -> box.addView(text(getString(if (Updater.waiting) R.string.upd_waiting else R.string.upd_loading, Updater.percent)))
                 Updater.State.INSTALLING -> box.addView(text(getString(R.string.upd_installing)))
                 else -> {
                     if (st == Updater.State.WALK) box.addView(text(getString(R.string.upd_walk), color = coral))
-                    if (st == Updater.State.FAILED) box.addView(text(getString(R.string.upd_failed), color = coral))
+                    if (st == Updater.State.FAILED) { box.addView(text(getString(R.string.upd_failed), color = coral)); if (Updater.error.isNotEmpty()) box.addView(text(getString(R.string.upd_error, Updater.error), 12f, color = Color.GRAY)) }
                     box.addView(button(getString(R.string.upd_install, new.megabytes().toInt())) { startUpdate() })
                     if (st == Updater.State.FAILED) box.addView(button(getString(R.string.upd_browser), main = false) {
                         try { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(Updater.apkUrl(this)))) } catch (_: android.content.ActivityNotFoundException) {}
