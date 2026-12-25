@@ -224,8 +224,13 @@ class MainActivity : Activity() {
             }
             root.postDelayed({ if (!isFinishing) draw() }, 600)
         })
-        if (on) root.addView(text(getString(R.string.clk_ready), 16f, true, Color.parseColor("#3C7A3A")))
+        if (on) root.addView(text(getString(if (Store.watchOnly(this)) R.string.clk_ready_watch else R.string.clk_ready), 16f, true, Color.parseColor("#3C7A3A")))
         root.addView(text(getString(if (ClickerService.watchAt > 0) R.string.clk_watch_on else R.string.clk_watch), 14f))
+        root.addView(Switch(this).apply {
+            text = getString(R.string.clk_only); textSize = 16f; setTextColor(ink); isChecked = Store.watchOnly(this@MainActivity); setPadding(0, dp(14), 0, dp(6))
+            setOnCheckedChangeListener { _, v -> Store.setWatchOnly(this@MainActivity, v); ClickerService.send(this@MainActivity, ClickerService.A_MODE); root.post { draw() } }
+        })
+        root.addView(text(getString(R.string.clk_only_intro), 14f))
         val two = Store.noOn(this)
         root.addView(soundButton(if (two) R.string.clk_sound_yes else R.string.clk_sound, Store.clickSound(this), if (two) Store.noSound(this) else "") { Store.setClickSound(this, it) })
         root.addView(text(getString(R.string.clk_volume), 14f))
@@ -254,6 +259,7 @@ class MainActivity : Activity() {
                 override fun onStopTrackingTouch(s: SeekBar) = preview(ClickerService.res(Store.noSound(this@MainActivity)), Store.noVol(this@MainActivity) / 100f)
             })
         })
+        if (Store.watchOnly(this)) return
         root.addView(text(getString(R.string.clk_keys_intro), 14f))
         val names = resources.getStringArray(R.array.clk_keys); ClickKeys.DEFAULTS.keys.forEachIndexed { i, k -> root.addView(keyButton(k, names[i])) }
     }
