@@ -10,6 +10,7 @@ Paw to Paw uses the following components; each keeps its own licence.
 | ZXing for JS (@zxing/library 0.23.0), skener barkoda gdje preglednik nema BarcodeDetector / barcode scanner where the browser has no BarcodeDetector | `public/vendor/zxing/` | Apache-2.0 (`public/vendor/zxing/LICENSE`) |
 | Quaternius, Ultimate Animated Animal Pack (Shiba Inu, Husky) | `public/models/` | CC0 1.0 (`public/models/LICENSE.txt`) |
 | Nunito (Nunito Project Authors, @fontsource-variable/nunito 5.3.1) | `public/fonts/` (licenca / licence: `public/fonts/OFL.txt`) | SIL Open Font License 1.1 |
+| Upisnik veterinarskih praksi, stanica, klinika, bolnica i ambulanti / Croatian registers of veterinary practices and clinics (Ministarstvo poljoprivrede, šumarstva i ribarstva, [data.gov.hr](https://data.gov.hr/ckan/hr/dataset/upisnik-veterinarskih-sluzbi)) | `public/data/vets-hr.json` (skraćeno / abridged) | [Otvorena dozvola RH](https://data.gov.hr/id/licence/otvorena-dozvola-rh) / Croatian Open Licence |
 | Karte / Map data © OpenStreetMap contributors | pločice s tile.openstreetmap.org / tiles from tile.openstreetmap.org | ODbL 1.0 (podaci / data) |
 
 ## Meshtastic konektor / Meshtastic connector

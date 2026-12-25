@@ -4,7 +4,8 @@ import { $, esc, list, get, save, dog, dogs, dkey, dHR, dShort, DAY, plural } fr
 import { t, L } from "../i18n.js";
 import { ic, toast, openSheet, closeSheet, confirmBox } from "../ui.js";
 import { VK, vetSheet } from "./care.js";
-import { vets, vetOf, vetName, mainVet, vetRecs, byDate, eur, costOf, telHref, webHref, mapHref, suggestions, upcoming, unlogged } from "../vet-core.js";
+import { vets, vetOf, vetName, mainVet, vetRecs, byDate, eur, costOf, telHref, webHref, mapHref, suggestions, upcoming, unlogged, vetByName } from "../vet-core.js";
+import { loadVets, findVets } from "../vet-find.js";
 
 const no = s => `<span translate="no">${esc(s)}</span>`;
 const visits = n => n + " " + plural(n, "zapis", "zapisa", "zapisa");
@@ -72,10 +73,34 @@ export function openVet(id) {
     save(Object.assign({}, get(id), {x: true})); closeSheet(); };
 }
 
+/* traženje pri dodavanju: prijedlozi iz službenog upisnika tijekom tipkanja; Google Maps se otvara tek na dodir */
+const finder = q => `<div class="card vfind"><label class="f" for="vcQ">${L("Pronađi veterinara", "Find a vet")}</label>
+   <input type="search" id="vcQ" role="combobox" aria-expanded="false" aria-controls="vcR" aria-autocomplete="list" autocomplete="off" maxlength="80" placeholder="${L("Naziv, mjesto ili ulica", "Name, town or street")}" value="${esc(q)}">
+   <div id="vcR" class="list" role="listbox" aria-label="${L("Prijedlozi", "Suggestions")}"></div><p class="small mute" id="vcS" role="status"></p>
+   <a class="btn ghost sm" id="vcG" target="_blank" rel="noopener">${ic("pin")}${L("Traži u Google Mapsu", "Search in Google Maps")}</a></div>`;
+function bindFinder() {
+  const q = $("#vcQ"), box = $("#vcR"), st = $("#vcS"), g = $("#vcG"); let reg = null, hits = [];
+  const src = () => reg ? L("Izvor: Upisnik veterinarskih službi, Ministarstvo poljoprivrede (samo Hrvatska), stanje ", "Source: Croatian register of veterinary services, Ministry of Agriculture (Croatia only), as of ") + dHR(reg.date) : "";
+  const added = h => { const v = vetByName(h.name); return v && (!v.addr || v.addr === h.addr) ? v : null; };   // više ambulanti ima isti naziv
+  const draw = () => { if (!q.isConnected) return; const s = q.value.trim(); g.href = mapHref(s ? s + " " + L("veterinar", "vet") : L("veterinar u blizini", "vet near me")); hits = reg ? findVets(reg.items, s) : [];
+    box.innerHTML = hits.map((h, i) => `<button type="button" role="option" aria-selected="false" data-vhit="${i}"><span translate="no"><b>${esc(h.name)}</b><br><span class="small mute">${esc([h.addr, h.phone].filter(Boolean).join(" · "))}</span></span>${added(h) ? `<span class="tag b sp">${L("Već dodan", "Already added")}</span>` : ic("plus", "sp")}</button>`).join("");
+    q.setAttribute("aria-expanded", String(!!hits.length)); if (reg) st.textContent = s.length > 1 && !hits.length ? L("Nema ga u upisniku. Potraži ga u Google Mapsu pa podatke upiši niže.", "Not in the register. Look it up in Google Maps, then fill in the details below.") : src(); };
+  const pick = i => { const h = hits[i], old = added(h); if (old) return openVet(old.id);
+    ["name", "addr", "phone", "email", "web"].forEach(k => { $("#vc_" + k).value = h[k] || ""; });
+    if (h.phone2) $("#vc_note").value = L("Drugi telefon: ", "Other phone: ") + h.phone2;
+    q.value = ""; draw(); st.textContent = L("Podaci su upisani niže. Provjeri ih i spremi.", "The details are filled in below. Check them and save."); $("#vc_name").scrollIntoView({block: "center"}); $("#vc_phone").focus({preventScroll: true}); };
+  q.oninput = draw; box.onclick = e => { const b = e.target.closest("[data-vhit]"); if (b) pick(+b.dataset.vhit); };
+  /* strelice kroz prijedloge, Enter u polju bira prvi */
+  const move = (e, d) => { const bs = [...box.children], n = bs.indexOf(document.activeElement) + d; e.preventDefault(); (n < 0 ? q : bs[Math.min(n, bs.length - 1)] || q).focus(); };
+  q.parentElement.onkeydown = e => { if (e.key === "ArrowDown") move(e, 1); else if (e.key === "ArrowUp") move(e, document.activeElement === q ? 0 : -1); else if (e.key === "Enter" && e.target === q) { e.preventDefault(); if (hits.length) pick(0); } };
+  draw(); st.textContent = L("Učitavam popis…", "Loading the list…");
+  loadVets().then(r => { reg = r; draw(); }, () => { if (st.isConnected) st.textContent = L("Popis se nije učitao (nema interneta?). Podatke možeš upisati sam.", "The list didn’t load (no internet?). You can fill in the details yourself."); });
+}
+
 export function editVet(v) {
   const d = dog(), isNew = !v.id, isMain = isNew ? !mainVet(d) : d.vetId === v.id;
   const f = (k, l, type, ph, max = 120) => `<label class="f" for="vc_${k}">${l}</label><input type="${type}" id="vc_${k}" maxlength="${max}" autocomplete="off" placeholder="${esc(ph || "")}" value="${esc(v[k] || "")}"${k === "name" ? " required" : ""}>`;
-  openSheet(isNew ? L("Novi veterinar", "New vet") : L("Uredi veterinara", "Edit vet"), `<form id="vcF">
+  openSheet(isNew ? L("Novi veterinar", "New vet") : L("Uredi veterinara", "Edit vet"), `${isNew ? finder(v.name || "") : ""}<form id="vcF">
    ${f("name", L("Ambulanta ili klinika", "Practice or clinic"), "text")}${f("people", L("Ime veterinara (može i više njih)", "Vet’s name (one or more)"), "text")}
    <div class="two"><div>${f("phone", L("Telefon", "Phone"), "tel", "", 40)}</div><div>${f("phone24", L("Hitni ili dežurni telefon", "Emergency phone"), "tel", "", 40)}</div></div>
    <div class="two"><div>${f("email", L("E-mail", "Email"), "email")}</div><div>${f("web", L("Web-stranica", "Website"), "text", "", 200)}</div></div>
@@ -84,6 +109,7 @@ export function editVet(v) {
    <label class="f" for="vc_note">${L("Bilješka (parkiranje, naručivanje, koga tražiti…)", "Note (parking, booking, who to ask for…)")}</label><textarea id="vc_note" rows="2" maxlength="1000">${esc(v.note || "")}</textarea>
    <label class="chk" style="margin-top:12px"><input type="checkbox" id="vcM" ${isMain ? "checked" : ""}><span>${L("Matični veterinar za psa", "Regular vet for")} ${no(d.name)}</span></label>
    <button class="btn" type="submit" style="margin-top:14px">${ic("check")}${L("Spremi", "Save")}</button></form>`);
+  if (isNew) bindFinder();
   $("#vcF").onsubmit = e => { e.preventDefault(); const up = {}; ["name", "people", "phone", "phone24", "email", "web", "addr", "hours", "note"].forEach(k => up[k] = $("#vc_" + k).value.trim()); if (!up.name) return;
     const cur = v.id ? get(v.id) || v : v, alias = [...new Set([...(cur.alias || []), v.id && cur.name !== up.name ? cur.name : ""].filter(Boolean))];   // raniji naziv i dalje povezuje stare zapise
     const r = save(Object.assign({c: "vetc"}, cur, up, {alias})), on = $("#vcM").checked, dg = get(d.id);
