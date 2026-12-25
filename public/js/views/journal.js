@@ -5,6 +5,7 @@ import { ic, toast, openSheet, closeSheet, attachBtn, mediaThumbs, hydrate } fro
 import { ask, aiReady } from "../ai.js";
 import { ctx, fillMsg } from "./learn.js";
 import { VK } from "./care.js";
+import { vetName } from "../vet-core.js";
 import { autoShare, sysShare } from "../share.js";
 
 export const MOODS = [[1,"Loše","#c2412a"],[2,"Slabije","#e88a3a"],[3,"Normalno","#c9b820"],[4,"Dobro","#7cba3c"],[5,"Odlično","#2f8a3a"]];
@@ -55,7 +56,7 @@ export function openDay(k) {
     .concat(it.walks.map(w => [w.start, `<button class="li" data-walk="${w.id}">${ic("walk")}<span>Šetnja ${fmtDur(w.dur||0)} · ${fmtKm(w.dist||0)}${who(w.by)}</span></button>`]))
     .concat(it.ses.map(s => [s.at, `<button class="li" data-skill="${s.sk}">${ic("train")}<span>${s.walk ? L("Šetnja", "Walk") + " · " : ""}${esc(SK[s.sk] ? SK[s.sk].name : s.sk)} ${s.ok}/${s.n}${who(s.by)}</span></button>`]))
     .concat(it.meals.map(x => [x.at, `<button class="li" data-meal="${x.id}">${ic("food")}<span>${esc((get(x.food)||{}).name || "Obrok")} · ${x.given||"?"} g · ${({all:"sve",part:"dio",none:"nije jeo",later:"kasnije"})[x.eaten]||""}${who(x.by)}</span></button>`]))
-    .concat(it.vet.map(v => [0, `<button class="li" data-vet="${v.id}">${ic("heart")}<span>${esc(v.title)} · ${esc(VK[v.kind]||"")}</span></button>`]))
+    .concat(it.vet.map(v => [0, `<button class="li" data-vet="${v.id}">${ic("heart")}<span>${esc(t(v.title))} · ${esc(t(VK[v.kind]||""))}${vetName(v) ? ` · <span translate="no">${esc(vetName(v))}</span>` : ""}${v.why ? `<br><span class="small mute" translate="no">${esc(v.why)}</span>` : ""}</span></button>`]))
     .concat(it.act.map(a => [a.at, `<div class="li">${ic("paw")}<span>${esc((window.D.enrich.find(e => e[0] === a.t)||[,"Aktivnost"])[1])}${who(a.by)}</span></div>`]))
     .concat(it.wt.map(w => [w.at, `<div class="li">${ic("scale")}<span>${num(w.kg)} kg</span></div>`]))
     .sort((a,b) => a[0] - b[0]).map(x => x[1]);
@@ -88,7 +89,7 @@ function periodText(d, from, to) {
     if (it.ses.length) p.push(`trening: ${it.ses.map(s => (SK[s.sk] ? SK[s.sk].name : s.sk) + " " + s.ok + "/" + s.n).join(", ")}`);
     if (it.meals.length) p.push(`obroci: ${it.meals.map(x => ((get(x.food)||{}).name || "?") + " " + (x.given||"?") + "g " + x.eaten).join(", ")}`);
     if (it.act.length) p.push(`obogaćivanje: ${it.act.length}×`);
-    if (it.vet.length) p.push(`zdravlje: ${it.vet.map(v => v.title).join(", ")}`);
+    if (it.vet.length) p.push(`zdravlje: ${it.vet.map(v => v.title + [v.why, v.dx].filter(Boolean).map(x => " (" + x + ")").join("")).join(", ")}`);
     if (it.wt.length) p.push(`težina ${it.wt[0].kg} kg`);
     lines.push(`${k}: ${p.join("; ") || "nema zapisa"}`); t += DAY; }
   return lines.join("\n");

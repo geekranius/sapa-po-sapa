@@ -38,7 +38,7 @@ await pg.click("#rf button[type=submit]"); ok(await n() === before, "podsjetnik 
 await pg.keyboard.press("Escape");
 
 const wide = [];
-for (const r of ["danas", "trening", "setnja", "dnevnik", "vise", "hrana", "zdravlje", "karta", "podsjetnici", "problemi", "znanje", "novosti", "napredak", "trener", "mcp", "ukucani", "postavke", "dijeljenje", "izvori", "kupnja", "kartice", "kliker", "pucnjava", "igra", "vodic", "trazi"]) {
+for (const r of ["danas", "trening", "setnja", "dnevnik", "vise", "hrana", "zdravlje", "veterinari", "karta", "podsjetnici", "problemi", "znanje", "novosti", "napredak", "trener", "mcp", "ukucani", "postavke", "dijeljenje", "izvori", "kupnja", "kartice", "kliker", "pucnjava", "igra", "vodic", "trazi"]) {
   await pg.goto(U + "#" + r); await pg.waitForTimeout(120); if (await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth)) wide.push(r); }
 ok(!wide.length, "320 px: ništa ne viri iz zaslona" + (wide.length ? ": " + wide.join(", ") : ""));
 

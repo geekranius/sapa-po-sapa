@@ -1298,5 +1298,6 @@ export default {
   "Kuća, gosti i grad": "Home, guests and town",
   "Njega i veterinar": "Care and vet",
   "Njuškanje i mozak": "Scent and brain games",
-  "Strahovi: razine i zapisi": "Fears: levels and log"
+  "Strahovi: razine i zapisi": "Fears: levels and log",
+  "Termin kod veterinara": "Vet appointment"
 };

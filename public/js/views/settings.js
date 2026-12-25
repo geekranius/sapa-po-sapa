@@ -9,6 +9,7 @@ import { PROVIDERS, aiCfg, setAi, ask } from "../ai.js";
 import { tgCfg, setTg, tgFindChats, tgSend, tgReady, sysShare } from "../share.js";
 import { progressText } from "./learn.js";
 import { kartaText } from "./care.js";
+import { vetText } from "../vet-core.js";
 import { openAvatar } from "./avatar.js";
 import { installBtn, installSlot } from "../install.js";
 
@@ -16,7 +17,7 @@ const COLORS = ["#f2603f","#2f8a3a","#24335a","#b07a45","#8e5bd6","#1f9bb6","#d4
 
 /* ---------- VIŠE ---------- */
 export function vVise() {
-  const tiles = [["vodic",L("Vodič kroz aplikaciju", "App guide"),"help"],["pracenje","Praćenje i GPS","pin"],["igra",L("Brodske Šape (igra)", "Brod Paws (game)"),"play"],["hrana","Hrana i težina","food"],["kupnja",L("Kupnja i cijene", "Shopping and prices"),"cart"],["kartice",L("Moje kartice", "My cards"),"tag"],["kliker",L("Kliker", "Clicker"),"speaker"],["pucnjava",L("Pucnjava", "Bangs and fireworks"),"alert"],["higijena",L("Higijena i njega", "Hygiene and care"),"drop"],["strahovi",L("Strahovi i fobije", "Fears and phobias"),"heart"],["zdravlje","Zdravlje i veterinar","heart"],["podsjetnici","Podsjetnici","bell"],["problemi","Rješavanje problema","help"],["znanje","Znanje","book"],["novosti","Novosti i istraživanja","news"],["napredak","Napredak i postignuća","chart"],["trener","AI trener","chat"],["mcp","AI i MCP","plug"],["ukucani","Ukućani i Google Drive","cloud"],["dijeljenje","Dijeljenje (Telegram, WhatsApp)","send"],["postavke","Postavke i AI","gear"],["izvori","Izvori i znanost","doc"]];
+  const tiles = [["vodic",L("Vodič kroz aplikaciju", "App guide"),"help"],["pracenje","Praćenje i GPS","pin"],["igra",L("Brodske Šape (igra)", "Brod Paws (game)"),"play"],["hrana","Hrana i težina","food"],["kupnja",L("Kupnja i cijene", "Shopping and prices"),"cart"],["kartice",L("Moje kartice", "My cards"),"tag"],["kliker",L("Kliker", "Clicker"),"speaker"],["pucnjava",L("Pucnjava", "Bangs and fireworks"),"alert"],["higijena",L("Higijena i njega", "Hygiene and care"),"drop"],["strahovi",L("Strahovi i fobije", "Fears and phobias"),"heart"],["zdravlje","Zdravlje i veterinar","heart"],["veterinari",L("Veterinari", "Vets"),"steth"],["podsjetnici","Podsjetnici","bell"],["problemi","Rješavanje problema","help"],["znanje","Znanje","book"],["novosti","Novosti i istraživanja","news"],["napredak","Napredak i postignuća","chart"],["trener","AI trener","chat"],["mcp","AI i MCP","plug"],["ukucani","Ukućani i Google Drive","cloud"],["dijeljenje","Dijeljenje (Telegram, WhatsApp)","send"],["postavke","Postavke i AI","gear"],["izvori","Izvori i znanost","doc"]];
   return `<section class="sec"><div class="wrap"><h1>Više</h1><div class="tiles" style="margin-top:16px">${tiles.map(t => `<a class="tile" href="#${t[0]}">${ic(t[2])}<b>${t[1]}</b></a>`).join("")}</div>
   <div class="card w" style="margin-top:18px"><div class="row wrapr"><b>Psi u kućanstvu${houseName() ? " „" + esc(houseName()) + "”" : ""}</b><button class="btn ghost sm sp" id="addDog">${ic("plus")}Dodaj psa</button></div>
   <div class="list">${dogs().map(d => `<button data-dogsel="${d.id}">${ic("paw")}<span>${esc(d.name)}<br><span class="small mute">${esc(d.breed)}</span></span>${d.id === dog().id ? ic("check","sp ok") : ""}</button>`).join("")}</div></div>
@@ -201,7 +202,7 @@ export function vDijeljenje() {
   <div class="card w" style="margin-top:14px"><h3>WhatsApp</h3><p class="small">WhatsApp ne dopušta aplikacijama da same šalju u grupu. Gumbi „Podijeli” otvaraju WhatsApp s gotovom porukom i fotografijom, a ti samo odabereš grupu.</p></div>
   </div></section>`;
 }
-export function dogText() { const d = dog(); return `🐾 ${d.name}\n${breedName(d.breed)} · ${t(d.sex === "f" ? "ženka" : "mužjak")}${d.neut ? t(", kastriran/a") : ""}\n${t("Rođen/a:")} ${d.birth ? new Date(d.birth).toLocaleDateString(LOCALE) : "-"}\n${t("Čip:")} ${d.chip || "-"}\n${t("Veterinar:")} ${d.vet || "-"}\n${t("Alergije:")} ${d.allergies || "-"}`; }
+export function dogText() { const d = dog(); return `🐾 ${d.name}\n${breedName(d.breed)} · ${t(d.sex === "f" ? "ženka" : "mužjak")}${d.neut ? t(", kastriran/a") : ""}\n${t("Rođen/a:")} ${d.birth ? new Date(d.birth).toLocaleDateString(LOCALE) : "-"}\n${t("Čip:")} ${d.chip || "-"}\n${t("Veterinar:")} ${vetText(d) || "-"}\n${t("Alergije:")} ${d.allergies || "-"}`; }
 export function bindDijeljenje() {
   document.querySelectorAll("[data-sh]").forEach(b => b.onclick = () => { const k = b.dataset.sh; sysShare(k === "prog" ? progressText() : k === "vet" ? kartaText() : dogText()).catch(() => {}); });
   $("#tgT").onchange = () => setTg({token: $("#tgT").value.trim()});

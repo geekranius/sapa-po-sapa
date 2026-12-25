@@ -67,8 +67,8 @@ try {
     await pg.click("#helpBtn"); await pg.waitForTimeout(300);
     await pg.click("#hpHere"); await step(pg);
     let s = await info(pg);
-    ok(s.hash === "#zdravlje" && /1\/3/.test(s.cnt) && s.target === "1", `[${lang}] „?” → vodič za ovu stranicu (Zdravlje)`);
-    await pg.click("#tourNext"); await step(pg); await pg.click("#tourNext"); await step(pg);
+    ok(s.hash === "#zdravlje" && /1\/4/.test(s.cnt) && s.target === "1", `[${lang}] „?” → vodič za ovu stranicu (Zdravlje)`);
+    await pg.click("#tourNext"); await step(pg); await pg.click("#tourNext"); await step(pg); await pg.click("#tourNext"); await step(pg);
     ok(/Gotovo|Done/.test(await pg.locator("#tourNext").innerText()), `[${lang}] jedno poglavlje završava gumbom „Gotovo”`);
     await pg.click("#tourNext"); await pg.waitForTimeout(200); await pg.click("#tourOk");
     await pg.goto(U + "#vise"); await pg.waitForTimeout(300);
