@@ -77,11 +77,14 @@
     <string name="gar_none">No Garmin watch found. Check the cable and the USB-C (OTG) adapter. Some phones need OTG turned on in settings.</string>
     <string name="gar_refused">Without your permission, the app can’t copy to the watch. Tap the button again and allow access.</string>
     <string name="gar_mode">The phone sees the watch but can’t open its files. On the watch, hold MENU, choose System and USB Mode, then pick MTP or mass storage instead of Garmin. Unplug the watch and plug it in again.</string>
-    <string name="gar_folder">Choose the GARMIN folder on the watch and allow access.</string>
+    <string name="gar_folder">On the next screen, check that the GARMIN folder is open and tap Use this folder.</string>
+    <string name="gar_apps">You chose APPS, but the app needs GARMIN, the folder that contains it, to see which watch this is. Tap the button again: GARMIN opens by itself, so just tap Use this folder.</string>
+    <string name="gar_wrong">You chose “%1$s”, but there’s no GARMIN folder with APPS in it there. Tap the button again and choose GARMIN on the watch.</string>
+    <string name="gar_nofolder">No folder was chosen, so nothing was copied. Tap the button again, open GARMIN on the watch and tap Use this folder.</string>
+    <string name="gar_failed">Copying didn’t work (%1$s). Unplug the watch, plug it in again and try once more.</string>
     <string name="gar_unreadable">The app can’t tell which watch this is, so it didn’t change anything. Download the watch app from the Clicker page in Paw to Paw and copy it from a computer.</string>
     <string name="gar_unsupported">%1$s isn’t supported yet. Nothing on the watch was changed.</string>
     <string name="gar_offline">Couldn’t download the watch app. Check your internet connection and try again.</string>
-    <string name="gar_failed">Copying didn’t work. Unplug the watch, plug it in again and try once more.</string>
     <string name="gar_fav">The quickest way to open it: favorites</string>
     <string name="gar_fav_steps">1. On the watch face, hold MENU (on Instinct and Fenix, that’s the UP button).\n2. Choose Activities &amp; Apps, then Paw to Paw Clicker.\n3. Choose Set as Favorite.\n\nFrom then on, press START on the watch face and the clicker is in the short list of favorites. To put it first, choose Reorder in the same menu, if your watch has it. The names may differ slightly on other watches.</string>
     <string name="clk_only">Watch only</string>

@@ -30,5 +30,14 @@ class GarminTest {
         assertEquals(R.string.gar_offline, error(Fake(xml("006-B9903-00"), "PawKliker.prg")))   // otisak ne odgovara
         assertEquals(R.string.gar_unreadable, error(Fake(null, "PawKliker.prg"))); assertEquals(R.string.gar_unreadable, error(Fake("<Device/>")))
     }
+    /* sat kao USB pohrana: korijen GARMIN, u njemu mapa GARMIN, pa APPS */
+    @Test fun findsTheFolderOrSaysWhy() {
+        val tree = mapOf("A-1:" to listOf("GARMIN", "x.txt"), "A-1:GARMIN" to listOf("Apps", "GarminDevice.xml"), "A-1:GARMIN/Apps" to listOf("DATA"), "B-2:Music" to listOf("GARMIN"))
+        val list = { id: String -> tree[id].orEmpty().map { GarminFolders.Doc(if (id.endsWith(":")) id + it else "$id/$it", it, !it.contains('.')) } }
+        val ok = "A-1:GARMIN" to "A-1:GARMIN/Apps"
+        assertEquals(ok, GarminFolders.find("A-1:", list)); assertEquals(ok, GarminFolders.find("A-1:GARMIN", list))
+        fun error(id: String) = assertThrows(CableError::class.java) { GarminFolders.find(id, list) }.let { it.text to it.arg }
+        assertEquals(R.string.gar_apps to "", error("A-1:GARMIN/Apps")); assertEquals(R.string.gar_wrong to "Music", error("B-2:Music")); assertEquals(R.string.gar_wrong to "USB", error("C-3:"))
+    }
     @Test fun badReleaseFile() { for (s in listOf("", "app=x", "app=3", "Not Found")) assertNull(GarminRelease.parse(s)) }
 }
