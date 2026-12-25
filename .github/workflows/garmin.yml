@@ -22,14 +22,16 @@ jobs:
         run: |
           r=0; for d in instinct2 instinct2s instinct3amoled45mm fenix7 venu3 fr55; do echo "== $d"; docker run --rm -v "$PWD/garmin:/app" -w /app "$IMAGE" $d || r=1; done; exit $r
       - name: Izgradnja za sve satove
-        run: docker run --rm -v "$PWD/garmin:/app" -w /app --entrypoint /bin/bash "$IMAGE" ./build.sh
+        # stalni ključ samo na main; bez tajne GARMIN_DEVELOPER_KEY gradi se privremenim ključem i bez paketa za trgovinu
+        env: { DEVELOPER_KEY: "${{ github.ref == 'refs/heads/main' && secrets.GARMIN_DEVELOPER_KEY || '' }}" }
+        run: docker run --rm -e DEVELOPER_KEY -v "$PWD/garmin:/app" -w /app --entrypoint /bin/bash "$IMAGE" -c "./build.sh && ./watches-file.sh"
       - name: Slike zaslona iz simulatora
         run: docker run --rm -v "$PWD/garmin:/app" -w /app --entrypoint /bin/bash "$IMAGE" ./shots.sh instinct2 instinct2s fenix7 venu3
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: garmin-slike, path: garmin/bin/shots, if-no-files-found: ignore }
       - uses: actions/upload-artifact@v4
-        with: { name: garmin-kliker, path: garmin/bin/*.prg }
+        with: { name: garmin-kliker, path: "garmin/bin/*.*" }
   release:
     needs: build
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
@@ -43,6 +45,6 @@ jobs:
         env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
         run: |
           gh release delete garmin-latest --yes --cleanup-tag || true
-          gh release create garmin-latest prg/*.prg --prerelease --target "$GITHUB_SHA" \
+          gh release create garmin-latest prg/* --prerelease --target "$GITHUB_SHA" \
             --title "Paw to Paw kliker za Garmin satove (najnovije)" \
             --notes "Preuzmi datoteku za svoj sat i kabelom je kopiraj u mapu GARMIN/Apps na satu. Upute: https://paw-to-paw.com/#kliker"

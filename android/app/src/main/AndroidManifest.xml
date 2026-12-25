@@ -21,6 +21,8 @@
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
     <uses-feature android:name="android.hardware.sensor.stepcounter" android:required="false" />
+    <!-- instalacija aplikacije na Garmin sat kabelom (GarminCable.kt) -->
+    <uses-feature android:name="android.hardware.usb.host" android:required="false" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
 
     <application
@@ -55,6 +57,7 @@
         <!-- kliker na zaključanom mobitelu: tipke za glasnoću i slušalice, samo dok ga korisnik drži uključenim -->
         <service android:name=".ClickerService" android:exported="false" android:foregroundServiceType="mediaPlayback|connectedDevice" />
         <receiver android:name=".ActionReceiver" android:exported="false" />
+        <receiver android:name=".UsbReceiver" android:exported="false" />
         <receiver android:name=".UpdateReceiver" android:exported="false" />
         <receiver android:name=".BootReceiver" android:exported="true">
             <intent-filter>

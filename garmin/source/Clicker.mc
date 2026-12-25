@@ -12,6 +12,7 @@ import Toybox.WatchUi;
 class Clicker {
     enum { WAIT, READY, NO_PHONE, OFF, LATE, NO_IS_OFF, BUSY }
 
+    static const APP = 3;          // verzija aplikacije na satu: povećaj uz svaku promjenu, Suputnik po njoj nudi nadogradnju
     static const URL = "http://127.0.0.1:48732/clicker";
     static const FLASH = 700;      // ms koliko dugo piše DA ili NE
     static const RETRY = 10000;    // ms između provjera dok mobitel ne odgovara; minutu nakon zadnje tipke šest puta rjeđe
@@ -95,7 +96,7 @@ class Clicker {
     private function send(kind as String) as Void {
         var now = System.getTimer();
         _seq += 1; _waiting += 1; _askedAt = now;
-        Communications.makeWebRequest(URL, { "k" => kind, "s" => _session, "n" => _seq, "t" => now }, {
+        Communications.makeWebRequest(URL, { "k" => kind, "s" => _session, "n" => _seq, "t" => now, "v" => APP }, {
             :method => Communications.HTTP_REQUEST_METHOD_GET,
             :responseType => Communications.HTTP_RESPONSE_CONTENT_TYPE_JSON,
             :context => now

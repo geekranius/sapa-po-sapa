@@ -88,7 +88,7 @@ class ClickerService : Service() {
         pool = SoundPool.Builder().setMaxStreams(3).setAudioAttributes(ATTR).build(); load()
         if (!only && !music) keys()
         /* uz tipke mobitela kliker radi i bez sata, pa zauzet port nije razlog da se ne uključi; „samo sat” bez njega nema smisla */
-        watch = try { WatchServer(handle = ::fromWatch) } catch (e: java.io.IOException) { if (only) throw e; android.util.Log.w("clicker", e); null }
+        watch = try { WatchServer(version = { if (it != Store.watchApp(this)) Store.setWatchApp(this, it) }, handle = ::fromWatch) } catch (e: java.io.IOException) { if (only) throw e; android.util.Log.w("clicker", e); null }
     }
 
     private fun show() = WalkService.nm(this).notify(N_CLICK, note())

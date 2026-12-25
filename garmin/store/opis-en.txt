@@ -1,0 +1,20 @@
+Paw to Paw Clicker
+
+A dog training clicker on your wrist. Press START for YES, the click that tells your dog a treat is coming. Press DOWN for NO, which only means “no treat this time, try again”. On touch watches, tap the top half of the screen for YES and the bottom half for NO.
+
+CHOOSE WHERE THE CLICK COMES FROM
+• Phone (default): the click plays loudly from your Android phone, even when it’s locked. This needs the free Paw to Paw Companion app for Android and Garmin Connect. The click comes shortly after you press, so try it before training.
+• Watch: the watch beeps on its own. No phone or other app needed. On some watches the beep is very quiet, and watches without a tone vibrate instead.
+
+With an iPhone, only the watch can make the sound.
+
+LEAVE IT OPEN ON YOUR WALK
+The screen shows the time, date, battery and number of waiting notifications. Hold UP to turn the clicker off or on. While it’s off, press START to choose where the click comes from. Press BACK twice to exit.
+
+ABOUT PAW TO PAW
+Paw to Paw is a free app for dog training and care, with step-by-step clicker exercises based on rewards only. It works in your browser: https://paw-to-paw.com
+Get Companion for Android and setup help: https://paw-to-paw.com/#kliker
+
+PRIVACY
+The watch app has no account, ads or tracking. It only sends clicks to your own phone.
+https://paw-to-paw.com/privacy.html

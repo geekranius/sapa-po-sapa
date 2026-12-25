@@ -90,6 +90,7 @@ for (const lang of ["hr", "en"]) {
   const q3 = await box(".clkx"); await pg.mouse.move(q3.x + 20, q3.y + 20); await pg.mouse.down(); await pg.waitForTimeout(750); await pg.mouse.up(); await pg.waitForTimeout(200);
   /* Garmin sat */
   ok(await pg.locator("#ckWatchDl").getAttribute("href") === "https://github.com/geekranius/sapa-po-sapa/releases/download/garmin-latest/PawKliker-instinct2.prg", `[${lang}] Garmin sat: poveznica za Instinct 2`);
+  ok(await pg.locator("#ckFav li").count() === 3, `[${lang}] Garmin sat: upute za favorite`);
   await pg.selectOption("#ckWatch", "fenix7"); ok((await pg.locator("#ckWatchDl").getAttribute("href")).endsWith("/PawKliker-fenix7.prg"), `[${lang}] Garmin sat: poveznica prati odabrani sat`); await pg.locator("#clkWatch").scrollIntoViewIfNeeded(); await snap("garmin");
   /* vježbe i programi */
   ok(await pg.locator("#main [data-skill]").count() === 23, `[${lang}] 22 vježbe s klikerom i prečac na vježbu za NE`);

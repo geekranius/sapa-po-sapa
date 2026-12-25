@@ -44,6 +44,7 @@ class MainActivity : Activity() {
     private var updateBox: LinearLayout? = null
     private var updateOnTop = false
     private var installAfter = false
+    private var garminBox: LinearLayout? = null
 
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
@@ -65,11 +66,12 @@ class MainActivity : Activity() {
 
     override fun onResume() { super.onResume(); draw(); updates(); if (toClicker) { toClicker = false; scroll.post { clickerTitle?.let { scroll.smoothScrollTo(0, it.top) } } } }
 
-    override fun onPause() { Updater.onChange = null; super.onPause() }
+    override fun onPause() { Updater.onChange = null; GarminCable.onChange = null; super.onPause() }
 
     /* nadogradnja: dok je zaslon vidljiv, prati stanje i otvara sustavsku potvrdu */
     private fun updates() {
         Updater.onChange = { if (updateOnTop != (Updater.available(this) != null)) draw() else drawUpdate(); askInstall() }
+        GarminCable.onChange = { drawGarmin() }; GarminCable.check(this)
         askInstall()
         if (installAfter) { installAfter = false; if (packageManager.canRequestPackageInstalls()) Updater.install(this) }
         Updater.auto(this, false)
@@ -175,6 +177,7 @@ class MainActivity : Activity() {
         root.addView(button(getString(R.string.stop_now), main = false) { WalkService.send(this, WalkService.A_STOP) })
 
         clicker()
+        garmin()
 
         /* pucnjava */
         root.addView(text(getString(R.string.bangs), 20f, true).apply { setPadding(0, dp(24), 0, dp(4)) })
@@ -262,6 +265,33 @@ class MainActivity : Activity() {
         if (Store.watchOnly(this)) return
         root.addView(text(getString(R.string.clk_keys_intro), 14f))
         val names = resources.getStringArray(R.array.clk_keys); ClickKeys.DEFAULTS.keys.forEachIndexed { i, k -> root.addView(keyButton(k, names[i])) }
+    }
+    /* Garmin sat: instalacija kabelom i najbrže otvaranje */
+    private fun garmin() {
+        root.addView(text(getString(R.string.gar), 20f, true).apply { setPadding(0, dp(24), 0, dp(4)) })
+        root.addView(text(getString(R.string.gar_intro), 14f))
+        garminBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }.also { root.addView(it) }
+        drawGarmin()
+        root.addView(text(getString(R.string.gar_fav), 16f, true))
+        root.addView(text(getString(R.string.gar_fav_steps), 14f))
+    }
+    private fun drawGarmin() {
+        val box = garminBox ?: return; box.removeAllViews()
+        val old = GarminCable.outdated(this)
+        if (old && !GarminCable.busy) box.addView(text(getString(R.string.gar_new), 16f, true))
+        if (!GarminCable.busy) box.addView(button(getString(if (old) R.string.gar_update else R.string.gar_install), main = old) { GarminCable.start(this, ::pickGarmin) })
+        if (GarminCable.text != 0) box.addView(text(getString(GarminCable.text, GarminCable.arg), 14f, true, if (GarminCable.busy || GarminCable.done) Color.parseColor("#3C7A3A") else coral))
+    }
+    /* sat kao USB pohrana: sustav pita za mapu; ako je spojen jedan takav uređaj, izbor se otvara na njemu */
+    private fun pickGarmin() {
+        val v = (getSystemService(STORAGE_SERVICE) as android.os.storage.StorageManager).storageVolumes.filter { it.isRemovable && it.state == android.os.Environment.MEDIA_MOUNTED }
+        val i = if (Build.VERSION.SDK_INT >= 29 && v.size == 1) v[0].createOpenDocumentTreeIntent() else Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
+        try { @Suppress("DEPRECATION") startActivityForResult(i, 5) } catch (e: android.content.ActivityNotFoundException) { android.util.Log.w("garmin", e) }
+    }
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(code: Int, res: Int, i: Intent?) {
+        @Suppress("DEPRECATION") super.onActivityResult(code, res, i)
+        val u = i?.data; if (code == 5 && res == RESULT_OK && u != null) GarminCable.folder(this, u)
     }
     /* koji kliker okida tipka */
     private fun keyButton(key: String, name: String): Button {
