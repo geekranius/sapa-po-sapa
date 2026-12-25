@@ -12,7 +12,7 @@ import Toybox.WatchUi;
 class Clicker {
     enum { WAIT, READY, NO_PHONE, OFF, LATE, NO_IS_OFF, BUSY }
 
-    static const APP = 3;          // verzija aplikacije na satu: povećaj uz svaku promjenu, Suputnik po njoj nudi nadogradnju
+    static const APP = 4;          // verzija aplikacije na satu: povećaj uz svaku promjenu, Suputnik po njoj nudi nadogradnju
     static const URL = "http://127.0.0.1:48732/clicker";
     static const FLASH = 700;      // ms koliko dugo piše DA ili NE
     static const RETRY = 10000;    // ms između provjera dok mobitel ne odgovara; minutu nakon zadnje tipke šest puta rjeđe
@@ -21,6 +21,7 @@ class Clicker {
     var state as Number = WAIT;
     var trip as Number = 0;        // ms od pritiska do odgovora mobitela, zadnji put
     var watchSound as Boolean = false;
+    var h12 as Boolean = false;    // 12-satni prikaz; zadan je 24-satni, bez obzira na postavku sata
     var on as Boolean = true;      // držanje UP: isključeni kliker samo pokazuje vrijeme
     private var _last as String = "";
     private var _lastAt as Number = 0;
@@ -40,6 +41,8 @@ class Clicker {
     function start() as Void {
         var saved = Application.Storage.getValue("watchSound");
         watchSound = saved instanceof Boolean && saved;
+        saved = Application.Storage.getValue("h12");
+        h12 = saved instanceof Boolean && saved;
         if (!watchSound) { send("hi"); }
         _timer = new Timer.Timer();
         touch();
@@ -64,6 +67,11 @@ class Clicker {
     }
     function stop() as Void {
         if (_timer != null) { (_timer as Timer.Timer).stop(); _timer = null; _pace = 0; }
+    }
+    function setH12(on as Boolean) as Void {
+        h12 = on;
+        Application.Storage.setValue("h12", on);
+        WatchUi.requestUpdate();
     }
     function setWatchSound(on as Boolean) as Void {
         watchSound = on;

@@ -87,7 +87,7 @@ export function openFear(id, at) {
     P.onclick = async () => { if (A.playing()) A.stop(); else await A.play(f.snd, +V.value).catch(() => toast("alert", L("Zvuk se ne može pustiti", "The sound can’t be played"))); if (!P.isConnected) A.stop(); else sync(); };
     V.oninput = () => { $("#fsOut").textContent = V.value; A.volume(+V.value); };
     document.addEventListener("visibilitychange", () => P.isConnected && sync(), {once: true});
-    /* zvuk staje čim se vodič zatvori ili zamijeni drugim */
-    const w = setInterval(() => { if (!P.isConnected || !P.offsetParent) { A.stop(); clearInterval(w); } }, 250);
+    /* zvuk staje čim se vodič zatvori; kad ga zamijeni drugi, openFear ga je već zaustavio, a novi se ne dira */
+    const w = setInterval(() => { if (P.isConnected && P.offsetParent) return; clearInterval(w); if (!$("#fsPlay")?.offsetParent) A.stop(); }, 250);
   }
 }

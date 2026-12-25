@@ -2,7 +2,7 @@ import Toybox.Lang;
 import Toybox.System;
 import Toybox.WatchUi;
 
-/* Klik je na pritisak, ne na otpuštanje tipke. Držanje UP pali i gasi kliker; dok je ugašen, START bira zvuk. Na satovima s dodirom gornja polovica zaslona je DA, donja NE. */
+/* Klik je na pritisak, ne na otpuštanje tipke. Držanje UP pali i gasi kliker; dok je ugašen, START otvara izbornik (zvuk i prikaz vremena). Na satovima s dodirom gornja polovica zaslona je DA, donja NE. */
 class ClickerDelegate extends WatchUi.BehaviorDelegate {
     private var _clicker as Clicker;
     private var _down as Number = -1;      // tipka čiji je pritisak već kliknuo
@@ -54,6 +54,7 @@ class ClickerDelegate extends WatchUi.BehaviorDelegate {
         var m = new WatchUi.Menu2({ :title => Rez.Strings.MenuTitle });
         m.addItem(new WatchUi.MenuItem(Rez.Strings.MenuPhone, null, :phone, null));
         m.addItem(new WatchUi.MenuItem(Rez.Strings.MenuWatch, null, :watch, null));
+        m.addItem(new WatchUi.ToggleMenuItem(Rez.Strings.MenuH12, null, :h12, _clicker.h12, null));
         m.setFocus(_clicker.watchSound ? 1 : 0);
         WatchUi.pushView(m, new SoundMenuDelegate(_clicker), WatchUi.SLIDE_IMMEDIATE);
     }
@@ -66,6 +67,7 @@ class SoundMenuDelegate extends WatchUi.Menu2InputDelegate {
         _clicker = clicker;
     }
     function onSelect(item as WatchUi.MenuItem) as Void {
+        if (item instanceof WatchUi.ToggleMenuItem) { _clicker.setH12(item.isEnabled()); return; }
         _clicker.setWatchSound(item.getId() == :watch);
         WatchUi.popView(WatchUi.SLIDE_IMMEDIATE);
     }

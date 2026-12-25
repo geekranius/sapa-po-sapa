@@ -12,6 +12,7 @@
     <string id="BeepOn">Watch beeps</string>
     <string id="Again">Press again\nto exit</string>
     <string id="MenuTitle">Click sound</string>
+    <string id="MenuH12">12-hour time</string>
     <string id="MenuPhone">From the phone</string>
     <string id="MenuWatch">From the watch</string>
     <string id="Notes">Notifications:</string>
