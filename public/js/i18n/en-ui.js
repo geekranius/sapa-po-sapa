@@ -1291,5 +1291,11 @@ export default {
   "Zdjele, ležaj i igračke": "Bowls, bed and toys",
   "Prva njega šteneta": "A puppy’s first care",
   "Njega starijeg i bolesnog psa": "Caring for an older or ill dog",
-  "Zdravlje, veterinar i higijena": "Health, vet and hygiene"
+  "Zdravlje, veterinar i higijena": "Health, vet and hygiene",
+  "Mir i samokontrola": "Calm and self-control",
+  "Šetnja i povodac": "Walks and lead",
+  "Dolazak na poziv": "Recall",
+  "Kuća, gosti i grad": "Home, guests and town",
+  "Njega i veterinar": "Care and vet",
+  "Njuškanje i mozak": "Scent and brain games"
 };

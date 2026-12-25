@@ -1,6 +1,5 @@
 /* Vježbe s klikerom: 22 vježbe, tri programa, cilj i članak. Kliker u aplikaciji: clicker.js i views/clicker.js.
    Koraci su vlastiti opis općepoznatih metoda (hvatanje, oblikovanje, meta), bez sile. Prostorne upute za 3D prizor: stage-plan.js. */
-D.cats.push("Kliker");
 
 D.skills.push(
 {id:"klupoznaj",name:"Upoznaj kliker (i za plašljive pse)",en:"introduce clicker noise sensitive dog",cat:"Kliker",pose:"sit",prop:"",minW:8,diff:1,req:[],
@@ -278,7 +277,7 @@ D.articles.push({id:"kliker", cat:"Temelji", title:"Kliker: kako radi i kako ga 
   "Kreni od klasičnog klika na pola glasnoće. Trgne li se pas, odaberi „Tihi kliker” ili „Coktanje”. Kad odabereš zvuk, drži se njega: pas uči baš taj zvuk.",
   "Neki psi ne vole nijedan klik. Tada je riječ „Da!” jednako dobar izbor, a za gluhe pse palac gore.",
   "## Kliker u aplikaciji",
-  "Otvori Trening → Kliker. Uključi kliker iznad aplikacije pa ga povuci kamo ti paše. Ondje je i način rada za zaključan mobitel.",
+  "Otvori Trening → Otvori kliker. Uključi kliker iznad aplikacije pa ga povuci kamo ti paše. Ondje je i način rada za zaključan mobitel.",
   "Izvori: Karen Pryor Clicker Training, VCA Animal Hospitals i PDSA; o znaku NE i visini zvuka: S. Coren, Psychology Today."]});
 
 /* riječi za pretragu (hrvatski i engleski; ne prikazuju se) i mjesto: k = kod kuće, v = vani */
