@@ -88,7 +88,7 @@ class MtpFiles(private val mtp: MtpDevice, private val usb: UsbDeviceConnection,
 
     init {
         try {
-            garmin = (mtp.storageIds ?: IntArray(0)).firstNotNullOfOrNull { s -> storage = s; dir(-1, "GARMIN") } ?: throw CableError(R.string.gar_mode)
+            garmin = (mtp.storageIds ?: IntArray(0)).toList().firstNotNullOfOrNull { s -> storage = s; dir(-1, "GARMIN") } ?: throw CableError(R.string.gar_mode)
             apps = dir(garmin, "APPS") ?: throw CableError(R.string.gar_unreadable)
         } catch (e: Exception) { close(); throw e }
     }
