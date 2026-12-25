@@ -21,6 +21,10 @@ object Updater {
 
     @Volatile var state = State.IDLE; private set
     @Volatile var percent = 0; private set
+    /* veza je zapela i čeka se novi pokušaj */
+    @Volatile var waiting = false; private set
+    /* zašto zadnja nadogradnja nije uspjela (kratko, za prijavu problema) */
+    @Volatile var error = ""; private set
     /* sustavski prozor „Želite li ažurirati?” koji čeka da aplikacija bude na zaslonu */
     @Volatile var confirm: Intent? = null
     /* zaslon koji prikazuje stanje (samo dok je vidljiv); poziva se na glavnoj niti */
@@ -39,10 +43,21 @@ object Updater {
     fun available(c: Context): UpdateInfo? = UpdateInfo.parse(Store.update(c))?.takeIf { it.newerThan(installedCode(c)) }
     fun apkUrl(c: Context) = c.getString(R.string.update_base) + "/PawToPaw.apk"
 
-    private fun open(url: String): HttpURLConnection {
+    /* izdanje je zamijenjeno manjim usred preuzimanja */
+    private class Changed : RuntimeException()
+    /* from > 0: nastavak od tog bajta */
+    private fun open(url: String, from: Long = 0): HttpURLConnection {
         val u = URL(url).openConnection() as HttpURLConnection
         u.connectTimeout = 15_000; u.readTimeout = 30_000; u.useCaches = false
-        if (u.responseCode != 200) { val code = u.responseCode; u.disconnect(); throw java.io.IOException("HTTP $code") }
+        if (from > 0) u.setRequestProperty("Range", "bytes=$from-")
+        u.setRequestProperty("Accept-Encoding", "identity")
+        val code = u.responseCode
+        if (code == 416) { u.disconnect(); throw Changed() }
+        if (code != 200 && !(from > 0 && code == 206)) { u.disconnect(); throw java.io.IOException("HTTP $code") }
+        if (from > 0 && code == 200) {   // poslužitelj ne zna nastaviti: preskoči ono što već imamo
+            var left = from; val skip = ByteArray(64 * 1024)
+            while (left > 0) { val n = u.inputStream.read(skip, 0, minOf(left, skip.size.toLong()).toInt()); if (n < 0) throw java.io.IOException("kraj"); left -= n }
+        }
         return u
     }
     private fun fetch(c: Context): UpdateInfo {
@@ -77,13 +92,21 @@ object Updater {
     fun install(c: Context) {
         if (busy) return
         if (WalkService.recording) { set(State.WALK); return }   // nadogradnja gasi aplikaciju, a s njom i snimanje
-        val app = c.applicationContext; percent = 0; set(State.DOWNLOADING)
-        Thread { try { run(app) } catch (e: Exception) { android.util.Log.w("update", e); set(State.FAILED) } }.start()
+        val app = c.applicationContext; percent = 0; waiting = false; error = ""; set(State.DOWNLOADING)
+        Thread {
+            try { if (!run(app)) { percent = 0; changed(); check(run(app)) { "SHA-256" } } }   // izdanje se promijenilo usred preuzimanja: još jednom od početka
+            catch (e: Exception) { android.util.Log.w("update", e); fail(e.message ?: e.javaClass.simpleName) }
+        }.start()
     }
 
-    private fun run(c: Context) {
-        val info = fetch(c)
-        if (available(c) == null) { set(State.LATEST); return }
+    private fun fail(why: String) { waiting = false; error = why.take(80); set(State.FAILED) }
+    private fun pause(ms: Long) { waiting = true; changed(); Thread.sleep(ms) }
+    private fun resumed() { if (waiting) { waiting = false; changed() } }
+
+    /* false = preuzeta datoteka ne odgovara opisu izdanja */
+    private fun run(c: Context): Boolean {
+        val info = retrying(wait = this::pause) { fetch(c) }; resumed()
+        if (available(c) == null) { set(State.LATEST); return true }
         val pi = c.packageManager.packageInstaller
         pi.mySessions.forEach { try { pi.abandonSession(it.sessionId) } catch (_: Exception) {} }   // ostaci prekinutih pokušaja
         val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
@@ -93,32 +116,38 @@ object Updater {
         val id = pi.createSession(params); var done = false
         try {
             pi.openSession(id).use { s ->
-                val u = open(apkUrl(c))
-                try {
-                    val ok = s.openWrite("PawToPaw.apk", 0, info.size).use { out ->
-                        u.inputStream.use { copyChecked(it, out, info) { p -> percent = p; changed() } }.also { if (it) s.fsync(out) }
+                val ok = s.openWrite("PawToPaw.apk", 0, info.size).use { out ->
+                    val copy = ApkCopy(info, out) { p -> percent = p; waiting = false; changed() }
+                    /* prekid (slab signal, zaslon, prelazak s Wi-Fija) nastavlja preuzimanje od mjesta na kojem je stalo */
+                    retrying({ copy.sum }, this::pause) {
+                        val u = open(apkUrl(c), copy.sum)
+                        try { u.inputStream.use { copy.feed(it) } } finally { u.disconnect() }
+                        if (!copy.full) throw java.io.IOException("${copy.sum}/${info.size}")
                     }
-                    check(ok) { "APK ne odgovara opisu izdanja" }
-                } finally { u.disconnect() }
-                if (WalkService.recording) { set(State.WALK); return }   // šetnja je počela tijekom preuzimanja
+                    copy.matches().also { if (it) s.fsync(out) }
+                }
+                if (!ok) return false
+                if (WalkService.recording) { set(State.WALK); return true }   // šetnja je počela tijekom preuzimanja
                 Store.setUpdating(c, true); set(State.INSTALLING)
                 /* sustav u namjeru upisuje rezultat, zato mora biti promjenjiva; cilj je izričito naš prijamnik */
                 val flags = PendingIntent.FLAG_UPDATE_CURRENT or if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0
                 s.commit(PendingIntent.getBroadcast(c, 20, Intent(c, UpdateReceiver::class.java), flags).intentSender); done = true
             }
-        } finally { if (!done) try { pi.abandonSession(id) } catch (_: Exception) {} }
+            return true
+        } catch (_: Changed) { return false } finally { if (!done) try { pi.abandonSession(id) } catch (_: Exception) {} }
     }
 
     fun result(status: Int, i: Intent, c: Context) {
         when (status) {
             PackageInstaller.STATUS_PENDING_USER_ACTION -> {
                 @Suppress("DEPRECATION") val ask = i.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)
-                confirm = ask; set(if (ask == null) State.FAILED else State.IDLE)
+                confirm = ask; if (ask == null) fail("potvrda") else set(State.IDLE)
             }
             PackageInstaller.STATUS_SUCCESS -> set(State.LATEST)
             else -> {
                 android.util.Log.w("update", "status $status " + i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE))
-                Store.setUpdating(c, false); confirm = null; set(if (status == PackageInstaller.STATUS_FAILURE_ABORTED) State.IDLE else State.FAILED)
+                Store.setUpdating(c, false); confirm = null
+                if (status == PackageInstaller.STATUS_FAILURE_ABORTED) set(State.IDLE) else fail("Android $status " + (i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE) ?: ""))
             }
         }
     }

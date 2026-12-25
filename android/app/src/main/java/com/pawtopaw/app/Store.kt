@@ -77,6 +77,9 @@ object Store {
     fun setUpdateAt(c: Context, t: Long) = sp(c).edit().putLong("updAt", t).apply()
     fun updateTold(c: Context) = sp(c).getLong("updTold", 0L)
     fun setUpdateTold(c: Context, code: Long) = sp(c).edit().putLong("updTold", code).apply()
+    /* korisnik je otišao u postavke dopustiti nadogradnju; na disku jer Android nakon dopuštenja često ugasi aplikaciju */
+    fun installAfter(c: Context) = System.currentTimeMillis() - sp(c).getLong("installAfter", 0L) in 0..10 * 60_000L
+    fun setInstallAfter(c: Context, on: Boolean) { sp(c).edit().putLong("installAfter", if (on) System.currentTimeMillis() else 0L).commit() }
     fun updating(c: Context) = sp(c).getBoolean("updating", false)
     fun setUpdating(c: Context, on: Boolean) { sp(c).edit().putBoolean("updating", on).commit() }   // odmah na disk: sustav uskoro gasi aplikaciju
 
