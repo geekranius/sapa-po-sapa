@@ -835,3 +835,30 @@ D.fears = [
  tags:"predmet vreća kip balon bor kišobran kolica smeće novo čudno object bag statue balloon christmas tree umbrella bin new strange",
  web:[["VCA: strah od mjesta","https://vcahospitals.com/know-your-pet/fear-of-places"],["AKC: desenzitizacija i protuuvjetovanje","https://www.akc.org/expert-advice/training/changing-your-dogs-behavior-with-desensitization-and-counter-conditioning/"]]}
 ];
+/* videi: postoje i smiju se ugraditi (provjereno 25. 12. 2026.); [naslov, YouTube id, kanal] */
+Object.assign(D.vid, {
+fgovor:[["Znakovi stresa i nelagode", "V0jXXm65vjI", "VetVine Hub"]],
+fplan:[["Kako radi promjena osjećaja uz nagradu", "aC1hk0WREb0", "All About Training Dogs"], ["Isti postupak na reaktivnom psu", "JSkldIulFV0", "FearLess Pet"]],
+fpetarde:[["Vježbe za vatromet", "6t6ylsS7RqM", "Blue Cross UK"], ["Privikavanje na strašne zvukove", "c7OD39gEN2k", "Modern Canine"], ["Vježba sa snimkom vatrometa", "ryNlmw8745U", "Kika's Klee Kai"]],
+fgrmlj:[["Pet stvari koje pomažu kod grmljavine", "zgEWGhrHzpI", "TeleTails Online Pet Care"]],
+fkucni:[["Mir uz usisavač i metlu", "zlZmJlllP7Y", "Kikopup"], ["Kako prevladati strah od usisavača", "ofOOMOm2dCM", "CanineConversations"], ["Igra hrabrosti s usisavačem", "h7b_8xl30Ps", "Icelandic Sheepdog Sara"]],
+fzvono:[["Privikavanje na zvono", "2SYn0K3CoOA", "Nick Jones MA"]],
+fkada:[["Kako zavoljeti kupanje", "Bap7_yR5BZE", "Sarah Certified"], ["Cijeli postupak za kupanje", "Drb3kIm9YHE", "K9 concepts"]],
+fvoda:[["Korak po korak do sretnog plivača", "8V7DPyvPUFc", "Dogs That"]],
+fnokti:[["Rukovanje šapama", "c4e6Yo56oRI", "FACT Academy"], ["Upoznavanje kliješta", "8LCx3ZQu35g", "FACT Academy"], ["Privikavanje na alat i dodir", "2r-sd-NYphw", "IndiDog Akademija"]],
+ffen:[["Privikavanje na sušilo", "ElyZQ-iMJGw", "Doghouse"], ["Četkanje kod plašljivog psa", "bYwZWR7zl_A", "Top Dog Tips"]],
+fvet:[["Posjeti veterinaru bez pregleda", "fvpWt-ahliM", "Union Lake Veterinary Hospital"], ["Povjerenje u veterinara", "IUUNwBQL2R8", "Freeport Veterinary Hospital"], ["Pas sam pristaje na pregled", "P3Y2tcz5n34", "Every Dog Behavior and Training"]],
+fham:[["Privikavanje na oprsnicu", "Tn5b8u1YS_g", "What A Great Dog!"], ["Oprsnica kao igra", "665_Cd3jYFA", "Ellies Dog Behaviour Vault"]],
+fdjeca:[["Djeca uče govor tijela psa", "fWgoXb4BC54", "Alyssa Rose"]],
+fruka:[["Provjeri želi li pas maženje", "EeLRZR-5cdE", "Pet Harmony"], ["Pas se boji dodira: jednostavan test", "JzraBtJKwe8", "The Cat and Dog House"]],
+fpsi:[["Pogledaj psa, pa se okreni vlasniku", "M5OANGG342Y", "DOGGY•U"]],
+fsam:[["Pomoć psu koji ne može ostati sam", "jeYuAuEB0PU", "Companion Animal Psychology"], ["Stručni razgovor o samoći pasa", "qGFbZ_vlluE", "School For The Dogs"]],
+fbox:[["Veterinarsko objašnjenje: navikavanje na box", "wZuCggfvuNM", "Pet Circle"]],
+fnovi:[["Deset savjeta za povjerenje udomljenog psa", "Suj3t4gYAhA", "The Cat and Dog House"]],
+fpromet:[["Privikavanje na promet", "NMlvJW6vGQs", "Nick Jones MA"]],
+fkotaci:[["Skateboard postaje dobra stvar", "DLg3wl4MjUY", "TrainWalkPoop"], ["Bicikli, trkači i romobili", "ldDak9LjtXE", "Gooddoggie"]],
+fauto:[["Strah i mučnina u autu", "ctnPAwuTzDs", "Royal Pups Training and Wellbeing"]],
+fstube:[["Silazak niz stube", "2Q-W78rVlNg", "Journey Dog Training"], ["Prvi koraci na stubama", "_I9A6L0cTto", "Play Safe Pet Stairs"]],
+fpod:[["Skliski podovi", "2pDMyi3mnPI", "Nordic Dog Trainer"]],
+fstvari:[["Samopouzdanje na raznim podlogama", "wUUY-ewQQnY", "Kikopup"], ["Privikavanje na strašne predmete", "aLL5rAVwWkg", "Kim Mayes"]]
+});

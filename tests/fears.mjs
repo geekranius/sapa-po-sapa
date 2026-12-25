@@ -44,6 +44,7 @@ async function run(lang) {
         (s ? s.s : []).forEach((x, i) => { if (![0, 1, 2].includes(x.mood)) e(`raspoloženje u koraku ${i + 1}`); if (x.close && x.close[0] === "body" && !isSpot(x.at)) e(`točka ${x.at} u koraku ${i + 1}`); }); if (plan3(g, g.a).length !== g.a.length) e("plan");
         if (g.a.some(f => !f[4])) e("opis koraka"); if (g.lv.length < 4 || !g.now.length || !g.set.length || !g.no.length || !g.vet.length || !g.web.length || !g.gear) e("nepotpun vodič"); if (g.skills.some(k => !CORE.SK[k])) e("vježba"); if (g.web.some(w => !/^https:\/\//.test(w[1]))) e("izvor");
         for (const v of D.vid[g.id] || []) if (!/^[\w-]{11}$/.test(v[1]) || !v[2]) e("video " + v[1]); }
+      if (D.fears.filter(g => (D.vid[g.id] || []).length).length < 20) out.push("premalo vodiča s videom");
       return out; });
     ok(!bad.length, "svi vodiči su potpuni" + (bad.length ? ": " + bad.join("; ") : ""));
   }
