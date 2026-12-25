@@ -50,9 +50,12 @@ class ClickerView extends WatchUi.View {
     }
 
     private function time() as String {
-        var c = System.getClockTime(), h = c.hour;
-        if (!System.getDeviceSettings().is24Hour) { h = h % 12 == 0 ? 12 : h % 12; }
-        return h.format("%d") + ":" + c.min.format("%02d");
+        var c = System.getClockTime();
+        return clock(c.hour, c.min, _clicker.h12);
+    }
+    static function clock(h as Number, min as Number, h12 as Boolean) as String {
+        if (h12) { h = h % 12 == 0 ? 12 : h % 12; }
+        return h.format("%d") + ":" + min.format("%02d");
     }
     private function date() as String {
         var d = Time.Gregorian.info(Time.now(), Time.FORMAT_MEDIUM);

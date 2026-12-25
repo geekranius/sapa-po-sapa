@@ -25,6 +25,16 @@ function buttonsAreYesAndNo(log as Test.Logger) as Boolean {
     return true;
 }
 
+(:test)
+function clockIs24HourByDefault(log as Test.Logger) as Boolean {
+    Test.assert(!new Clicker().h12);
+    Test.assertEqual(ClickerView.clock(13, 5, false), "13:05");
+    Test.assertEqual(ClickerView.clock(0, 7, false), "0:07");
+    Test.assertEqual(ClickerView.clock(13, 5, true), "1:05");
+    Test.assertEqual(ClickerView.clock(0, 7, true), "12:07");
+    return true;
+}
+
 /* površina samo za mjerenje slova; stariji satovi nemaju get(), pa bez provjere tipova */
 (:debug, :typecheck(false))
 function measureDc() as Graphics.Dc {
