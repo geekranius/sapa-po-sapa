@@ -3,9 +3,9 @@
 <link rel="stylesheet" href="/css/fonts.css"><style>body{font:17px/1.6 Nunito,'Segoe UI',Roboto,Arial,sans-serif;color:#16213a;max-width:760px;margin:0 auto;padding:24px 18px 60px}h1{font-size:32px;line-height:1.15}h2{font-size:21px;margin-top:28px}a{color:#24335a}hr{border:0;border-top:1px solid #dfe4cf;margin:32px 0}</style></head><body>
 <p><a href="/">← Šapa po šapa</a> · <a href="/privacy.html" lang="en">English</a></p>
 <h1>Pravila privatnosti</h1>
-<p>Vrijede od 24. prosinca 2026.</p>
+<p>Vrijede od 25. prosinca 2026.</p>
 <h2>Ukratko</h2>
-<p>Šapa po šapa (međunarodni naziv Paw to Paw) ne sprema tvoje podatke o psu na svoj poslužitelj. Sve što uneseš (podaci o psu, trening, šetnje, hrana, zdravlje, veterinari i posjeti s nalazima i računima, dnevnik, fotografije i videi) sprema se <b>na tvoj uređaj</b> i, ako to odabereš, <b>u tvoj vlastiti Google Drive</b>. Autor aplikacije te podatke ne prima, ne vidi i ne prodaje.</p>
+<p>Šapa po šapa (međunarodni naziv Paw to Paw) ne sprema tvoje podatke o psu na svoj poslužitelj, osim kad sam uključiš neku od mogućnosti opisanih niže. Sve što uneseš (podaci o psu, trening, šetnje, hrana, zdravlje, veterinari i posjeti s nalazima i računima, dnevnik, fotografije i videi) sprema se <b>na tvoj uređaj</b> i, ako to odabereš, <b>u tvoj vlastiti Google Drive</b>. Autor aplikacije te podatke ne prima, ne vidi i ne prodaje.</p>
 <p>Pri ulasku u aplikaciju pitamo te za dvije stvari, obje dobrovoljne: smiješ li biti u <b>popisu korisnika</b> (ime, imena pasa i, uz Google prijavu, e-adresa) i smiješ li slati <b>anonimne podatke</b> o korištenju i treningu. Odluku mijenjaš u Postavkama.</p>
 <h2>Što se gdje sprema</h2>
 <ul>
@@ -47,6 +47,12 @@
 <li><b>Slušanje u Suputniku (dodatak za Android):</b> mikrofon radi samo kad ga uključiš, uz stalno vidljivu obavijest. Zvuk se obrađuje u memoriji mobitela, ne snima se i ne šalje nikome. Pamti se samo kada je i koliko puta puklo, je li zvučalo blizu ili daleko i u kojem si području bio/la (oko 1 km). Taj zapis ide u tvoju aplikaciju, a uz Google Drive sinkronizaciju i u tvoj Drive.</li>
 <li><b>Tvoje bilješke o pucnjavi</b> (vrijeme, koliko je glasno i često, područje od oko 1 km) ostaju u tvojoj aplikaciji i ne šalju se nikome.</li>
 <li><b>Karta dojava</b> je na Šapokalipsi (sapokalipsa.com), nezavisnoj stranici. Kad je otvoriš ili dodirneš „Prikaži ovdje”, učitava se izravno s njihove stranice, koja tada vidi tvoju IP adresu kao pri svakom posjetu. Mi im ne šaljemo ništa o tebi. Za ono što radiš na njihovoj karti vrijede <a href="https://sapokalipsa.com/privatnost">njihova pravila privatnosti</a>.</li>
+</ul>
+<h2>Karta za veterinara preko QR koda (po izboru)</h2>
+<ul>
+<li>Kad na Karti za veterinara dodirneš „Pokaži veterinaru”, na poslužitelj aplikacije (Cloudflare D1) šalje se ono što si označio: podaci psa, zdravstveni zapisi te, ako ih odabereš, prilozi, dnevnik stanja i podaci vlasnika. Sadržaj se <b>šifrira na tvom uređaju</b> (AES-GCM). Ključ je samo u poveznici, iza znaka #, koji preglednik ne šalje poslužitelju, pa sadržaj ne možemo pročitati.</li>
+<li>Pristup traje <b>24 sata</b> ili dok ga ne prekineš, a šifrirani zapis se zatim briše. Uz njega se spremaju samo sažetak ključa za upravljanje te vrijeme isteka i prvog otvaranja. IP adresa služi samo za ograničenje broja zahtjeva, kao jednosmjerni sažetak.</li>
+<li>Tko ima poveznicu, može otvoriti kartu dok traje. Ono što veterinar ispiše ili spremi ostaje kod njega. Ako poveznicu pošalješ e-mailom ili porukom, vidi je i ta usluga.</li>
 </ul>
 <h2>AI preko MCP-a (po izboru)</h2>
 <ul>

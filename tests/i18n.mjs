@@ -93,6 +93,7 @@ if (!process.argv.includes("--static")) {
   await sheet("hrana: težina", "#wAdd", "hrana");
   await sheet("hrana: plan", "#planAdd", "hrana");
   await sheet("zdravlje: brzo dodaj", "[data-preset] >> nth=0", "zdravlje");
+  await sheet("karta: pokaži veterinaru", "#kVet", "karta");
   await sheet("veterinari: novi", "#vcAdd", "veterinari");
   await sheet("zdravlje: drugo", "[data-vet-new]", "zdravlje");
   await sheet("zdravlje: putovnica", "#scanPass", "zdravlje");

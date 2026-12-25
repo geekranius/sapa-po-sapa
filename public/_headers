@@ -15,6 +15,12 @@
 /partner.html
   X-Robots-Tag: noindex
 
+# privremena karta za veterinara (ključ je iza znaka # u adresi)
+/vet
+  X-Robots-Tag: noindex
+  ! Referrer-Policy
+  Referrer-Policy: no-referrer
+
 # most za igru Brodske šape: smije ga ugraditi samo igra (u skriveni okvir na istom uređaju)
 /most.html
   ! Content-Security-Policy

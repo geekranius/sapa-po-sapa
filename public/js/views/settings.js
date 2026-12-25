@@ -153,6 +153,7 @@ export function bindPostavke() {
   $("#exp").onclick = () => exportAll();
   $("#imp").onchange = async e => { try { const j = JSON.parse(await e.target.files[0].text()); const n = merge(j.recs || []); toast("check", `Uvezeno zapisa: ${n}`); } catch (err) { toast("alert","Neispravna datoteka"); } };
   $("#wipe").onclick = async () => { if (await confirmBox("Obrisati sve podatke s ovog uređaja (pse, napredak, fotografije, prijavu i postavke)? Ostali uređaji i Google Drive kućanstva ostaju netaknuti; pri ponovnom spajanju na isto kućanstvo podaci se vrate. Za brisanje psa svima koristi „Obriši psa”.", "Obriši s uređaja")) {
+    await import("./vetshare.js").then(m => m.endAllShares()).catch(() => {});   // privremene karte za veterinara
     await wipeLocal(); localStorage.clear();
     try { (await navigator.serviceWorker.getRegistrations()).forEach(r => r.unregister()); (await caches.keys()).forEach(k => caches.delete(k)); } catch (e) {}
     location.reload(); } };
@@ -180,6 +181,7 @@ function purgeSheet(d, full) {
     if (!(await confirmBox(full ? `Zadnja provjera: trajno obrisati ${d.name} i sve podatke${H ? " na svim uređajima kućanstva" : ""}?` : `Zadnja provjera: trajno obrisati odabrani napredak psa ${d.name}${H ? " na svim uređajima kućanstva" : ""}?`, "Da, obriši"))) return;
     const groups = full ? null : [...document.querySelectorAll("[data-pg]:checked")].map(c => c.dataset.pg);
     if (!groups || groups.includes("pracenje")) { try { const {api} = await import("../track-api.js"); await Promise.all(list("tracker", r => r.dog === d.id && r.srv).map(r => api.del(r.srv).catch(() => {}))); } catch (e) {} }
+    if (!groups || groups.includes("zdravlje")) import("./vetshare.js").then(m => m.endShare(d.id)).catch(() => {});
     const n = purgeDog(d.id, groups);
     closeSheet(); toast("check", full ? `${d.name} je obrisan (${n} zapisa)` : `Obrisano zapisa: ${n}`);
     if (H) SY.syncNow(); location.hash = full ? "#danas" : "#postavke"; window.APP.render(true);
