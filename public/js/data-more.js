@@ -1,6 +1,5 @@
 /* Nove vježbe (svakodnevica, njega, trikovi, njuškanje), programi i pojmovi za pretragu.
    Koraci su vlastiti opis općepoznatih metoda nagrađivanja, bez sile. Prostorne upute za 3D prizor: stage-plan.js. */
-D.cats.push("Trikovi");
 
 D.skills.push(
 {id:"slobodno",name:"Slobodno (znak za kraj vježbe)",en:"release cue free dog training",cat:"Temelji",pose:"stand",prop:"",minW:8,diff:1,req:["marker"],
@@ -25,7 +24,7 @@ D.skills.push(
  tips:["Nagradu uvijek daj u stajanju"],
  a:[["sit","treat","nose","","Poslastica kod nosa"],["stand","","nose","","Povuci ruku ravno prema sebi"],["stand","","none","Da!","Sve četiri na podu: „Da!”"],["stand","","nose","","Nagrada dok stoji"]]},
 
-{id:"uznogu",name:"Uz nogu (kratki dijelovi)",en:"teach heel position force free",cat:"Vani",pose:"walk",prop:"",minW:16,diff:3,req:["kontakt","povodac"],
+{id:"uznogu",name:"Uz nogu (kratki dijelovi)",en:"teach heel position force free",cat:"Šetnja i povodac",pose:"walk",prop:"",minW:16,diff:3,req:["kontakt","povodac"],
  why:"Za prelazak ceste, gužvu i mimoilaženje. Ovo je kratka, precizna vježba, a ne cijela šetnja: ostatak vremena pas smije njuškati.",
  gear:"Poslastice, mirno mjesto",
  levels:[
@@ -36,7 +35,7 @@ D.skills.push(
  tips:["Nagrađuj uvijek na istom mjestu, uz nogu"],
  a:[["stand","","side","","Pas je uz tvoju nogu"],["walk","","side","Uz nogu","Kreni jedan korak"],["walk","","nose","Da!","Nagrada točno uz nogu"],["stand","","none","Slobodno!","Nakon par koraka: slobodno"]]},
 
-{id:"dugipovodac",name:"Dugi povodac bez zapetljavanja",en:"long line training dog handling",cat:"Vani",pose:"walk",prop:"leash",minW:12,diff:2,req:["ime"],
+{id:"dugipovodac",name:"Dugi povodac bez zapetljavanja",en:"long line training dog handling",cat:"Dolazak na poziv",pose:"walk",prop:"leash",minW:12,diff:2,req:["ime"],
  why:"Dugi povodac daje psu slobodu, a tebi sigurnost dok opoziv još nije pouzdan. Pas može njuškati i birati put.",
  gear:"Povodac 5 do 10 m, ham s leđnom kopčom, rukavice",
  levels:[
@@ -47,7 +46,7 @@ D.skills.push(
  tips:["Dugi povodac ostaje labav na tlu kad je pas blizu"],
  a:[["stand","leash","side","","Kopča je na hamu, višak u petljama"],["sniff","leash","far","","Pas njuška, povodac je labav"],["stand","leash","far","Polako","Uspori ga prije kraja povodca"],["sit","leash","nose","Da!","Sam se javio: nagrada"]]},
 
-{id:"zvizdaljka",name:"Opoziv na zviždaljku",en:"whistle recall training dog",cat:"Vani",pose:"run",prop:"",minW:12,diff:2,req:["dolazak"],
+{id:"zvizdaljka",name:"Opoziv na zviždaljku",en:"whistle recall training dog",cat:"Dolazak na poziv",pose:"run",prop:"",minW:12,diff:2,req:["dolazak"],
  why:"Zviždaljka se čuje daleko, uvijek zvuči isto i ne odaje da si nervozan. Odlična je rezerva kad glas nije dovoljan.",
  gear:"Zviždaljka, jako dobra nagrada (sir, meso)",
  levels:[
@@ -58,7 +57,7 @@ D.skills.push(
  tips:["Uvijek isti obrazac: dva kratka zvižduka"],
  a:[["sniff","","far","","Pas njuška u daljini"],["sniff","","far","Fiju-fiju!","Dva kratka zvižduka"],["run","","far","","Pas trči prema tebi"],["sit","","nose","Da!","Gozba: 5 poslastica"]]},
 
-{id:"mimoilazak",name:"Mimoilaženje s drugim psom",en:"dog passing other dogs calmly on leash",cat:"Vani",pose:"walk",prop:"leash",minW:14,diff:3,req:["kontakt","pogledaj"],
+{id:"mimoilazak",name:"Mimoilaženje s drugim psom",en:"dog passing other dogs calmly on leash",cat:"Šetnja i povodac",pose:"walk",prop:"leash",minW:14,diff:3,req:["kontakt","pogledaj"],
  why:"Većina pasa ne treba pozdraviti svakog psa na ulici. Uz dovoljno razmaka i nagradu na vrijeme, prolazak postaje dosadan, a to i želimo.",
  gear:"Povodac 2 do 3 m, ham, jako dobre poslastice",
  levels:[
@@ -69,7 +68,7 @@ D.skills.push(
  tips:["Ako pas laje, reži ili se baca na povodac, radi na većem razmaku i potraži trenera koji radi bez sile"],
  a:[["stand","leash","side","","Drugi pas je daleko, tvoj ga pogleda"],["stand","leash","nose","Da!","Označi pogled i nagradi kod sebe"],["walk","leash","side","","Hodajte usporedno, s razmakom"],["walk","leash","nose","","Ti si između pasa, nagrada u prolazu"]]},
 
-{id:"podloge",name:"Nepoznate podloge i stepenice",en:"puppy confidence surfaces training",cat:"Vani",pose:"walk",prop:"",minW:8,diff:1,req:["marker"],
+{id:"podloge",name:"Nepoznate podloge i stepenice",en:"puppy confidence surfaces training",cat:"Šetnja i povodac",pose:"walk",prop:"",minW:8,diff:1,req:["marker"],
  why:"Rešetke, skliske pločice i stepenice mnogim su psima strašni. Kad pas sam bira hoće li stati, raste mu samopouzdanje.",
  gear:"Daske, folija s mjehurićima, otirač, poslastice",
  levels:[
@@ -80,7 +79,7 @@ D.skills.push(
  tips:["Štencima i starijim psima stepenice doziraj, zbog zglobova"],
  a:[["sniff","","none","","Pas sam istražuje podlogu"],["stand","","none","Da!","Jedna šapa na podlozi: „Da!”"],["stand","","nose","","Nagrada na podlozi"],["walk","","side","","Prijeđite zajedno"]]},
 
-{id:"kafic",name:"Mirno u kafiću",en:"settle under table cafe dog training",cat:"Život s ljudima",pose:"down",prop:"mat",minW:16,diff:2,req:["mjesto"],
+{id:"kafic",name:"Mirno u kafiću",en:"settle under table cafe dog training",cat:"Kuća, gosti i grad",pose:"down",prop:"mat",minW:16,diff:2,req:["mjesto"],
  why:"Pas koji zna mirovati ispod stola može s tobom posvuda. Ključ je umoran, njuškanjem zadovoljen pas i prostirka koju već voli.",
  gear:"Prostirka, žvakalica, voda",
  levels:[
@@ -91,7 +90,7 @@ D.skills.push(
  tips:["Leži li pas uza zid, nitko mu ne staje na rep"],
  a:[["stand","mat","none","","Prostirka uz tvoj stol"],["down","mat","none","","Pas legne na poznato mjesto"],["down","mat","floor","","Poslastica među šape"],["down","mat","none","Bravo","Miran je: tiho ga pohvali"]]},
 
-{id:"tiho",name:"Tiho (prestani lajati)",en:"teach dog quiet cue positive",cat:"Život s ljudima",pose:"stand",prop:"",minW:16,diff:2,req:["marker"],
+{id:"tiho",name:"Tiho (prestani lajati)",en:"teach dog quiet cue positive",cat:"Kuća, gosti i grad",pose:"stand",prop:"",minW:16,diff:2,req:["marker"],
  why:"Lajanje je razgovor, ne neposluh. Psu zahvališ što je javio, a zatim ga naučiš što dalje: doći k tebi i smiriti se.",
  gear:"Poslastice; snimljeno zvono na mobitelu",
  levels:[
@@ -102,7 +101,7 @@ D.skills.push(
  tips:["Lajanje iz straha ili dosade ne rješava riječ, nego uzrok: vidi problem „Pretjerano laje”"],
  a:[["stand","","none","Vau!","Pas laje, ti ostani miran"],["stand","","none","Tiho","Prva sekunda tišine: reci „Tiho”"],["sit","","none","Da!","I dalje je tiho: „Da!”"],["sit","","nose","","Nagradi tišinu"]]},
 
-{id:"zvono",name:"Zvono za izlazak",en:"teach dog ring bell to go outside",cat:"Život s ljudima",pose:"stand",prop:"door",minW:12,diff:1,req:["dodir"],
+{id:"zvono",name:"Zvono za izlazak",en:"teach dog ring bell to go outside",cat:"Kuća, gosti i grad",pose:"stand",prop:"door",minW:12,diff:1,req:["dodir"],
  why:"Umjesto grebanja po vratima ili lajanja, pas nosom pozvoni kad treba van.",
  gear:"Zvonce na vrpci",
  levels:[
@@ -113,7 +112,7 @@ D.skills.push(
  tips:["Zvoni li za zabavu, izađite samo nakratko, na povodcu i bez igre"],
  a:[["stand","","none","","Zvonce visi u visini nosa"],["stand","","none","Zvoni","Pas ga dodirne nosom"],["stand","","nose","Da!","„Da!” i nagrada"],["stand","door","none","Idemo!","Vrata se otvaraju: idemo van"]]},
 
-{id:"sredina",name:"Sredina (sigurno između nogu)",en:"teach dog middle position between legs",cat:"Život s ljudima",pose:"stand",prop:"",minW:16,diff:2,req:["dodir"],
+{id:"sredina",name:"Sredina (sigurno između nogu)",en:"teach dog middle position between legs",cat:"Kuća, gosti i grad",pose:"stand",prop:"",minW:16,diff:2,req:["dodir"],
  why:"Pas stane između tvojih nogu i gleda naprijed. Super za gužvu, lift ili kad netko prolazi: pas ima svoje sigurno mjesto.",
  gear:"Poslastice",
  levels:[
@@ -124,7 +123,7 @@ D.skills.push(
  tips:["Za jako velike i jako male pse prilagodi: bok uz nogu jednako je dobar"],
  a:[["stand","","none","","Raširi noge, pas je iza tebe"],["stand","","low","Sredina","Pas dolazi između nogu"],["stand","","nose","Da!","Glava između nogu: nagrada"],["sit","","none","","Ondje mu je sigurno i mirno"]]},
 
-{id:"brada",name:"Brada na dlan",en:"chin rest cooperative care dog",cat:"Njega",pose:"stand",prop:"hand",minW:10,diff:2,req:["dodir"],
+{id:"brada",name:"Brada na dlan",en:"chin rest cooperative care dog",cat:"Njega i veterinar",pose:"stand",prop:"hand",minW:10,diff:2,req:["dodir"],
  why:"Pas nasloni bradu na tvoj dlan i tako kaže: „Spreman sam.” Digne li glavu, staješ. To je osnova pregleda, kapanja i češljanja bez borbe.",
  gear:"Meke poslastice",
  levels:[
@@ -135,7 +134,7 @@ D.skills.push(
  tips:["Poštuj svako „ne”: povjerenje raste najbrže kad pas zna da smije stati"],
  a:[["stand","","chest","","Dlan ispod brade"],["stand","","chest","Da!","Brada se nasloni: „Da!”"],["stand","","nose","","Nagrada"],["stand","","chest","","Brada na dlanu znači: nastavi"]]},
 
-{id:"zubi",name:"Pranje zubi",en:"dog teeth brushing training cooperative",cat:"Njega",pose:"sit",prop:"",minW:12,diff:2,req:["brada"],
+{id:"zubi",name:"Pranje zubi",en:"dog teeth brushing training cooperative",cat:"Njega i veterinar",pose:"sit",prop:"",minW:12,diff:2,req:["brada"],
  why:"Zubni kamenac nastaje brzo. Nekoliko sekundi četkice na dan čini veliku razliku, ako pas uživa u postupku.",
  gear:"Pasta za pse (nikad ljudska), meka četkica",
  levels:[
@@ -146,7 +145,7 @@ D.skills.push(
  tips:["Krvare li desni ili pas jako smrdi iz usta, idi veterinaru"],
  a:[["sit","","nose","","Pasta za pse je poslastica"],["sit","","low","","Pokaži četkicu, bez žurbe"],["sit","","nose","","Dodir jednog zuba, 1 sekunda"],["sit","","nose","Da!","Odmah nagrada"]]},
 
-{id:"usi",name:"Uši i kapi za oči",en:"cooperative care ear cleaning drops dog",cat:"Njega",pose:"sit",prop:"",minW:10,diff:2,req:["brada","rukovanje"],
+{id:"usi",name:"Uši i kapi za oči",en:"cooperative care ear cleaning drops dog",cat:"Njega i veterinar",pose:"sit",prop:"",minW:10,diff:2,req:["brada","rukovanje"],
  why:"Jednom će trebati kapi ili čišćenje uha. Ako to uvježbate dok je pas zdrav, neće biti drame kad je bolestan.",
  gear:"Prazna bočica, vata, poslastice",
  levels:[
@@ -157,7 +156,7 @@ D.skills.push(
  tips:["Crveno uho, miris ili često tresenje glavom: prvo veterinar"],
  a:[["sit","","chest","","Dodirni uho 1 sekundu"],["sit","","nose","Da!","Odmah poslastica"],["sit","","low","","Pokaži bočicu i nagradi"],["sit","","chest","","Bočica bliže, pas ostaje miran"]]},
 
-{id:"kupanje",name:"Kupanje bez drame",en:"dog bath training positive",cat:"Njega",pose:"stand",prop:"",minW:10,diff:2,req:["podloge"],
+{id:"kupanje",name:"Kupanje bez drame",en:"dog bath training positive",cat:"Njega i veterinar",pose:"stand",prop:"",minW:10,diff:2,req:["podloge"],
  why:"Kada je skliska, bučna i mokra. Rastavi kupanje na male dijelove i svaki dio neka bude ugodan.",
  gear:"Protuklizna podloga, šampon za pse, ručnik, poslastice",
  levels:[
@@ -256,7 +255,7 @@ D.skills.push(
  tips:["Na tvrdom i skliskom podu ne skači ni malo"],
  a:[["stand","","none","","Obruč stoji na tlu"],["stand","","side","Kroz!","Pokaži put kroz obruč"],["stand","","none","Da!","Prođe: „Da!”"],["stand","","nose","","Nagrada na drugoj strani"]]},
 
-{id:"kutije",name:"Potraga po kutijama",en:"nosework boxes for beginners",cat:"Mozak i zabava",pose:"sniff",prop:"",minW:10,diff:1,req:["nadi"],
+{id:"kutije",name:"Potraga po kutijama",en:"nosework boxes for beginners",cat:"Njuškanje i mozak",pose:"sniff",prop:"",minW:10,diff:1,req:["nadi"],
  why:"Njuškanje umara više od trčanja. Pas nosom otkriva u kojoj je kutiji nagrada, a ti samo gledaš.",
  gear:"4 do 6 kartonskih kutija, mirisna hrana",
  levels:[
@@ -267,7 +266,7 @@ D.skills.push(
  tips:["10 minuta potrage za kišnog dana zamijeni dio šetnje"],
  a:[["sit","","none","","Hrana je u jednoj kutiji"],["sniff","","none","Nađi!","Pas njuška kutiju po kutiju"],["sniff","","none","Da!","Našao je: „Da!”"],["stand","","floor","","Dodaj nagradu na mjesto nalaza"]]},
 
-{id:"pospremi",name:"Pospremi igračke",en:"teach dog put toys away",cat:"Mozak i zabava",pose:"stand",prop:"ball",minW:20,diff:3,req:["daj","podigni"],
+{id:"pospremi",name:"Pospremi igračke",en:"teach dog put toys away",cat:"Njuškanje i mozak",pose:"stand",prop:"ball",minW:20,diff:3,req:["daj","podigni"],
  why:"Lanac poznatih koraka: podigni, nosi, daj iznad košare. Pas pomaže, a susjedi se dive.",
  gear:"Košara, 2 do 3 mekane igračke",
  levels:[
@@ -366,3 +365,21 @@ D.skillTags = {marker:"kliker klik clicker da početak start temelj",
  pospremi:"tidy clean up igračke chores"};
 /* gdje se vježba: k = kod kuće, v = vani */
 D.skillPlace = {k:"marker ime kontakt sjedi lezi dodir mjesto impuls ostani cekaj ostavi pusti ham popusti gosti rukovanje nokti brnjica sam nadi sapa natezanje kavez igracka oblikovanje uzmi drzi daj podigni nosi donesiformalno hvataj prekidac slobodno stoj podloge tiho zvono sredina brada zubi usi kupanje natrag vrti naklon nabok platforma cunj slalom obruc kutije pospremi donesi pozdrav kafic zvizdaljka uznogu tragdonesi",v:"ime kontakt sjedi dodir ostani ostavi dolazak povodac okret popusti dvakraja pogledaj pozdrav auto nadi donesi wc usmjereno tragdonesi hvataj frizbi slobodno uznogu dugipovodac zvizdaljka mimoilazak podloge kafic sredina cunj obruc slalom brnjica nosi prekidac natezanje"};
+
+/* vježba u još nekim skupinama osim svoje (s.cat); vježbe s klikerom tako se vide i uz temu kojoj služe */
+D.skillAlso = {
+ "Kliker":"marker oblikovanje",
+ "Temelji":"klupoznaj kltajming kluhvati klkraj",
+ "Mir i samokontrola":"klmir klkosara klne prekidac kafic tiho sam stoj",
+ "Šetnja i povodac":"klkoraci klgolub okret dugipovodac cekaj kontakt sredina",
+ "Dolazak na poziv":"ime kontakt klgluh",
+ "Kuća, gosti i grad":"mjesto cekaj wc kavez klkosara klotirac klzvuk kldva podloge mimoilazak",
+ "Njega i veterinar":"klstetoskop kltableta klvaga klotirac stoj ham",
+ "Donošenje i igra":"pusti kligracke",
+ "Trikovi":"klmeta klstap klvrata klglava klstraznje klotirac sredina hvataj pospremi",
+ "Njuškanje i mozak":"tragdonesi oblikovanje kligracke klkosara klstap"};
+/* filtri: vježbe s puno kretanja (sve ostale su mirne) i što treba osim nagrade: t = samo poslastice, p = povodac ili ham, i = igračka ili predmet */
+D.skillActive = "dolazak povodac okret dvakraja donesi natezanje igracka usmjereno tragdonesi hvataj frizbi prekidac uznogu zvizdaljka mimoilazak vrti slalom cunj obruc platforma klkoraci klstap klstraznje";
+D.skillGear = {t:"marker ime kontakt sjedi lezi dodir ostani ostavi slobodno stoj sapa sredina vrti naklon slalom brada rukovanje pogledaj pozdrav kluhvati klgluh klkraj nadi",
+ p:"dolazak povodac okret ham popusti dvakraja cekaj dugipovodac mimoilazak klkoraci klgolub",
+ i:"pusti donesi natezanje igracka uzmi drzi daj podigni nosi donesiformalno usmjereno tragdonesi hvataj frizbi prekidac pospremi kligracke kltajming"};

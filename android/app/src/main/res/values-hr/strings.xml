@@ -112,6 +112,8 @@
     <string name="upd_tap">Dodirni da otvoriš aplikaciju i nadogradiš je.</string>
     <string name="upd_install">Nadogradi sada (%1$d MB)</string>
     <string name="upd_loading">Preuzimam… %1$d %%</string>
+    <string name="upd_waiting">Veza je prekinuta na %1$d %%. Pokušavam ponovno…</string>
+    <string name="upd_error">Pojedinosti: %1$s</string>
     <string name="upd_installing">Instaliram… Aplikacija će se zatvoriti. Otvori je ponovno za koji trenutak.</string>
     <string name="upd_walk">Upravo se snima šetnja. Prvo je završi, pa nadogradi.</string>
     <string name="upd_failed">Nadogradnja nije uspjela. Provjeri internet i slobodan prostor pa pokušaj ponovno.</string>

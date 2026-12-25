@@ -1,6 +1,6 @@
 """Stvarna nadogradnja iz aplikacije na emulatoru (samo CI): python3 android/update-test.py <mapa>
 Mapa sadrži stari.apk te PawToPaw.apk i version.properties nove verzije. Lokalni poslužitelj glumi izdanje na GitHubu."""
-import functools, http.server, os, re, subprocess, sys, threading, time
+import http.server, os, re, subprocess, sys, threading, time
 import xml.etree.ElementTree as ET
 
 DIR, PKG = sys.argv[1], "com.pawtopaw.app"
@@ -31,14 +31,29 @@ def tap(n):
     sh("input", "tap", str((x1 + x2) // 2), str((y1 + y2) // 2))
 def start(): sh("am", "start", "-W", "-n", PKG + "/.MainActivity")
 
-srv = http.server.ThreadingHTTPServer(("0.0.0.0", 8099), functools.partial(http.server.SimpleHTTPRequestHandler, directory=DIR))
+class Release(http.server.BaseHTTPRequestHandler):
+    """Izdanje na GitHubu, s nastavkom preuzimanja (Range). Kvarovi: down = toliko odgovora 503, cut = toliko prekida usred APK-a."""
+    down = cut = 0
+    def do_GET(self):
+        name = os.path.basename(self.path)
+        if name not in ("version.properties", "PawToPaw.apk"): return self.send_error(404)
+        if Release.down: Release.down -= 1; return self.send_error(503)
+        data = open(os.path.join(DIR, name), "rb").read(); rng = self.headers.get("Range")
+        start = int(re.match(r"bytes=(\d+)-", rng)[1]) if rng else 0
+        self.send_response(206 if rng else 200); self.send_header("Content-Length", str(len(data) - start))
+        if rng: self.send_header("Content-Range", f"bytes {start}-{len(data) - 1}/{len(data)}")
+        self.end_headers(); body = data[start:]
+        if name.endswith(".apk") and Release.cut: Release.cut -= 1; body = body[:len(body) // 3]; self.close_connection = True
+        self.wfile.write(body)
+    def log_message(self, f, *a): print("  poslužitelj:", f % a, self.headers.get("Range") or "", flush=True)
+
+srv = http.server.ThreadingHTTPServer(("0.0.0.0", 8099), Release)
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 
 try:
     adb("install", "-r", os.path.join(DIR, "stari.apk"))
     old = version(); assert old < NEW, (old, NEW)
     sdk = int(sh("getprop", "ro.build.version.sdk"))
-    sh("appops", "set", PKG, "REQUEST_INSTALL_PACKAGES", "allow")
 
     # mreža emulatora proradi tek koju sekundu nakon pokretanja
     for _ in range(60):
@@ -49,16 +64,23 @@ try:
     # 1. datoteka koja ne odgovara opisu ne smije se instalirati
     open(props, "w").write(re.sub(r"sha256=\w+", "sha256=" + "0" * 64, good))
     start(); find(r"^New version: "); tap(find(r"^Update now"))
+    # prvi put treba dopuštenje; nakon povratka iz postavki nadogradnja mora krenuti sama, i kad Android usput ugasi aplikaciju
+    tap(find(r"(?i)^open settings$")); sw = find(r"^Allow from this source"); pid = sh("pidof", PKG, ok=False).strip()
+    tap(sw); time.sleep(2)
+    print("OK: dopušteno; Android je pritom aplikaciju", "ostavio" if sh("pidof", PKG, ok=False).strip() == pid else "ugasio")
+    sh("input", "keyevent", "BACK")
     find(r"^The update didn’t work"); assert version() == old
     print("OK: neispravan APK je odbijen")
 
-    # 2. ispravna nadogradnja
+    # 2. ispravna nadogradnja na jedan dodir, iako poslužitelj prvo ne odgovara, a veza dvaput pukne usred preuzimanja
+    Release.down, Release.cut = 2, 2
     open(props, "w").write(good)
     tap(find(r"^Update now"))
     if sdk < 31: tap(find(r"(?i)^(install|update)$"))   # stariji Android uvijek traži potvrdu
     end = time.time() + 90
     while version() != NEW and time.time() < end: time.sleep(2)
     if version() != NEW: find(r"^\0$", 1)   # ispiši što je na zaslonu
+    assert Release.down == Release.cut == 0
     print(f"OK: nadograđeno {old} -> {NEW} (Android API {sdk})")
 
     # 3. nova verzija radi i zna da je najnovija
