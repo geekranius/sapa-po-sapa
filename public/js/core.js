@@ -22,7 +22,8 @@ export const plural = (n, a, b, c) => { if (isEn) return plEn(n, a, b, c); const
 export const D = window.D;
 export const SK = Object.fromEntries(D.skills.map(s => [s.id, s]));
 export const CG = Object.fromEntries((D.care || []).map(g => [g.id, g]));   // vodiči za higijenu
-export const animOf = id => SK[id] || CG[id];                              // vježba ili vodič: isti prikaz koraka
+export const FG = Object.fromEntries((D.fears || []).map(g => [g.id, g]));  // vodiči za strahove
+export const animOf = id => SK[id] || CG[id] || FG[id];                              // vježba ili vodič: isti prikaz koraka
 export const PR = Object.fromEntries(D.problems.map(p => [p.id, p]));
 export const AR = Object.fromEntries(D.articles.map(a => [a.id, a]));
 export const bus = new EventTarget();
@@ -90,6 +91,7 @@ export const PURGE_KINDS = {
   pucnjava: {l: "Pucnjava koju si čuo", c: ["bang"]},
   dnevnik: {l: "Dnevnik raspoloženja", c: ["mood"]},
   hrana: {l: "Obroci, težina i ocjene hrane", c: ["meal", "weight", "foodrev", "foodrx", "foodsw"]},
+  strahovi: {l: "Strahovi: razine i zapisi", c: ["fear"]},
   zdravlje: {l: "Zdravlje, veterinar i higijena", c: ["vet", "hyg", "hygset"]},
   podsjetnici: {l: "Podsjetnici", c: ["rem"]},
   mediji: {l: "Fotografije i videi", c: ["media"]},

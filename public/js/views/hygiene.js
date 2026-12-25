@@ -99,6 +99,7 @@ export function openCare(id) {
   ${g.vet.length ? `<div class="alert" style="margin-top:14px">${ic("heart")}<div><b>${L("Javi se veterinaru ako", "Contact your vet if")}</b>${ul(g.vet)}</div></div>` : ""}
   ${g.tips.length ? `<div class="card" style="margin-top:14px"><h3>${L("Savjeti", "Tips")}</h3>${ul(g.tips)}</div>` : ""}
   ${g.skills.length ? `<h3 style="margin-top:20px">${L("Vježbe koje pomažu", "Training that helps")}</h3><div class="list">${g.skills.filter(k => SK[k]).map(k => `<button data-skill="${k}">${ic("train")}<span>${esc(SK[k].name)}</span>${ic("next", "sp")}</button>`).join("")}</div>` : ""}
+  ${(fs => fs.length ? `<h3 style="margin-top:20px">${L("Ako se pas toga boji", "If your dog is scared of it")}</h3><div class="list">${fs.map(f => `<button data-fear="${f.id}">${ic("heart")}<span>${esc(f.name)}</span>${ic("next", "sp")}</button>`).join("")}</div>` : "")(D.fears.filter(f => f.care === id))}
   <h3 style="margin-top:24px">${L("Videi", "Videos")}</h3>${(D.vid[id] || []).length ? `<div class="vids" style="margin-top:8px">${vidCards(D.vid[id])}</div>` : ""}
   <div class="row wrapr" style="margin-top:10px"><a class="btn ghost sm" href="${ytSearch(g.en + " veterinarian how to")}" target="_blank" rel="noopener">${ic("search")}${L("Još videa na YouTubeu", "More videos on YouTube")}</a></div>
   <h3 style="margin-top:20px">${L("Izvori", "Sources")}</h3><div class="list">${g.web.map(w => `<a href="${esc(w[1])}" target="_blank" rel="noopener">${ic("ext")}<span>${esc(w[0])}</span></a>`).join("")}</div>

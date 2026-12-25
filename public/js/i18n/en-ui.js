@@ -1297,5 +1297,6 @@ export default {
   "Dolazak na poziv": "Recall",
   "Kuća, gosti i grad": "Home, guests and town",
   "Njega i veterinar": "Care and vet",
-  "Njuškanje i mozak": "Scent and brain games"
+  "Njuškanje i mozak": "Scent and brain games",
+  "Strahovi: razine i zapisi": "Fears: levels and log"
 };

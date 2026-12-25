@@ -26,7 +26,7 @@ export function vPucnjava() {
     <h2 style="margin:22px 0 10px">${L("Što si čuo", "What you heard")}</h2>
     ${H.length ? `<div class="list" id="bgList">${H.map(r => `<button data-bang="${esc(r.id)}">${ic(r.src === "mic" ? "speaker" : "user")}<span>${dHR(r.end)} ${hm(r.start)}${r.end - r.start > 60e3 ? "–" + hm(r.end) : ""}<br><span class="small mute">${[r.src === "mic" ? times(r.n) : "", r.src === "mic" ? loudTxt(r.near ? "near" : "far") : loudTxt(r.loud)].filter(Boolean).join(" · ") || L("zabilježeno", "noted")}</span></span>${ic("next", "sp")}</button>`).join("")}</div>`
       : `<p class="mute">${L("Još ništa. Kad čuješ pucanje, dodirni „Čujem pucanje”.", "Nothing yet. When you hear bangs, tap “I hear bangs”.")}</p>`}
-    <div class="card" style="margin-top:18px"><b>${L("Ako se pas boji", "If your dog is scared")}</b><p class="small">${L("Ostani miran, skrati izlazak i drži psa na povodcu dok puca. Kod kuće mu daj mirno mjesto i sve što voli.", "Stay calm, keep the outing short and keep your dog on the lead while there are bangs. At home, give them a quiet spot and everything they enjoy.")}</p><button class="btn ghost sm" data-prob="strah">${ic("help")}${L("Plan za strah od zvukova", "Plan for fear of sounds")}</button></div>
+    <div class="card" style="margin-top:18px"><b>${L("Ako se pas boji", "If your dog is scared")}</b><p class="small">${L("Ostani miran, skrati izlazak i drži psa na povodcu dok puca. Kod kuće mu daj mirno mjesto i sve što voli.", "Stay calm, keep the outing short and keep your dog on the lead while there are bangs. At home, give them a quiet spot and everything they enjoy.")}</p><button class="btn ghost sm" data-fear="fpetarde">${ic("help")}${L("Plan za strah od zvukova", "Plan for fear of sounds")}</button></div>
   </div></section>`;
 }
 export function bindPucnjava() {
@@ -57,5 +57,5 @@ function noteSheet(id) {
 /* kartica na Danas (samo u sezoni petardi: 1. 12. do 7. 1.) */
 export function bangCardToday() {
   const n = new Date(), season = n.getMonth() === 11 || n.getMonth() === 0 && n.getDate() <= 7; if (!season) return "";
-  return `<a class="card w" id="bangCard" href="#pucnjava" style="display:block;margin-top:14px;color:inherit;text-decoration:none"><b>${ic("speaker")} ${L("Pucnjava", "Bangs and fireworks")}</b><p class="small mute">${L("Otvori kartu dojava i zabilježi kad čuješ petarde.", "Open the map of reports and note when you hear firecrackers.")}</p></a>`;
+  return `<a class="card w" id="bangCard" href="#pucnjava" style="display:block;margin-top:14px;color:inherit;text-decoration:none"><b>${ic("speaker")} ${L("Pucnjava", "Bangs and fireworks")}</b><p class="small mute">${L("Otvori kartu dojava i zabilježi kad čuješ petarde.", "Open the map of reports and note when you hear firecrackers.")}</p></a><button class="btn ghost" id="bangFear" data-fear="fpetarde" style="margin-top:10px">${ic("heart")}${L("Pas se boji petardi? Pripremi se", "Scared of fireworks? Get ready")}</button>`;
 }

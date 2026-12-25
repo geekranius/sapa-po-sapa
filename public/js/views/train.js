@@ -393,6 +393,7 @@ export function openProblem(id, answers) {
   <div class="card"><h3>Plan treninga</h3><ol class="steps">${p.steps.map(t => `<li>${esc(t)}</li>`).join("")}</ol></div></div>
   <h3 style="margin-top:20px">Vještine koje rješavaju problem</h3><div class="grid3" style="margin-top:10px">${p.plan.map(sid => { const s = SK[sid], x = st(sid);
     return `<button class="task" data-skill="${sid}">${dogPic({pose:s.pose, prop:s.prop, skill:sid})}<span><b>${esc(s.name)}</b><span class="small mute">${x.done?"Svladano":"Razina "+(x.lvl+1)+"/"+s.levels.length}</span></span>${ic("next")}</button>`; }).join("")}</div>
+  ${(fs => fs.length ? `<h3 style="margin-top:20px">${tl("Vodiči za strahove", "Fear guides")}</h3><div class="list">${fs.map(f => `<button data-fear="${f.id}">${ic("heart")}<span>${esc(f.name)}</span>${ic("next","sp")}</button>`).join("")}</div>` : "")(D.fears.filter(f => f.prob === id || id === "strah" && (f.snd || f.id === "fsada") || id === "reakt" && /^f(psi|ljudi|kotaci)$/.test(f.id)))}
   <div class="card w" style="margin-top:18px"><h3>Crvene zastavice</h3><ul>${p.red.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>
   ${mediaSec(p.name, D.pvid[id], D.pen[id] || p.name, id === "sep" ? [7,0] : [0])}
   ${p.art.length?`<h3 style="margin-top:18px">Pročitaj</h3><div class="list">${p.art.filter(x => AR[x]).map(x => `<button data-art="${x}">${ic("book")}<span>${esc(AR[x].title)}</span>${ic("next","sp")}</button>`).join("")}</div>`:""}
