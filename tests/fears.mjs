@@ -60,6 +60,8 @@ async function run(lang) {
   await pg.click('[data-flv="3"]'); await pg.waitForTimeout(80); ok(await pg.locator('#fLv [aria-current="step"]').getAttribute("data-flv") === "3", `[${lang}] razina se može odabrati`);
   ok(await pg.inputValue("#fsVol") === String(START), `[${lang}] zvuk kreće jedva čujno`); const playing = () => pg.evaluate(async () => (await import("/js/fear-sounds.js")).playing());
   await pg.click("#fsPlay"); await pg.waitForFunction(() => document.querySelector("#fsPlay").getAttribute("aria-pressed") === "true"); ok(await playing(), `[${lang}] zvuk svira`);
+  /* čuvar zatvorenog vodiča ne smije ugasiti zvuk pokrenut odmah nakon promjene razine */
+  await pg.evaluate(() => { document.querySelector('[data-flv="3"]').click(); document.querySelector("#fsPlay").click(); }); await pg.waitForTimeout(600); ok(await playing(), `[${lang}] zvuk svira i nakon promjene razine`);
   await pg.evaluate(() => history.back()); await pg.waitForTimeout(700); ok(!await playing(), `[${lang}] zvuk staje kad se vodič zatvori`);
   await pg.evaluate(() => { location.hash = "#danas"; }); await pg.waitForTimeout(200); await pg.evaluate(() => { location.hash = "#strahovi"; }); await pg.waitForSelector("#fPlan .frow"); ok((await pg.locator("#fPlan").innerText()).includes(T("Razina 4", "Level 4")), `[${lang}] plan pokazuje dokle su stigli`);
   await pg.click("#searchBtn"); await pg.fill("#gq", T("boji se grmljavine", "afraid of thunder")); ok(await pg.locator("#gRes", { hasText: T("Grmljavina", "Thunder") }).waitFor().then(() => true, () => false), `[${lang}] opća pretraga nalazi strah od grmljavine`);
