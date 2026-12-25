@@ -58,7 +58,8 @@ try:
     wait("kliker se sam vratio", lambda: ask("yes") == "ok"); assert not session()
     # Garmin sat kabelom: bez spojenog sata samo jasna poruka
     sh("input keyevent WAKEUP"); sh("wm dismiss-keyguard"); sh(f"am start -W -a android.intent.action.VIEW -d pawtopaw://clicker -n {PKG}/.MainActivity"); time.sleep(3)   # otvara se na klikeru, blizu gumba
-    tap(r"^Install on the watch by cable$"); tap(r"^No Garmin watch found")
+    tap(r"^(Install|Update) on the watch by cable$")   # „Update” kad aplikacija stigne pročitati izdanje: testni klikovi ne šalju verziju, kao prva aplikacija na satu
+    tap(r"^No Garmin watch found")
     err = sh(f"logcat -d AndroidRuntime:E clicker:W *:S"); assert PKG not in err and "clicker" not in err, err
     print(f"OK: samo sat (Android API {sdk})")
 except BaseException:
