@@ -202,7 +202,7 @@ export function vTrener() {
 }
 const msgNode = m => { const el = document.createElement("div"); el.className = "msg" + (m.role === "user" ? " me" : ""); fillMsg(el, m.content); if (m.role === "assistant") actBtn(el, m.content); return el; };
 /* prijedlozi upisa iz odgovora AI trenera */
-function actBtn(el, text) {
+export function actBtn(el, text) {
   if (!/```sapa|"actions"\s*:/.test(text || "")) return;
   import("../actions.js").then(({ parseActions }) => { const p = parseActions(text); if (!p.actions.length) return;
     const b = document.createElement("button"); b.className = "btn sm"; b.style.marginTop = "8px"; b.innerHTML = ic("check") + esc(tl(`Pregledaj prijedloge (${p.actions.length})`, `Review suggestions (${p.actions.length})`));
