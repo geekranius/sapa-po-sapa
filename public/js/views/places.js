@@ -51,7 +51,7 @@ export function vMjesta() {
   <div class="row wrapr plq"><input type="search" id="plQ" value="${esc(F.q)}" placeholder="${L("Grad ili naziv", "Town or name")}" aria-label="${L("Traži grad ili naziv mjesta", "Search by town or place name")}" autocomplete="off"><button class="btn ghost" id="plMe">${ic("pin")}${L("Blizu mene", "Near me")}</button></div>
   <div class="chips catrow" style="margin-top:12px" id="plT">${chip("data-plt", "", !F.type, L("Sve", "All"))}${TYPES.map(k => chip("data-plt", k, F.type === k, T[k][0])).join("")}${chip("data-plf", "1", F.fenced, L("Samo ograđeno", "Fenced only"))}</div>
   <p class="small" style="margin:14px 0 6px"><b>${L("Gužva (ljudi i psi)", "Crowding (people and dogs)")}</b> <span class="mute">${L("možeš odabrati više razina", "you can choose several levels")}</span></p>
-  <div class="chips" id="plL">${[1, 2, 3, 4, 5, 0].map(l => chip("data-pll", l, F.lv.has(l), l ? bars(l, true) : LV()[0])).join("")}</div>
+  <div class="chips catrow" id="plL">${[1, 2, 3, 4, 5, 0].map(l => chip("data-pll", l, F.lv.has(l), l ? bars(l, true) : LV()[0])).join("")}</div>
   <div id="plMap" class="trkmap plmap" role="region" aria-label="${L("Karta mjesta za pse", "Map of dog places")}"></div>
   <div id="plOut" aria-live="polite"><p class="mute">${L("Učitavam…", "Loading…")}</p></div>
   <p class="small mute" id="plSrc" style="margin-top:18px"></p><button class="btn ghost sm" id="plForget">${ic("trash")}${L("Obriši moje ocjene i slike s poslužitelja", "Delete my ratings and photos from the server")}</button></div></section>`;
