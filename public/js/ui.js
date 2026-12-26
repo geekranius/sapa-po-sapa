@@ -2,6 +2,7 @@
 import { $, esc, uid, save, get, blobs, dog, grp, bus, S, dHR } from "./core.js";
 import { L } from "./i18n.js";
 import { thumbSVG } from "./scene.js";
+import { favSheet } from "./favs.js";
 export const ic = (n, c) => window.ic(n, c);
 
 export function toast(icon, txt, ms) {
@@ -64,7 +65,7 @@ export function openSheet(title, html, opts = {}) {
   window.stopAnims && window.stopAnims();
   const sh = $("#sheet"), wasOpen = sh.classList.contains("open");
   if (!wasOpen) saveFocus();
-  $("#sheetTitle").textContent = title; $("#sheetBody").innerHTML = html; $("#sheetBack").innerHTML = ic("back");
+  $("#sheetTitle").textContent = title; favSheet(opts.fav); $("#sheetBody").innerHTML = html; $("#sheetBack").innerHTML = ic("back");
   if (!wasOpen) { sh.classList.add("open"); document.body.style.overflow = "hidden"; history.pushState({sheet:1}, ""); }
   if (!opts.keep) sh.scrollTop = 0;
   onClose = opts.onClose || null;

@@ -63,7 +63,7 @@ export function openArt(id) {
   openSheet(a.title, `<span class="tag">${esc(a.cat)}</span><div class="art" style="max-width:68ch;margin-top:10px">${html}</div>
    ${sks.length ? `<h3 style="margin-top:18px">${tl("Treninzi", "Training")}</h3><div class="list">${sks.map(k => `<button data-skill="${k}">${ic("train")}<span>${esc(SK[k].name)}</span>${ic("next", "sp")}</button>`).join("")}</div>` : ""}
    ${a.vid && a.vid.length ? `<h3 style="margin-top:18px">${tl("Videi", "Videos")}</h3><div class="vids" style="margin-top:8px">${a.vid.map(v => `<button class="vid" data-yt="${esc(v[1])}" data-title="${esc(v[0])}"><i>${ic("yt")}</i><span><b>${esc(v[0])}</b><span>${v[2] ? esc(v[2]) + " · " : ""}YouTube · ${tl("na engleskom", "in English")}</span></span></button>`).join("")}</div>` : ""}
-   ${refs.length ? `<h3 style="margin-top:18px">Izvori</h3><div class="list">${refs.map(r => `<a href="${r[2]}" target="_blank" rel="noopener">${ic("doc")}<span>${esc(r[0])}<br><span class="small mute">${esc(r[1])}</span></span></a>`).join("")}</div>` : ""}`);
+   ${refs.length ? `<h3 style="margin-top:18px">Izvori</h3><div class="list">${refs.map(r => `<a href="${r[2]}" target="_blank" rel="noopener">${ic("doc")}<span>${esc(r[0])}<br><span class="small mute">${esc(r[1])}</span></span></a>`).join("")}</div>` : ""}`, {fav: "art:" + id});
   initHarnessViz($("#sheetBody"));
   if (!list("read", r => r.person === S.me && r.art === id).length) save({c:"read", person: S.me, art: id, at: Date.now()});
 }

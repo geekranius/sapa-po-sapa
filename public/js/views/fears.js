@@ -6,6 +6,7 @@ import { L, isEn } from "../i18n.js";
 import { ic, toast, openSheet, dogPic } from "../ui.js";
 import { prep, search } from "../search-core.js";
 import { skillAnim, storyHTML, bindStory, vidCards, ytSearch } from "./train.js";
+import { favWrap } from "../favs.js";
 import { fearArt } from "../fear-art.js";
 import { NEED, progress } from "../fear-core.js";
 import * as A from "../fear-sounds.js";
@@ -20,13 +21,13 @@ export const fearText = f => [f.why, f.gear, ...f.a.map(x => x[4]), ...f.now, ..
 /* ---------- popis ---------- */
 let index = null;
 const find = q => { index ||= D.fears.map(f => prep({f, title: f.name, tags: f.tags + " " + f.en, sub: areaName(f.area), body: fearText(f)})); return search(index, q).hits.map(h => h.it.f); };
-function card(f) {
+export function fearCard(f) {
   const n = recsOf(f, dog()).length, s = n ? fearState(f) : null;
-  return `<button class="skill" data-fear="${f.id}">${dogPic({pose: f.pose, label: f.name, skill: f.id})}<span class="row wrapr">${s ? `<span class="tag ${s.done ? "g" : "c"}">${lvTxt(s, f)}</span>` : `<span class="small mute">${f.lv.length} ${isEn ? "levels" : plural(f.lv.length, "razina", "razine", "razina")}</span>`}</span><b>${esc(f.name)}</b></button>`;
+  return favWrap("fear:" + f.id, `<button class="skill" data-fear="${f.id}">${dogPic({pose: f.pose, label: f.name, skill: f.id})}<span class="row wrapr">${s ? `<span class="tag ${s.done ? "g" : "c"}">${lvTxt(s, f)}</span>` : `<span class="small mute">${f.lv.length} ${isEn ? "levels" : plural(f.lv.length, "razina", "razine", "razina")}</span>`}</span><b>${esc(f.name)}</b></button>`);
 }
 function resHTML() {
-  if (F.q.trim()) { const r = find(F.q); return r.length ? `<div class="grid3">${r.map(card).join("")}</div>` : `<p class="mute">${L("Nema vodiča za taj pojam. Prva pomoć i osnovni plan vrijede za svaki strah.", "No guide for that. The first aid guide and the basic plan work for any fear.")}</p><button class="btn ghost" data-gsearch="${esc(F.q)}">${ic("search")}${L("Pretraži sve", "Search everything")}</button>`; }
-  return D.fearAreas.filter(a => !F.area || a.id === F.area).map(a => `<h2 style="margin-top:22px">${esc(a.name)}</h2><div class="grid3" style="margin-top:10px">${D.fears.filter(f => f.area === a.id).map(card).join("")}</div>`).join("");
+  if (F.q.trim()) { const r = find(F.q); return r.length ? `<div class="grid3">${r.map(fearCard).join("")}</div>` : `<p class="mute">${L("Nema vodiča za taj pojam. Prva pomoć i osnovni plan vrijede za svaki strah.", "No guide for that. The first aid guide and the basic plan work for any fear.")}</p><button class="btn ghost" data-gsearch="${esc(F.q)}">${ic("search")}${L("Pretraži sve", "Search everything")}</button>`; }
+  return D.fearAreas.filter(a => !F.area || a.id === F.area).map(a => `<h2 style="margin-top:22px">${esc(a.name)}</h2><div class="grid3" style="margin-top:10px">${D.fears.filter(f => f.area === a.id).map(fearCard).join("")}</div>`).join("");
 }
 function planHTML() {
   const d = dog(), on = D.fears.map(f => ({f, r: recsOf(f, d)})).filter(x => x.r.length).map(x => ({f: x.f, s: fearState(x.f, d)})).sort((a, b) => a.s.done - b.s.done || b.s.last - a.s.last);
@@ -75,7 +76,7 @@ export function openFear(id, at) {
   <h3 style="margin-top:24px">${L("Videi", "Videos")}</h3>${(D.vid[id] || []).length ? `<div class="vids" style="margin-top:8px">${vidCards(D.vid[id])}</div>` : ""}
   <div class="row wrapr" style="margin-top:10px"><a class="btn ghost sm" href="${ytSearch(f.en + " positive reinforcement desensitization")}" target="_blank" rel="noopener">${ic("search")}${L("Još videa na YouTubeu", "More videos on YouTube")}</a></div>
   <h3 style="margin-top:20px">${L("Izvori", "Sources")}</h3><div class="list">${f.web.map(w => `<a href="${esc(w[1])}" target="_blank" rel="noopener">${ic("ext")}<span>${esc(w[0])}</span></a>`).join("")}</div>
-  ${hist.length ? `<h3 style="margin-top:20px">${L("Povijest", "History")}</h3><div class="list">${hist.map(h => { const r = RES.find(x => x[0] === h.r) || RES[0]; return `<div class="row"><span>${dHR(h.at)} · ${L(r[2], r[3])}${get(h.by) ? " · " + esc(get(h.by).name) : ""}</span><button class="btn ghost sm sp" data-fdel="${h.id}" aria-label="${L("Obriši zapis", "Delete entry")}">${ic("trash")}</button></div>`; }).join("")}</div>` : ""}`);
+  ${hist.length ? `<h3 style="margin-top:20px">${L("Povijest", "History")}</h3><div class="list">${hist.map(h => { const r = RES.find(x => x[0] === h.r) || RES[0]; return `<div class="row"><span>${dHR(h.at)} · ${L(r[2], r[3])}${get(h.by) ? " · " + esc(get(h.by).name) : ""}</span><button class="btn ghost sm sp" data-fdel="${h.id}" aria-label="${L("Obriši zapis", "Delete entry")}">${ic("trash")}</button></div>`; }).join("")}</div>` : ""}`, {fav: "fear:" + id});
   bindStory(); if (at && $(at)) $(at).scrollIntoView({block: "center"});
   const add = o => save(Object.assign({c: "fear", dog: d.id, f: id, at: Date.now(), by: S.me}, o));
   const all = s => $("#sheetBody").querySelectorAll(s);
