@@ -6,6 +6,7 @@ import { L, t, isEn } from "../i18n.js";
 import { ic, toast, openSheet, dogPic } from "../ui.js";
 import { prep, search } from "../search-core.js";
 import { skillAnim, storyHTML, bindStory, vidCards, ytSearch } from "./train.js";
+import { favWrap } from "../favs.js";
 import { careArt } from "../care-art.js";
 
 const F = {q: "", area: ""};
@@ -53,13 +54,13 @@ let index = null;
 const areaName = id => (D.careAreas.find(a => a.id === id) || {}).name || "";
 export const careText = g => [g.why, g.gear, ...g.a.map(f => f[4]), ...g.parts.flatMap(p => [p.t, ...p.s]), g.ok, ...g.no, ...g.vet, ...g.tips].join(" ");
 const find = q => { index ||= D.care.map(g => prep({g, title: g.name, tags: g.tags + " " + g.en, sub: areaName(g.area), body: careText(g)})); return search(index, q).hits.map(h => h.it.g); };
-function card(g) {
+export function careCard(g) {
   const d = dog(), n = left(g, d);
-  return `<button class="skill" data-care="${g.id}">${dogPic({pose: g.pose, label: g.name, skill: g.id})}<span class="row wrapr">${n != null && n <= 0 ? `<span class="tag c">${leftTxt(n)}</span>` : ""}<span class="small mute">${everyTxt(careDays(g, d))} · ${g.min} min</span></span><b>${esc(g.name)}</b></button>`;
+  return favWrap("care:" + g.id, `<button class="skill" data-care="${g.id}">${dogPic({pose: g.pose, label: g.name, skill: g.id})}<span class="row wrapr">${n != null && n <= 0 ? `<span class="tag c">${leftTxt(n)}</span>` : ""}<span class="small mute">${everyTxt(careDays(g, d))} · ${g.min} min</span></span><b>${esc(g.name)}</b></button>`);
 }
 function resHTML() {
-  if (F.q.trim()) { const r = find(F.q); return r.length ? `<div class="grid3">${r.map(card).join("")}</div>` : `<p class="mute">${L("Nema vodiča za taj pojam. Pokušaj drugom riječi ili pretraži cijelu aplikaciju.", "No guide for that. Try another word or search the whole app.")}</p><button class="btn ghost" data-gsearch="${esc(F.q)}">${ic("search")}${L("Pretraži sve", "Search everything")}</button>`; }
-  return D.careAreas.filter(a => !F.area || a.id === F.area).map(a => `<h2 style="margin-top:22px">${esc(a.name)}</h2><div class="grid3" style="margin-top:10px">${D.care.filter(g => g.area === a.id).map(card).join("")}</div>`).join("");
+  if (F.q.trim()) { const r = find(F.q); return r.length ? `<div class="grid3">${r.map(careCard).join("")}</div>` : `<p class="mute">${L("Nema vodiča za taj pojam. Pokušaj drugom riječi ili pretraži cijelu aplikaciju.", "No guide for that. Try another word or search the whole app.")}</p><button class="btn ghost" data-gsearch="${esc(F.q)}">${ic("search")}${L("Pretraži sve", "Search everything")}</button>`; }
+  return D.careAreas.filter(a => !F.area || a.id === F.area).map(a => `<h2 style="margin-top:22px">${esc(a.name)}</h2><div class="grid3" style="margin-top:10px">${D.care.filter(g => g.area === a.id).map(careCard).join("")}</div>`).join("");
 }
 function planHTML() {
   const d = dog(), all = D.care.filter(g => careDays(g, d)).map(g => ({g, n: left(g, d)})), due = all.filter(x => x.n != null).sort((a, b) => a.n - b.n), fresh = all.filter(x => x.n == null).sort((a, b) => careDays(a.g, d) - careDays(b.g, d));
@@ -103,7 +104,7 @@ export function openCare(id) {
   <h3 style="margin-top:24px">${L("Videi", "Videos")}</h3>${(D.vid[id] || []).length ? `<div class="vids" style="margin-top:8px">${vidCards(D.vid[id])}</div>` : ""}
   <div class="row wrapr" style="margin-top:10px"><a class="btn ghost sm" href="${ytSearch(g.en + " veterinarian how to")}" target="_blank" rel="noopener">${ic("search")}${L("Još videa na YouTubeu", "More videos on YouTube")}</a></div>
   <h3 style="margin-top:20px">${L("Izvori", "Sources")}</h3><div class="list">${g.web.map(w => `<a href="${esc(w[1])}" target="_blank" rel="noopener">${ic("ext")}<span>${esc(w[0])}</span></a>`).join("")}</div>
-  ${hist.length ? `<h3 style="margin-top:20px">${L("Povijest", "History")}</h3><div class="list">${hist.map(h => `<div class="row"><span>${dHR(h.at)}${get(h.by) ? " · " + esc(get(h.by).name) : ""}</span><button class="btn ghost sm sp" data-hdel="${h.id}" aria-label="${L("Obriši zapis", "Delete entry")}">${ic("trash")}</button></div>`).join("")}</div>` : ""}`);
+  ${hist.length ? `<h3 style="margin-top:20px">${L("Povijest", "History")}</h3><div class="list">${hist.map(h => `<div class="row"><span>${dHR(h.at)}${get(h.by) ? " · " + esc(get(h.by).name) : ""}</span><button class="btn ghost sm sp" data-hdel="${h.id}" aria-label="${L("Obriši zapis", "Delete entry")}">${ic("trash")}</button></div>`).join("")}</div>` : ""}`, {fav: "care:" + id});
   bindStory();
   $("#hgDone").onclick = () => { careDone(id); openCare(id); };
   $("#hgEvery").onchange = e => { const k = "hygset_" + d.id, o = get(k) || {id: k, c: "hygset", dog: d.id, days: {}}; save(Object.assign({}, o, {days: Object.assign({}, o.days, {[id]: +e.target.value})}));

@@ -9,6 +9,7 @@ import { harnessViz, initHarnessViz, stopHarnessViz } from "../harness-viz.js";
 import { track, skillStats } from "../hub.js";
 import { finderHTML, filterEvent, setCat, setTQ, afterFilter } from "./skillfind.js";
 export { setTQ };
+import { askBtn, favBtn, favWrap } from "../favs.js";
 import { fillChallenges, progState } from "./challenge.js";
 
 /* ---------- pametni plan ---------- */
@@ -179,7 +180,7 @@ export function vTrening() {
       const sk = pg.steps.map(id => D.skills.find(s => s.id === id)).filter(Boolean);
       const done = sk.filter(s => stBest(s.id).done).length, next = sk.find(s => !stBest(s.id).done), all = progState(pg).done;
       const books = (D.books || []).filter(b => b.for.includes(pg.id));
-      return `<div class="card" id="prog-${pg.id}" style="margin:16px 0"><div class="row wrapr"><h2 style="margin:0">${esc(pg.name)}</h2><span class="sp small mute">${esc(pg.weeks)}</span></div>
+      return `<div class="card" id="prog-${pg.id}" style="margin:16px 0"><div class="row wrapr"><h2 style="margin:0">${esc(pg.name)}</h2><span class="sp small mute">${esc(pg.weeks)}</span>${askBtn("prog:" + pg.id)}${favBtn("prog:" + pg.id)}</div>
       <p class="small mute">${esc(pg.sub)}</p><p>${esc(pg.intro)}</p>
       <div class="row" style="margin:10px 0"><b>${done} / ${sk.length}</b><div class="meter" style="flex:1"><i style="width:${Math.round(done/sk.length*100)}%"></i></div></div>
       ${next ? `<button class="btn" data-skill="${next.id}" style="white-space:normal;max-width:100%;text-align:left;height:auto;padding-block:10px">${ic("play")}<span>Sljedeće: ${esc(next.name)}</span></button>` : `<p><span class="tag c">${ic("star")} Program svladan</span></p>`}
@@ -209,7 +210,7 @@ export function trainEvents(t, ds) {
   if (ds.seg) { trainSeg = ds.seg; return true; }
   if (ds.cat) { trainSeg = "vjestine"; setCat(ds.cat); afterFilter(`#tCatRow [data-cat="${ds.cat}"]`, true); return true; }
   if (ds.tf) { filterEvent(ds.tf); afterFilter(`[data-tf="${ds.tf}"]`, ["all", "home", "reset", "open"].includes(ds.tf)); return true; }
-  if (ds.tprog) { trainSeg = "prog"; setTimeout(() => { const el = $("#prog-" + ds.tprog); el && el.scrollIntoView({block: "start"}); }, 60); return true; }
+  if (ds.tprog) { trainSeg = "prog"; location.hash = "#trening"; setTimeout(() => { const el = $("#prog-" + ds.tprog); el && el.scrollIntoView({block: "start"}); }, 120); return true; }
   if (ds.enr) { save({c:"act", dog: dog().id, at: Date.now(), t: ds.enr}); toast("check", "Zabilježeno: +4 XP"); return true; }
   return false;
 }
@@ -234,7 +235,7 @@ export function openSkill(id) {
   <div class="grid2" style="margin-top:18px"><div class="card"><h3>Česte greške</h3><ul>${s.mistakes.map(m => `<li>${esc(m)}</li>`).join("")}</ul></div><div class="card"><h3>Savjeti</h3><ul>${s.tips.map(m => `<li>${esc(m)}</li>`).join("")}</ul></div></div>
   ${galleryFor(id)}
   ${mediaSec(s.name, D.vid[s.id], s.en, D.webSkill[s.id] || [0])}
-  <div class="row wrapr" style="margin-top:18px"><span class="small mute">Ručno (tvoja razina):</span><button class="btn ghost sm" data-lv="-1">Razina niže</button><button class="btn ghost sm" data-lv="1">Razina više</button>${x.done?`<button class="btn ghost sm" data-lv="reset">Vrati na trening</button>`:""}</div>`);
+  <div class="row wrapr" style="margin-top:18px"><span class="small mute">Ručno (tvoja razina):</span><button class="btn ghost sm" data-lv="-1">Razina niže</button><button class="btn ghost sm" data-lv="1">Razina više</button>${x.done?`<button class="btn ghost sm" data-lv="reset">Vrati na trening</button>`:""}</div>`, {fav: "skill:" + id});
   bindStory();
   $("#sheetBody").querySelectorAll("[data-lv]").forEach(b => b.onclick = () => { const v = b.dataset.lv, y = st(id);
     if (v === "reset") { y.done = false; y.lvl = s.levels.length-1; } else if (v === "1") { if (y.lvl < s.levels.length-1) y.lvl++; else y.done = true; } else { if (y.done) y.done = false; else y.lvl = Math.max(0, y.lvl-1); }
@@ -286,7 +287,7 @@ function drawSession() {
     <div class="row wrapr" style="margin-top:14px">${clickerToggle()}${attachBtn("ses", "Snimi foto / video")}<span class="small mute" id="rMed"></span></div>
     <div class="row wrapr" style="margin-top:14px"><button class="btn ink" id="rEnd">Završi sesiju</button></div>
     <details style="margin-top:14px"><summary class="small"><b>Pomoć: greške i savjeti</b></summary><ul class="small">${s.mistakes.concat(s.tips).map(m => `<li>${esc(m)}</li>`).join("")}</ul></details>
-  </div></div>`, {keep:true, onClose: () => { if (sess && sess.all.length) { endSession(); return false; } clearInterval(tick); sess = null; }});
+  </div></div>`, {fav: "skill:" + sess.id, keep:true, onClose: () => { if (sess && sess.all.length) { endSession(); return false; } clearInterval(tick); sess = null; }});
   drawCoach();
   $("#rYes").onclick = () => { sess.reps.push(1); sess.all.push(1); updSess(); };
   $("#rNo").onclick = () => { sess.reps.push(0); sess.all.push(0); updSess(); };
@@ -363,11 +364,13 @@ export function endSession() {
 }
 
 /* ---------- PROBLEMI ---------- */
+export function probCard(p) {
+  const a = list("prob", r => r.dog === dog().id && r.pid === p.id)[0];
+  return favWrap("prob:" + p.id, `<button class="skill" data-prob="${p.id}">${dogPic({pose:p.pose, label:p.name})}<span class="row">${a&&!a.done?'<span class="tag c">Aktivan plan</span>':""}${a&&a.done?'<span class="tag b">Riješeno</span>':""}</span><b>${esc(p.name)}</b><span class="small mute">${esc(p.why.split(". ")[0].replace(/\.$/, ""))}.</span></button>`);
+}
 export function vProblemi() {
-  const d = dog();
   return `<section class="sec"><div class="wrap"><h1>Rješavanje problema</h1><p class="mute" style="max-width:62ch">Odaberi problem i odgovori na par pitanja. Dobit ćeš plan: što odmah promijeniti u okolini, koje vještine trenirati i kada potražiti stručnu pomoć.</p>
-  <div class="grid3" style="margin-top:18px">${D.problems.map(p => { const a = list("prob", r => r.dog === d.id && r.pid === p.id)[0];
-    return `<button class="skill" data-prob="${p.id}">${dogPic({pose:p.pose, label:p.name})}<span class="row">${a&&!a.done?'<span class="tag c">Aktivan plan</span>':""}${a&&a.done?'<span class="tag b">Riješeno</span>':""}</span><b>${esc(p.name)}</b><span class="small mute">${esc(p.why.split(". ")[0].replace(/\.$/, ""))}.</span></button>`; }).join("")}</div>
+  <div class="grid3" style="margin-top:18px">${D.problems.map(probCard).join("")}</div>
   <div class="card w" style="margin-top:20px"><h3>Kada odmah stručnjak</h3><p>Ugriz, panika uz samoozljeđivanje i nagla promjena ponašanja. Prvo veterinar (bol i bolest), zatim veterinarski biheviorist ili certificirani trener humanih metoda.</p></div></div></section>`;
 }
 export function openProblem(id, answers) {
@@ -375,7 +378,7 @@ export function openProblem(id, answers) {
   answers = answers || (a && a.ans) || null;
   if (!answers) {
     openSheet(p.name, `<p>${esc(p.why)}</p><form id="triage">${p.ask.map((qq,qi) => `<fieldset style="border:0;padding:0;margin:18px 0"><legend><h3>${esc(qq.q)}</h3></legend>${qq.o.map((o,oi) => `<label class="opt"><input type="radio" name="q${qi}" value="${oi}" ${oi===0?"checked":""}><span>${esc(o[0])}</span></label>`).join("")}</fieldset>`).join("")}
-      <button class="btn" type="submit">${ic("next")}Prikaži plan</button></form>`);
+      <button class="btn" type="submit">${ic("next")}Prikaži plan</button></form>`, {fav: "prob:" + id});
     $("#triage").onsubmit = e => { e.preventDefault(); const f = new FormData(e.target); openProblem(id, p.ask.map((_,i) => +f.get("q"+i))); };
     return;
   }
@@ -397,7 +400,7 @@ export function openProblem(id, answers) {
   <div class="card w" style="margin-top:18px"><h3>Crvene zastavice</h3><ul>${p.red.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>
   ${mediaSec(p.name, D.pvid[id], D.pen[id] || p.name, id === "sep" ? [7,0] : [0])}
   ${p.art.length?`<h3 style="margin-top:18px">Pročitaj</h3><div class="list">${p.art.filter(x => AR[x]).map(x => `<button data-art="${x}">${ic("book")}<span>${esc(AR[x].title)}</span>${ic("next","sp")}</button>`).join("")}</div>`:""}
-  <div class="row wrapr" style="margin-top:20px">${a&&!a.done?`<button class="btn" id="pDone">${ic("check")}Označi riješenim</button>`:`<button class="btn" id="pStart">${ic("plus")}Pokreni plan (fokus u Danas)</button>`}<button class="btn ghost" id="pRedo">Ponovi pitanja</button></div>`);
+  <div class="row wrapr" style="margin-top:20px">${a&&!a.done?`<button class="btn" id="pDone">${ic("check")}Označi riješenim</button>`:`<button class="btn" id="pStart">${ic("plus")}Pokreni plan (fokus u Danas)</button>`}<button class="btn ghost" id="pRedo">Ponovi pitanja</button></div>`, {fav: "prob:" + id});
   const ensure = () => { const cur = list("prob", r => r.dog === d.id && r.pid === id)[0]; if (cur && !cur.done) return cur; return save({c:"prob", dog: d.id, pid: id, start: Date.now(), ans: answers, m:{}}); };
   $("#sheetBody").querySelectorAll("[data-man]").forEach(c => c.onchange = () => { const o = ensure(); save(Object.assign({}, o, {m: Object.assign({}, o.m, {[c.dataset.man]: c.checked})})); });
   if ($("#pStart")) $("#pStart").onclick = () => { ensure(); resetFocus(); toast("check","Plan pokrenut: vještine su u fokusu tjedna"); openProblem(id, answers); };

@@ -4,6 +4,7 @@ import { esc, D, SK, PR, S, dog, grp, ageM, norm, st, stBest, reqMet, activeProb
 import { L, t } from "../i18n.js";
 import { ic, dogPic } from "../ui.js";
 import { score, focus } from "./train.js";
+import { favWrap } from "../favs.js";
 import { progState } from "./challenge.js";
 
 const NONE = {place: "", diff: 0, state: "", age: "", pace: "", gear: "", aim: ""};
@@ -73,10 +74,10 @@ const matches = () => { const fids = focus(dog()); return (findSkills(F.q) || D.
 const chip = (k, v, label, on) => `<button class="chip" data-tf="${k}:${v}" aria-pressed="${on}">${label}</button>`;
 export function skillCard(s, fids = []) {
   const x = st(s.id), b = stBest(s.id), locked = s.req.some(r => !reqMet(r)), yg = young(s);
-  return `<button class="skill" data-skill="${s.id}">${dogPic({pose: s.pose, prop: s.prop, label: s.name, skill: s.id})}
+  return favWrap("skill:" + s.id, `<button class="skill" data-skill="${s.id}">${dogPic({pose: s.pose, prop: s.prop, label: s.name, skill: s.id})}
     <span class="row wrapr">${fids.includes(s.id) ? '<span class="tag b">Fokus</span>' : ""}${x.done ? '<span class="tag c">' + ic("star") + " Svladano</span>" : b.done ? '<span class="tag">Zna s drugim ukućanom</span>' : ""}${locked ? '<span class="tag">' + ic("lock") + " prvo osnove</span>" : ""}${yg ? '<span class="tag">od ' + s.minW + ". tj.</span>" : ""}<span class="sp small mute dif" title="${diffName(s.diff)}">${diffName(s.diff)}</span></span>
     <b>${esc(s.name)}</b><span class="small mute">${esc(s.cat)} · razina ${x.done ? s.levels.length : x.lvl + 1}/${s.levels.length}</span>
-    <span class="meter"><i style="width:${Math.round((x.done ? 1 : x.lvl / s.levels.length) * 100)}%"></i></span></button>`;
+    <span class="meter"><i style="width:${Math.round((x.done ? 1 : x.lvl / s.levels.length) * 100)}%"></i></span></button>`);
 }
 const tile = c => `<button class="tcat" data-cat="${c}">${dogPic({pose: SK[CATS()[c][0]].pose, prop: SK[CATS()[c][0]].prop, label: "", skill: CATS()[c][0]})}<span><b>${c}</b><span class="small mute">${exN(D.skills.filter(s => inCat(s, c)).length)}</span></span></button>`;
 /* zatvoreni filtri: gumb, uključeni filtri (dodir ih miče) i nekoliko čestih */
