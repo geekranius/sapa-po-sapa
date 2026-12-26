@@ -3,15 +3,15 @@
 import fs from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url";
 import { mark, lockup, N, C, W } from "./mark.mjs";
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "../.."), out = f => path.join(root, "public/icons", f);
-const dark = () => mark({ink: W});
+const dark = () => mark({ink: W, hi: N});
 const fit = (inner, sc) => `<g transform="translate(60 60) scale(${sc}) translate(-60 -60)">${inner}</g>`;
 const files = {
   "mark.svg": `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">${dark()}</svg>`,
   "mark-light.svg": `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">${mark()}</svg>`,
-  "icon.svg": `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="26" fill="${N}"/>${fit(dark(), .7)}</svg>`,
-  "maskable.svg": `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" fill="${N}"/>${fit(dark(), .56)}</svg>`,
-  "logo-hr.svg": lockup("Šapa po šapa", {w: 520}).replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" '),
-  "logo-en.svg": lockup("Paw to Paw", {w: 450}).replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ')
+  "icon.svg": `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="26" fill="${N}"/>${fit(dark(), .82)}</svg>`,
+  "maskable.svg": `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" fill="${N}"/>${fit(dark(), .62)}</svg>`,
+  "logo-hr.svg": lockup("Šapa po šapa", {w: 580}).replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" '),
+  "logo-en.svg": lockup("Paw to Paw", {w: 500}).replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ')
 };
 for (const [f, s] of Object.entries(files)) fs.writeFileSync(out(f), s.replace(/><\/(ellipse|circle|path|rect)>/g, "/>") + "\n");
 if (process.argv.includes("--png")) {
