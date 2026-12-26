@@ -42,6 +42,7 @@ jobs:
       - run: node tests/vetview.mjs
       - run: node tests/hygiene.mjs
       - run: node tests/fears.mjs
+      - run: node tests/favs.mjs
       - run: node tests/anim.mjs
       - run: node tests/thumbs.mjs
       - run: node tests/smoke.mjs
