@@ -122,10 +122,11 @@ try {
   await p2.goto(U + "?lang=en"); await p2.waitForTimeout(800);
   await p2.fill("#welN", "Test"); await p2.click("[data-mode=new]"); await p2.waitForTimeout(250); await p2.fill("#wName", "Max");
   for (let i = 0; i < 4; i++) { await p2.click("#wForm button[type=submit]"); await p2.waitForTimeout(200); }
-  await p2.goto(U + "#mcp"); await p2.waitForTimeout(400);
+  await p2.goto(U + "#mcp"); await p2.waitForSelector("#mcpOn", {timeout: 15000}); await p2.waitForTimeout(400);
   const t = await p2.locator("main").innerText();
   ok(/AI and MCP/.test(t) && /How to connect/.test(t) && !/Kako spojiti|Uključi MCP|Primjeri/.test(t), "EN: ekran na engleskom");
-  await p2.click("#mcpOn"); await p2.waitForSelector("#mcpUrl", {timeout: 10000}).catch(() => {});
+  const saved = p2.waitForResponse(r => /\/snapshot$/.test(r.url()) && r.ok(), {timeout: 10000}).catch(() => {}); // link vrijedi tek kad su podaci spremljeni
+  await p2.click("#mcpOn"); await saved; await p2.waitForSelector("#mcpUrl", {timeout: 10000}).catch(() => {});
   const u3 = await p2.inputValue("#mcpUrl").catch(() => "");
   const tl3 = await call(u3, "tools/list", {});
   ok(/The dog’s data/.test(JSON.stringify(tl3.j)) && /^# Max/.test((await tool(u3, "get_dog_data")).text) && /## Health/.test((await tool(u3, "get_dog_data")).text), "EN: alati i podaci na engleskom");
