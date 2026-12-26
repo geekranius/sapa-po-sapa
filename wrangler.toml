@@ -18,7 +18,7 @@ routes = [
 directory = "./public"
 binding = "ASSETS"
 # Worker prvi samo za ove putanje (naslov, manifest i stranice prema domeni; API)
-run_worker_first = ["/", "/index.html", "/manifest.webmanifest", "/privatnost*", "/uvjeti*", "/api/*"]
+run_worker_first = ["/", "/index.html", "/manifest.webmanifest", "/privatnost*", "/uvjeti*", "/mjesta*", "/places*", "/api/*"]
 
 # Povremeni poslovi (čišćenje, upozorenje „uređaj se ne javlja”): cron svakih 15 min,
 # a uz API zahtjeve i bez njega (najviše svakih 10 min).

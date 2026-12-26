@@ -1,4 +1,7 @@
 User-agent: *
+Allow: /api/places/photo/
 Disallow: /api/
 Disallow: /p.html
 Disallow: /partner.html
+
+Sitemap: https://paw-to-paw.com/mjesta-sitemap.xml

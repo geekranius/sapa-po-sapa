@@ -7,6 +7,7 @@ Paw to Paw uses the following components; each keeps its own licence.
 |---|---|---|
 | three.js | `public/vendor/three/` | MIT (`public/vendor/three/LICENSE`) |
 | Leaflet 1.9.4 | `public/vendor/leaflet/` | BSD-2-Clause (`public/vendor/leaflet/LICENSE`) |
+| OpenStreetMap (© OpenStreetMap contributors), popis mjesta za pse / list of dog places; Grad Zagreb, „Javne površine za pse” (Otvorena dozvola / Open Licence) | `public/data/places-hr.json` | ODbL 1.0, https://opendatacommons.org/licenses/odbl/1-0/ |
 | ZXing for JS (@zxing/library 0.23.0), skener barkoda gdje preglednik nema BarcodeDetector / barcode scanner where the browser has no BarcodeDetector | `public/vendor/zxing/` | Apache-2.0 (`public/vendor/zxing/LICENSE`) |
 | Quaternius, Ultimate Animated Animal Pack (Shiba Inu, Husky) | `public/models/` | CC0 1.0 (`public/models/LICENSE.txt`) |
 | Nunito (Nunito Project Authors, @fontsource-variable/nunito 5.3.1) | `public/fonts/` (licenca / licence: `public/fonts/OFL.txt`) | SIL Open Font License 1.1 |

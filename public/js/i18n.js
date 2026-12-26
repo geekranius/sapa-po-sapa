@@ -12,7 +12,9 @@ export const hostLang = /^paw-to-paw\.(?!com$)/i.test(host) ? "en" : /sapa-po-sa
 const stored = (() => { try { return localStorage.getItem("sapa.lang"); } catch (e) { return null; } })();
 const browser = (() => { const l = (typeof navigator !== "undefined" && (navigator.languages || [navigator.language]) || []).join(",").toLowerCase(); return /(^|,)(hr|bs|sr|sh|cnr)\b/.test(l) ? "hr" : "en"; })();
 const fromUrl = (() => { try { const v = new URLSearchParams(location.search).get("lang"); return LANGS[v] ? v : null; } catch (e) { return null; } })();
-export const lang = fromUrl || (LANGS[stored] ? stored : null) || hostLang || browser;
+/* javna karta mjesta: jezik je u adresi (/mjesta hrvatski, /places engleski) */
+const fromPath = typeof location === "undefined" ? null : /^\/places(\/|$)/.test(location.pathname) ? "en" : /^\/mjesta(\/|$)/.test(location.pathname) ? "hr" : null;
+export const lang = fromUrl || fromPath || (LANGS[stored] ? stored : null) || hostLang || browser;
 export const isEn = lang === "en";
 export const LOCALE = isEn ? "en-GB" : "hr-HR";
 export const APP_NAME = isEn ? "Paw to Paw" : "Šapa po šapa";

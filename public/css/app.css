@@ -34,7 +34,7 @@ button{cursor:pointer}
 .logo i{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#1b2541;box-shadow:inset 0 0 0 1px light-dark(transparent,#33416a)}
 .logo i img{display:block;width:32px;height:auto}
 .dogsel{width:auto;max-width:min(46vw,260px);min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:22px;padding:0 14px;font-weight:700}
-.nav{position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom,0)}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom,0)}
 .nav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;color:var(--mute);text-decoration:none;font-size:13px;font-weight:700;min-height:58px}
 .nav a[aria-current]{color:var(--ink)}
 .nav a[aria-current] .ic{color:var(--coral)}
@@ -528,4 +528,11 @@ body.hascmp{padding-bottom:160px}.hascmp .sheet .body{padding-bottom:160px}@medi
 .favg{margin-top:22px}.favg>.grid3,.favg>.list{margin-top:10px}.favr{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}.favr>button:first-child{border-bottom:0;min-width:0}.list .favr>.favb.askb{display:grid;place-items:center}.favr>.favb>.ic.ic{margin:0;color:inherit}.list .favr>button.favb{width:44px;min-height:44px;padding:0;border:0;display:grid;background:var(--card2)}.favr>.favb .ic{color:inherit;margin:0}.favr>.favb[aria-pressed=true]{color:var(--coral)}
 .favempty{margin-top:16px;text-align:center;padding:28px 18px}.favempty>.ic{width:44px;height:44px;color:var(--coral)}.favempty .row{justify-content:center;margin-top:14px}
 .askbox{overflow:auto;justify-content:flex-start}.askbox>.card{width:100%;max-width:480px;margin:auto}.askbox h3{min-width:0;overflow-wrap:anywhere}.askbox textarea{width:100%}.askbox .chips{margin:10px 0}.askbox .chip{white-space:normal;text-align:left;height:auto}.askbox h4{margin:14px 0 0}.askbox [data-here]{width:100%;margin:4px 0 12px}.aitools .chip{min-height:40px;padding:0 12px}.aiopen{width:100%;margin-top:4px}.askbox .linkbtn{display:inline;padding:4px 0;margin:0;text-decoration:underline}
-@media(max-width:480px){.nav a{font-size:12px}}@media(max-width:350px){.nav a{font-size:11px}}
+@media(max-width:480px){.nav a{font-size:12px;padding-inline:0;letter-spacing:-.01em}}@media(max-width:420px){.nav a{font-size:11px;letter-spacing:-.025em}}@media(max-width:350px){.nav a{font-size:10px}}
+/* mjesta za pse (#mjesta) */
+.plb{display:inline-flex;gap:3px;align-items:flex-end;flex:none;vertical-align:middle}.plb i{width:6px;border-radius:3px;background:var(--line);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--mute) 45%,transparent)}.plb i:nth-child(1){height:8px}.plb i:nth-child(2){height:11px}.plb i:nth-child(3){height:14px}.plb i:nth-child(4){height:17px}.plb i:nth-child(5){height:20px}
+.plb .g{background:#3f9a3a;box-shadow:none}.plb .o{background:#ee8a1d;box-shadow:none}.plb .r{background:#d63a31;box-shadow:none}
+.plq input{flex:1;min-width:180px}.plmap{border-radius:16px;overflow:hidden;margin:16px 0 12px}#plOut .list button .grow{flex:1;min-width:0;overflow-wrap:anywhere;text-align:left}#plOut .tag{flex:none}#plL .chip{display:inline-flex;align-items:center;gap:8px}
+.plvote{display:grid;gap:8px;margin-top:10px}.plvote button{display:flex;align-items:center;gap:14px;min-height:48px;padding:8px 14px;border-radius:14px;border:2px solid var(--line);background:none;color:inherit;font:inherit;font-weight:700;text-align:left;cursor:pointer}.plvote button[aria-pressed=true]{border-color:var(--coral);background:var(--soft)}.plsl{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px}
+#plForget[hidden]{display:none}
+.plph{display:flex;gap:8px;overflow-x:auto;margin:12px 0}.plph a{flex:none}.plph img{height:150px;max-width:260px;object-fit:cover;border-radius:14px;display:block}#plF textarea{width:100%}
