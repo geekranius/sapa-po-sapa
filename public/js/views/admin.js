@@ -47,6 +47,7 @@ async function load() {
    <div class="card w" style="margin-top:18px"><h3>${L("Dodaj pristup ručno", "Grant access manually")}</h3><p class="small mute">${L("Za nekoga tko se treba prijaviti bez pozivnice (ne troši mjesto). Sprema se samo hash e-adrese.", "For someone who should sign in without an invitation (doesn’t use a place). Only a hash of the email address is stored.")}</p>
     <div class="row" style="gap:8px"><input type="email" id="admEmail" placeholder="ime@gmail.com" style="flex:1"><button class="btn" id="admAllow">${ic("plus")}${L("Dodaj", "Add")}</button></div></div>
    <h2 style="margin-top:22px">${L("Prijave iz aplikacije", "Reports from the app")}</h2><div id="admFb"><p class="mute small">${L("Učitavam…", "Loading…")}</p></div>
+   <h2 style="margin-top:22px">${L("Mjesta za pse od korisnika", "Dog places from users")}</h2><div id="admPl"><p class="mute small">${L("Učitavam…", "Loading…")}</p></div>
    <button class="btn ghost sm" id="admOut" style="margin-top:14px">${L("Odjavi administraciju na ovom uređaju", "Sign out of admin on this device")}</button>`;
   $("#admSave").onclick = async () => { try { await api("admin/config", {method: "PUT", body: JSON.stringify({mode: document.querySelector("[name=admMode]:checked").value, cap: $("#admCap").value})}); toast("check", L("Spremljeno", "Saved")); load(); } catch (e) { toast("alert", e.message); } };
   $("#admNew").onclick = async () => { try { const r = await api("admin/invite", {method: "POST", body: JSON.stringify({seats: $("#admSeats").value, note: $("#admNote").value.trim()})}); await copy(link(r.code)); toast("check", L("Pozivnica napravljena, link kopiran", "Invitation created, link copied")); load(); } catch (e) { toast("alert", e.message); } };
@@ -56,7 +57,7 @@ async function load() {
   box.querySelectorAll("[data-admdel]").forEach(b => b.onclick = async () => { if (!await confirmBox(L("Obrisati pozivnicu? Tko je već ušao, ostaje.", "Delete the invitation? People who already joined keep access."), L("Obriši", "Delete"))) return; await api("admin/invite/" + b.dataset.admdel, {method: "DELETE"}).catch(e => toast("alert", e.message)); load(); });
   $("#admAllow").onclick = async () => { try { await api("admin/allow", {method: "POST", body: JSON.stringify({email: $("#admEmail").value.trim()})}); $("#admEmail").value = ""; toast("check", L("Dodano", "Added")); load(); } catch (e) { toast("alert", e.message); } };
   $("#admOut").onclick = () => { local.set("admintok", ""); window.APP.render(); };
-  loadFb(); loadUsers();
+  loadFb(); loadUsers(); loadPlaces();
 }
 /* korisnici koji su pristali na popis + anonimni zbrojevi korištenja */
 const day = t => new Date(t).toLocaleDateString(LOCALE, {day: "numeric", month: "numeric", year: "2-digit"});
@@ -85,6 +86,22 @@ async function loadFb() {
     const kind = {bug: L("Problem", "Problem"), idea: L("Prijedlog", "Idea"), partner: L("Suradnja", "Partnership")};
     box.innerHTML = `<p class="small mute">GitHub: ${j.github ? "✓" : "✗"} · E-mail: ${j.mail ? "✓" : "✗"}</p>` + ((j.items || []).length ? `<div class="list">${j.items.map(x => `<div class="li" style="display:block"><div class="row wrapr"><b>${esc(x.title)}</b><span class="tag ${x.state === "closed" ? "b" : ""}">${esc(kind[x.kind] || x.kind)}</span></div>
       <p class="small mute" style="margin:4px 0 0">${new Date(x.at).toLocaleString(LOCALE)}${x.org ? " · " + esc(x.org) : ""}${x.contact ? ` · <a href="mailto:${esc(x.contact)}">${esc(x.contact)}</a>` : ""}${x.issue ? ` · <a href="https://github.com/geekranius/sapa-po-sapa-arhiva/issues/${x.issue}" target="_blank" rel="noopener">#${x.issue}</a>` : ` · ${L("bez GitHub issuea", "no GitHub issue")}`}${x.mailed ? "" : ` · ${L("e-mail nije poslan", "email not sent")}`}</p></div>`).join("")}</div>` : `<p class="mute">${L("Još nema prijava.", "No reports yet.")}</p>`);
+  } catch (e) { box.innerHTML = `<p class="mute small">${esc(e.message)}</p>`; }
+}
+/* mjesta koja su dodali korisnici: potvrda ili brisanje */
+async function loadPlaces() {
+  const box = $("#admPl"); if (!box) return; const call = (p = "", method = "GET") => fetch("/api/places/admin" + p, {method, headers: {authorization: "Bearer " + TOK()}});
+  try {
+    const r = await call(), j = await r.json(); if (!r.ok) throw new Error(j.error || "HTTP " + r.status);
+    const ph = (j.photos || []).map(x => `<div class="card w" style="margin-bottom:10px"><img data-admimg="${esc(x.id)}" alt="" style="max-width:100%;max-height:260px;border-radius:12px"><p class="small" style="margin:6px 0"><span translate="no">${esc(x.name ? x.name + ", " + x.city : x.pid)}</span> · <a href="/mjesta/m/${esc(x.pid)}" target="_blank" rel="noopener">${L("Mjesto", "Place")}</a> · ${day(x.at)} · ${x.ok ? L("javna", "public") : L("čeka odobrenje", "waiting for approval")}</p>
+      <div class="row wrapr">${x.ok ? "" : `<button class="btn sm" data-admplok="photo/${esc(x.id)}">${ic("check")}${L("Odobri sliku", "Approve photo")}</button>`}<button class="btn ghost sm" data-admpldel="photo/${esc(x.id)}">${ic("trash")}${L("Obriši", "Delete")}</button></div></div>`).join("");
+    box.innerHTML = ph + ((j.items || []).length ? `<div class="list">${j.items.map(x => `<div class="li" style="display:block"><div class="row wrapr"><b translate="no">${esc(x.name)}, ${esc(x.city)}</b><span class="tag ${x.ok ? "b" : ""}">${x.ok ? L("provjereno", "checked") : L("nije provjereno", "not checked")}</span>${x.gone ? `<span class="tag">${L("prijave", "reports")}: ${x.gone}</span>` : ""}</div>
+      <p class="small mute" style="margin:4px 0"><span translate="no">${esc(x.note || "")}</span> ${day(x.at)} · <a href="https://www.openstreetmap.org/?mlat=${+x.lat}&mlon=${+x.lon}#map=18/${+x.lat}/${+x.lon}" target="_blank" rel="noopener">${L("Karta", "Map")}</a></p>
+      <div class="row wrapr">${x.ok ? "" : `<button class="btn ghost sm" data-admplok="${esc(x.id)}">${ic("check")}${L("Potvrdi", "Confirm")}</button>`}<button class="btn ghost sm" data-admpldel="${esc(x.id)}">${ic("trash")}${L("Obriši", "Delete")}</button></div></div>`).join("")}</div>` : `<p class="mute">${L("Još nema dodanih mjesta.", "No places added yet.")}</p>`);
+    box.querySelectorAll("[data-admimg]").forEach(async i => { const q = await call("/../photo/" + i.dataset.admimg).catch(() => null); if (q && q.ok) i.src = URL.createObjectURL(await q.blob()); });
+    const act = async (id, method) => { const q = await call("/" + id, method).catch(() => null); if (!q || !q.ok) toast("alert", L("Nije uspjelo", "That didn’t work")); loadPlaces(); };
+    box.querySelectorAll("[data-admplok]").forEach(b => b.onclick = () => act(b.dataset.admplok, "PUT"));
+    box.querySelectorAll("[data-admpldel]").forEach(b => b.onclick = async () => { if (await confirmBox(b.dataset.admpldel.startsWith("photo") ? L("Obrisati sliku?", "Delete this photo?") : L("Obrisati mjesto s karte za sve korisnike?", "Delete this place from the map for all users?"), L("Obriši", "Delete"))) act(b.dataset.admpldel, "DELETE"); });
   } catch (e) { box.innerHTML = `<p class="mute small">${esc(e.message)}</p>`; }
 }
 async function copy(txt) { try { await navigator.clipboard.writeText(txt); } catch (e) { toast("alert", txt); } }

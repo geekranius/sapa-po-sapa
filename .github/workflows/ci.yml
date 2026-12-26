@@ -42,6 +42,7 @@ jobs:
       - run: node tests/foods.mjs
       - run: node tests/vets.mjs
       - run: node tests/vetview.mjs
+      - run: node tests/places.mjs
       - run: node tests/hygiene.mjs
       - run: node tests/fears.mjs
       - run: node tests/favs.mjs

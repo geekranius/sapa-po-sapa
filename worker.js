@@ -2,12 +2,12 @@
 import * as config from "./functions/api/config.js";
 import * as token from "./functions/api/google/token.js";
 import * as refresh from "./functions/api/google/refresh.js";
-import * as proxy from "./functions/api/proxy.js"; import * as hub from "./functions/api/hub.js"; import * as track from "./functions/api/track.js"; import * as mcp from "./functions/api/mcp.js"; import * as beta from "./functions/api/beta.js"; import * as feedback from "./functions/api/feedback.js"; import * as users from "./functions/api/users.js"; import * as prices from "./functions/api/prices.js"; import * as vetview from "./functions/api/vetview.js"; import * as companion from "./functions/api/companion.js";
+import * as proxy from "./functions/api/proxy.js"; import * as hub from "./functions/api/hub.js"; import * as track from "./functions/api/track.js"; import * as mcp from "./functions/api/mcp.js"; import * as beta from "./functions/api/beta.js"; import * as feedback from "./functions/api/feedback.js"; import * as users from "./functions/api/users.js"; import * as prices from "./functions/api/prices.js"; import * as vetview from "./functions/api/vetview.js"; import * as companion from "./functions/api/companion.js"; import * as places from "./functions/api/places.js"; import * as placesPage from "./functions/api/places-page.js";
 
 const ROUTES = { "/api/config": config, "/api/google/token": token, "/api/google/refresh": refresh, "/api/proxy": proxy };
 
 export default {
-  async scheduled(event, env, ctx) { ctx.waitUntil(Promise.all([track.scheduled(env), mcp.scheduled(env), feedback.scheduled(env), users.scheduled(env), prices.scheduled(env), vetview.scheduled(env), companion.scheduled(env)])); },
+  async scheduled(event, env, ctx) { ctx.waitUntil(Promise.all([track.scheduled(env), mcp.scheduled(env), feedback.scheduled(env), users.scheduled(env), prices.scheduled(env), vetview.scheduled(env), companion.scheduled(env), places.scheduled(env)])); },
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     /* www.paw-to-paw.com → paw-to-paw.com (jedna adresa: jedna lokalna baza, jedna instalacija) */
@@ -32,10 +32,12 @@ export default {
     if (url.pathname.startsWith("/api/prices/")) { try { return await prices.handle(request, env, ctx); } catch (e) { return serverError(e); } }
     if (url.pathname.startsWith("/api/vetview/")) { try { return await vetview.handle(request, env); } catch (e) { return serverError(e); } }
     if (url.pathname.startsWith("/api/companion/")) { try { return await companion.handle(request, env); } catch (e) { return serverError(e); } }
+    if (url.pathname === "/api/places" || url.pathname.startsWith("/api/places/")) { try { return await places.handle(request, env, ctx); } catch (e) { return serverError(e); } }
     if (url.pathname.startsWith("/api/users/")) { try { return await users.handle(request, env); } catch (e) { return serverError(e); } }
     if (url.pathname.startsWith("/api/mcp/")) { try { return await mcp.handle(request, env); } catch (e) { return serverError(e, { "access-control-allow-origin": "*" }); } }
     if (url.pathname.startsWith("/api/hub/")) { try { return await hub.handle(request, env); } catch (e) { return serverError(e); } }
     if (url.pathname.startsWith("/api/")) return new Response("Not found", { status: 404 });
+    if (placesPage.isPage(url.pathname)) { try { return secure(await placesPage.page(request, env)); } catch (e) { return serverError(e); } }
     return brand(request, env, url);
   }
 };
@@ -55,7 +57,7 @@ async function maybeSweep(env) {
     const r = await env.DB.prepare("SELECT v FROM cfg WHERE k = 'sweep'").first();
     if (r && Date.now() - Number(r.v) < 600000) return;
     await env.DB.prepare("INSERT OR REPLACE INTO cfg(k, v) VALUES('sweep', ?)").bind(String(Date.now())).run();
-    await Promise.all([track.scheduled(env), mcp.scheduled(env), feedback.scheduled(env), users.scheduled(env), prices.scheduled(env), vetview.scheduled(env), companion.scheduled(env)]);
+    await Promise.all([track.scheduled(env), mcp.scheduled(env), feedback.scheduled(env), users.scheduled(env), prices.scheduled(env), vetview.scheduled(env), companion.scheduled(env), places.scheduled(env)]);
   } catch (e) {}
 }
 

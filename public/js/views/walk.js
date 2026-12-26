@@ -86,7 +86,7 @@ export function vSetnja() {
   return `<section class="band"><div class="wrap" style="padding-block:24px">
     <h1>Šetnja</h1><p>GPS bilježi trajanje i udaljenost, a aplikacija tijekom šetnje predlaže kratke treninge. Dodaj fotografije i video.</p>
     <div class="row wrapr" style="margin-top:12px"><button class="btn" id="wStart" style="min-height:56px;font-size:18px">${ic("walk")}Kreni u šetnju</button>
-    <label class="btn ghost">${ic("dl")}${L("Uvezi sa sata (GPX, TCX, FIT)", "Import from a watch (GPX, TCX, FIT)")}<input type="file" accept=".gpx,.tcx,.fit,.zip,application/gpx+xml,application/xml,text/xml,application/zip" id="wImport" multiple hidden></label><button class="btn ghost" id="wManual">${ic("plus")}Upiši ručno</button></div>
+    <label class="btn ghost">${ic("dl")}${L("Uvezi sa sata (GPX, TCX, FIT)", "Import from a watch (GPX, TCX, FIT)")}<input type="file" accept=".gpx,.tcx,.fit,.zip,application/gpx+xml,application/xml,text/xml,application/zip" id="wImport" multiple hidden></label><button class="btn ghost" id="wManual">${ic("plus")}Upiši ručno</button><a class="btn ghost" href="#mjesta">${ic("map")}${L("Gdje prošetati?", "Where to walk?")}</a></div>
     <p class="small" style="margin-top:10px">Ovaj tjedan: <b>${wk.length}</b> ${plural(wk.length,"šetnja","šetnje","šetnji")}, <b>${fmtKm(km)}</b>.</p>
   </div></section>
   <section class="sec"><div class="wrap"><h2 style="margin-bottom:10px">Povijest</h2>

@@ -49,7 +49,7 @@ function cleanDogs(a) {
 const KIND = {legacy: "otvoreno (bez pozivnice)", invite: "pozivnica", household: "ukućanin (pozvan u kućanstvo)", admin: "dodao administrator", seat: "korisnik od prije", unknown: "—"};
 
 /* ---------- e-mail autoru (Cloudflare Email Routing, binding MAIL) ---------- */
-async function mail(env, {subject, text, replyTo, id}) {
+export async function mail(env, {subject, text, replyTo, id}) {
   if (!env.MAIL) return false;
   const {EmailMessage} = await import("cloudflare:email");
   const from = env.MAIL_FROM || "paw-to-paw@geekranius.stream", to = env.MAIL_TO || "vedran.art@gmail.com";
