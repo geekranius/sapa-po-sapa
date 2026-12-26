@@ -34,6 +34,8 @@ jobs:
       - run: node tests/android.mjs
       - run: node tests/bangs.mjs
       - run: node tests/clicker.mjs
+      - run: node tests/companion-api.mjs
+      - run: node tests/companion.mjs
       - run: node tests/tour.mjs
       - run: node tests/train.mjs
       - run: node tests/search.mjs

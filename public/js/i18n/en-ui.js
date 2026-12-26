@@ -1209,7 +1209,6 @@ export default {
   "Otvara WhatsApp, Telegram, Viber ili drugu aplikaciju na mobitelu; ti odabereš grupu.": "Opens WhatsApp, Telegram, Viber or another app on your phone; you choose the group.",
   "Jedno istraživanje rijetko je konačan odgovor; važan je zbroj dokaza.": "A single study is rarely the final answer; what matters is the body of evidence.",
   "na engleskom": "in English",
-  "Svaka osoba spaja svoj AI. Ključ se sprema samo na ovom uređaju i ne dijeli se s ukućanima ni u Drive. Pretplata na ChatGPT Plus ili Claude Pro ne uključuje API; ključ se uzima na stranici pružatelja (plaća se po korištenju, za ovu aplikaciju obično nekoliko centi mjesečno; Gemini ima besplatnu razinu).": "Each person connects their own AI. The key is stored only on this device and isn’t shared with the household or in Drive. A ChatGPT Plus or Claude Pro subscription doesn’t include the API; you get a key on the provider’s site (pay as you go, usually a few cents a month for this app; Gemini has a free tier).",
   "Glavna navigacija": "Main navigation",
   "Za rad aplikacije potreban je JavaScript.": "The app needs JavaScript to work.",
   "#SapaPoSapa · trening bez sile": "#PawToPaw · force-free training",
@@ -1299,5 +1298,7 @@ export default {
   "Njega i veterinar": "Care and vet",
   "Njuškanje i mozak": "Scent and brain games",
   "Strahovi: razine i zapisi": "Fears: levels and log",
-  "Termin kod veterinara": "Vet appointment"
+  "Termin kod veterinara": "Vet appointment",
+  "Svaka osoba spaja svoj AI. Ključ se sprema samo na ovom uređaju i ne dijeli se s ukućanima ni u Drive. Pretplata na ChatGPT Plus ili Claude Pro ne uključuje API; ključ se uzima na stranici pružatelja (plaća se po korištenju, za ovu aplikaciju obično nekoliko centi mjesečno).": "Each person connects their own AI. The key is stored only on this device and isn’t shared with the household or in Drive. ChatGPT Plus and Claude Pro subscriptions don’t include API access; you get a key on the provider’s site (you pay per use, usually a few cents a month for this app).",
+  "Groq (besplatan plan, bez čitanja slika)": "Groq (free plan, can’t read images)"
 };

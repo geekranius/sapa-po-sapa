@@ -59,6 +59,7 @@ export const CHAPTERS = [
     S("ukucani", "#hNew", "Kućanstvo", "Household", "Napravi kućanstvo ili se pridruži postojećem: svi ukućani vide istog psa i treninge.", "Create a household or join an existing one: everyone in the household sees the same dog and training.")]},
   {id: "ai", icon: "chat", r: "trener", t: ["AI trener", "AI trainer"], d: ["Pitaj bilo što o svom psu", "Ask anything about your dog"], steps: [
     S("trener", "#chatIn", "Pitaj trenera", "Ask the trainer", "AI trener zna podatke o tvom psu i savjetuje samo humane metode. Može i upisati podsjetnike ili bilješke, a ti ih potvrdiš.", "The AI trainer knows your dog’s data and only recommends humane methods. It can also add reminders or notes, which you confirm."),
+    S("pratitelj", "#cpWho", "Tvoj pratitelj", "Your companion", "Mali pomoćnik koji je uvijek pri ruci: dodirni ga i pitaj. Ovdje mu biraš lik, boje i ime, a može izgledati i kao tvoj pas.", "A little helper that’s always at hand: tap it and ask. Here you choose its character, colours and name, and it can even look like your dog."),
     S("postavke", "#aiP", "Tvoj AI", "Your AI", "Spoji vlastiti AI (Claude, ChatGPT, Gemini…): ključ ostaje samo na tvom uređaju.", "Connect your own AI (Claude, ChatGPT, Gemini…): the key stays only on your device.")]},
   {id: "more", icon: "grid", r: "vise", t: ["Više", "More"], d: ["Problemi, znanje, praćenje i dijeljenje", "Problems, knowledge, tracking and sharing"], steps: [
     S("vise", 'a[href="#problemi"]', "Rješavanje problema", "Problem solving", "Vuče na povodcu, laje, skače na ljude? Plan korak po korak i kada potražiti stručnjaka.", "Pulling on the lead, barking, jumping up? A step-by-step plan and when to see a professional."),
@@ -70,7 +71,7 @@ export const CHAPTERS = [
     S("vise", 'a[href="#napredak"]', "Napredak", "Progress", "Postignuća i napredak po vještinama; podijeli ga s prijateljima.", "Achievements and progress by skill; share it with friends."),
     S("vise", 'a[href="#vodic"]', "Vodič je uvijek ovdje", "The guide is always here", "Ovdje ponoviš cijeli vodič ili samo poglavlje koje ti nije jasno. Sretno s treningom!", "Here you can replay the whole guide or just the chapter that wasn’t clear. Happy training!")]}
 ];
-const ROUTE_CH = {favoriti: "favs", kartice: "more", danas: "start", trazi: "start", trening: "train", setnja: "walk", dnevnik: "journal", zdravlje: "health", karta: "health", veterinari: "health", hrana: "food", podsjetnici: "reminders", ukucani: "household", trener: "ai", postavke: "ai", mcp: "ai", vise: "more", problemi: "more", znanje: "more", pracenje: "more", pucnjava: "more", napredak: "more", dijeljenje: "more", vodic: "start"};
+const ROUTE_CH = {favoriti: "favs", kartice: "more", danas: "start", trazi: "start", trening: "train", setnja: "walk", dnevnik: "journal", zdravlje: "health", karta: "health", veterinari: "health", hrana: "food", podsjetnici: "reminders", ukucani: "household", trener: "ai", pratitelj: "ai", postavke: "ai", mcp: "ai", vise: "more", problemi: "more", znanje: "more", pracenje: "more", pucnjava: "more", napredak: "more", dijeljenje: "more", vodic: "start"};
 
 const st = () => Object.assign({done: [], at: null, seen: false}, local.get("tour", {}));
 const put = o => local.set("tour", Object.assign(st(), o));

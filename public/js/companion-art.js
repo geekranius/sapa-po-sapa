@@ -1,0 +1,28 @@
+/* AI pratitelj: likovi (SVG, 100×100, lice sprijeda). Boja se mijenja, a sjene i svijetli dijelovi računaju se iz nje.
+   Oči (.cpe) trepću, usta (.cpm) se miču dok odgovara (CSS u app.css). */
+const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), mix = (a, b, k) => { const x = rgb(a), y = rgb(b); return "#" + x.map((v, i) => Math.round(v + (y[i] - v) * k).toString(16).padStart(2, "0")).join(""); };
+const INK = "#1b2541", eye = (x, y, r = 4.6) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${INK}"/><circle cx="${x + r * .33}" cy="${y - r * .36}" r="${r * .32}" fill="#fff"/>`;
+const eyes = (y = 50, d = 13, r) => `<g class="cpe" style="transform-origin:50px ${y}px">${eye(50 - d, y, r)}${eye(50 + d, y, r)}</g>`;
+const smile = (y, w = 7) => `<g class="cpm" style="transform-origin:50px ${y}px"><path d="M${50 - w} ${y}q${w / 2} 5 ${w} 0q${w / 2} 5 ${w} 0" fill="none" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/></g>`;
+const nose = (y, c = INK) => `<path d="M44 ${y}q6-3 12 0q0 6-6 7q-6-1-6-7z" fill="${c}"/>`;
+const ART = {
+  pup: (c, d, l) => `<path d="M24 34C10 32 6 50 9 66c2 10 14 12 18 2z" fill="${d}"/><path d="M76 34c14-2 18 16 15 32-2 10-14 12-18 2z" fill="${d}"/><path d="M50 18c20 0 31 14 31 34S69 86 50 86 19 72 19 52s11-34 31-34z" fill="${c}"/><path d="M50 18c4 8 5 18 5 30 12 2 18 10 18 19 0 12-10 19-23 19s-23-7-23-19c0-9 6-17 18-19 0-12 1-22 5-30z" fill="${l}"/>${eyes(48, 15)}${nose(57)}${smile(69)}`,
+  fox: (c, d, l) => `<path d="M20 48L17 12q14 3 24 14z" fill="${c}"/><path d="M80 48l3-36q-14 3-24 14z" fill="${c}"/><path d="M23 34l-1-14q8 3 13 9z" fill="${d}"/><path d="M77 34l1-14q-8 3-13 9z" fill="${d}"/><path d="M50 22c20 0 34 14 35 30-9 16-22 34-35 34S24 68 15 52c1-16 15-30 35-30z" fill="${c}"/><path d="M15 52c14-2 26 4 35 14 9-10 21-16 35-14-9 16-22 34-35 34S24 68 15 52z" fill="${l}"/>${eyes(47, 15)}${nose(66)}${smile(76, 5)}`,
+  cat: (c, d, l) => `<path d="M21 46l-2-31q14 4 23 12z" fill="${c}"/><path d="M79 46l2-31q-14 4-23 12z" fill="${c}"/><path d="M25 33l-1-11q7 3 11 7z" fill="#f3a6a0"/><path d="M75 33l1-11q-7 3-11 7z" fill="#f3a6a0"/><path d="M50 22c21 0 33 13 33 31S70 86 50 86 17 71 17 53s12-31 33-31z" fill="${c}"/><path d="M42 23l2 11M50 22v13M58 23l-2 11" stroke="${d}" stroke-width="3.4" stroke-linecap="round"/><ellipse cx="50" cy="68" rx="15" ry="11" fill="${l}"/>${eyes(51, 16, 5.2)}${nose(61, "#d9736b")}${smile(71, 6)}<path d="M29 64l-15-3M29 69l-14 3M71 64l15-3M71 69l14 3" stroke="${d}" stroke-width="1.8" stroke-linecap="round"/>`,
+  owl: (c, d, l) => `<path d="M22 32L18 12q12 6 20 10zM78 32l4-20q-12 6-20 10z" fill="${d}"/><path d="M50 18c22 0 33 14 33 35S70 87 50 87 17 74 17 53s11-35 33-35z" fill="${c}"/><path d="M50 60c12 0 19 8 19 27q-9 3-19 3t-19-3c0-19 7-27 19-27z" fill="${l}"/><circle cx="35" cy="46" r="15.5" fill="${l}"/><circle cx="65" cy="46" r="15.5" fill="${l}"/>${eyes(46, 14, 6.6)}<g class="cpm" style="transform-origin:50px 56px"><path d="M44 53q6-3 12 0l-6 11z" fill="#f2a33a"/></g><path d="M42 72q3 3 6 0M52 72q3 3 6 0M47 79q3 3 6 0" stroke="${d}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`,
+  bear: (c, d, l) => `<circle cx="24" cy="29" r="13" fill="${c}"/><circle cx="76" cy="29" r="13" fill="${c}"/><circle cx="24" cy="29" r="6.5" fill="${d}"/><circle cx="76" cy="29" r="6.5" fill="${d}"/><path d="M50 19c21 0 34 14 34 34S71 86 50 86 16 73 16 53s13-34 34-34z" fill="${c}"/><ellipse cx="50" cy="66" rx="18" ry="14" fill="${l}"/>${eyes(48, 15)}${nose(58)}${smile(70)}`,
+  bot: (c, d, l) => `<path d="M50 20v-9" stroke="${d}" stroke-width="4" stroke-linecap="round"/><circle class="cpl" cx="50" cy="9" r="5.5" fill="#d4ee3c" stroke="${INK}" stroke-width="1.6"/><path d="M20 40C8 40 6 52 8 64c2 8 10 8 12 2zM80 40c12 0 14 12 12 24-2 8-10 8-12 2z" fill="${d}"/><rect x="17" y="20" width="66" height="64" rx="22" fill="${c}"/><rect x="24" y="31" width="52" height="42" rx="15" fill="${INK}"/><g class="cpe" style="transform-origin:50px 47px"><rect x="33" y="41" width="9" height="12" rx="4.5" fill="#d4ee3c"/><rect x="58" y="41" width="9" height="12" rx="4.5" fill="#d4ee3c"/></g><g class="cpm" style="transform-origin:50px 62px"><path d="M43 60q7 6 14 0" fill="none" stroke="#d4ee3c" stroke-width="3" stroke-linecap="round"/></g>`
+};
+const HAT = {
+  cap: a => `<path d="M25 27C27 9 73 9 75 27q-25-7-50 0z" fill="${a}"/><path d="M58 21q22-1 31 8-14 1-33-3z" fill="${mix(a, "#000000", .22)}"/>`,
+  party: a => `<path d="M37 24L50 0l13 24q-13-5-26 0z" fill="${a}"/><path d="M41 17l17-3M45 9l8-2" stroke="#fff" stroke-width="2.6"/><circle cx="50" cy="3" r="3.6" fill="#d4ee3c"/>`,
+  bow: a => `<g transform="rotate(16 70 22)"><path d="M70 22l-14-8q-3 8 0 16zM70 22l14-8q3 8 0 16z" fill="${a}"/><circle cx="70" cy="22" r="4" fill="${mix(a, "#000000", .22)}"/></g>`,
+  glasses: a => `<g fill="#fff" fill-opacity=".18" stroke="${a}" stroke-width="3.2"><circle cx="35" cy="49" r="11.5"/><circle cx="65" cy="49" r="11.5"/><path d="M46.5 48q3.5-3 7 0M23.5 47l-5-3M76.5 47l5-3" fill="none" stroke-linecap="round"/></g>`,
+  scarf: a => `<path d="M24 79q26 15 52 0l2 10q-28 13-56 0z" fill="${a}"/><path d="M62 88l9-3 6 13-10 2z" fill="${mix(a, "#000000", .16)}"/>`
+};
+export function charSVG(o, cls = "") {
+  const c = o.c1, l = mix(c, "#ffffff", o.who === "bot" ? .5 : .74), d = mix(c, "#1b1420", .34);
+  return `<svg viewBox="0 0 100 100" class="cpart ${cls}" aria-hidden="true">${(ART[o.who] || ART.pup)(c, d, l)}${HAT[o.hat] ? HAT[o.hat](o.c2) : ""}</svg>`;
+}
+export const PALETTE = ["#c98b4e", "#e8833a", "#f0c36a", "#8d99ae", "#4a4e69", "#7fb069", "#4aa3c7", "#9b7ede", "#e58fb1", "#f3ece0"];
+export const ACCENTS = ["#ff6a47", "#d4ee3c", "#2f6fd6", "#2f8a3a", "#8e5bd6", "#f2c230", "#1b2541"];
