@@ -165,6 +165,7 @@ const IC = {
 /* Ikone odjeljaka u stilu identiteta (Više, brze radnje): .a koraljni obris, .f koraljna ispuna, .w bijela ispuna.
    Ključ je adresa stranice; bez vlastite ikone crta se obična (window.ic). */
 const BIC = {
+  pratitelj:'<path d="M5 9.5C5 6 8 4 12 4s7 2 7 5.5V14c0 3.7-3 6-7 6s-7-2.3-7-6z"/><path class="a" d="M5.2 8C3 8.5 2.5 11 3 13.5M18.8 8c2.2.5 2.700 3 2.2 5.5"/><path d="M9 10.5v.2M15 10.5v.2"/><path class="f" d="M10 13.5h4l-2 2.3z"/>',
   vodic:'<circle cx="12" cy="12" r="9"/><path class="a" d="M15.8 8.2l-2.2 5.4-5.4 2.2 2.2-5.4z"/>',
   favoriti:'<path class="f" d="M12 20.5S3.50 15.50 3.50 9.3C3.50 6.40 5.70 4.50 8 4.5c1.70 0 3.2.9 4 2.4.8-1.50 2.3-2.40 4-2.40 2.30 0 4.50 1.90 4.50 4.80 0 6.2-8.50 11.2-8.50 11.2z"/><path d="M12 20.5S3.50 15.50 3.50 9.3C3.50 6.40 5.70 4.50 8 4.5c1.70 0 3.2.9 4 2.4.8-1.50 2.3-2.40 4-2.40 2.30 0 4.50 1.90 4.50 4.80 0 6.2-8.50 11.2-8.50 11.2z"/>',
   pracenje:'<path d="M12 21s-7-6.3-7-11.5a7 7 0 0 1 14 0C19 14.7 12 21 12 21z"/><circle class="f" cx="12" cy="9.5" r="2.8"/>',

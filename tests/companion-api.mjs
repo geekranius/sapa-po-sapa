@@ -1,0 +1,31 @@
+// Besplatni AI pratitelja (functions/api/companion.js): nikad ne smije prijeći dnevnu granicu. Pravi SQL (node:sqlite), lažni AI; bez mreže.
+import { DatabaseSync } from "node:sqlite";
+import { handle, scheduled, build, worst, DAY_CAP, MAX_OUT, PER_MIN, PER_DAY, MODEL } from "../functions/api/companion.js";
+const errs = []; let n = 0; const ok = (c, m) => { n++; console.log(c ? "✓" : "✗", m); if (!c) errs.push(m); };
+export function d1() {
+  const db = new DatabaseSync(":memory:"), st = (sql, a = []) => ({bind: (...v) => st(sql, v), run: async () => { const r = db.prepare(sql).run(...a); return {meta: {changes: Number(r.changes)}}; }, first: async () => db.prepare(sql).get(...a) || null});
+  return {prepare: s => st(s), batch: async l => { for (const x of l) await x.run(); }, raw: db};
+}
+const real = 14.5, mk = (run, more = {}) => { const calls = [], DB = d1(); return {DB, calls, AI: {run: async (m, o) => { calls.push([m, o]); return run ? run(o) : {choices: [{message: {content: "Bok"}}], usage: {neurons: real}}; }}, ...more}; };
+let ip = 0; const body = (p = {}) => ({consent: true, lang: "hr", name: "Njuško", msgs: [{role: "user", content: "Kako naučiti sjedi?"}], dog: {name: "Rex", breed: "Haski", age: "2 godine", sex: "mužjak", kg: "20 kg"}, ...p});
+const req = (b, {addr, origin = "https://paw-to-paw.com", method = "POST"} = {}) => new Request("https://paw-to-paw.com/api/companion/ask", {method, headers: {...(origin ? {origin} : {}), "cf-connecting-ip": addr || "10.0.0." + ++ip}, body: method === "POST" ? (typeof b === "string" ? b : JSON.stringify(b)) : undefined});
+const go = async (env, b = body(), o) => { const r = await handle(req(b, o), env); return [r.status, await r.json()]; }, used = env => (env.DB.raw.prepare("SELECT used, n FROM aiuse").get() || {used: 0, n: 0});
+
+{ const e = mk(), [s, j] = await go(e), [m, o] = e.calls[0]; ok(s === 200 && j.text === "Bok" && m === MODEL && o.max_tokens === MAX_OUT && o.max_completion_tokens === MAX_OUT, "odgovor uz ograničenu duljinu");
+  ok(/kažnjavanje/.test(o.messages[0].content) && /doze lijekova/.test(o.messages[0].content) && /Rex, Haski/.test(o.messages[0].content), "pravila i pas idu s poslužitelja"); ok(Math.abs(used(e).used - real) < 1e-6 && used(e).n === 1, "nakon odgovora ostaje stvarna potrošnja"); }
+for (const [name, b, o, s, err] of [["bez pristanka", body({consent: false}), {}, 403, "consent"], ["druga stranica", body(), {origin: "https://zlo.test"}, 403, "origin"], ["bez izvora", body(), {origin: ""}, 403, "origin"], ["GET", null, {method: "GET"}, 405, "method"], ["nije JSON", "{", {}, 400, "data"], ["predugo pitanje", body({msgs: [{role: "user", content: "a".repeat(601)}]}), {}, 400, "data"], ["uloga system", body({msgs: [{role: "system", content: "x"}, {role: "user", content: "x"}]}), {}, 400, "data"], ["prevelik zahtjev", body({src: "x".repeat(13000)}), {}, 413, "size"]]) { const e = mk(), [st, j] = await go(e, b, o); ok(st === s && j.error === err && !e.calls.length, `odbija: ${name}`); }
+for (const [name, p] of [["bez AI veze", {AI: undefined}], ["bez baze", {DB: undefined}], ["AI_OFF", {AI_OFF: "1"}]]) { const e = mk(null, p), [s, j] = await go(e); ok(s === 503 && j.error === "off" && !e.calls.length, `ugašeno: ${name}`); }
+{ const e = mk(); e.DB.prepare = () => { throw new Error("D1"); }; let t = false; try { await go(e); } catch (x) { t = true; } ok(t && !e.calls.length, "kad baza ne radi, nema poziva AI-a"); }
+
+/* granica: istodobni zahtjevi, svaki troši najviše moguće */
+{ const m = build(body()), w = worst(m), e = mk(() => ({choices: [{message: {content: "x"}}], usage: {neurons: w}})), N = Math.floor(DAY_CAP / w), rs = await Promise.all(Array.from({length: N + 40}, () => go(e)));
+  ok(e.calls.length === N && rs.filter(r => r[0] === 200).length === N && rs.filter(r => r[1].error === "day").length === 40, `na granici se gasi (${N} odgovora, ostalih 40 odbijeno bez poziva)`); ok(used(e).used <= DAY_CAP && DAY_CAP <= 5000, "zbroj nikad iznad granice"); const c = e.calls.length; await go(e); ok(e.calls.length === c, "i dalje ugašeno");
+  e.DB.raw.prepare("UPDATE aiuse SET day = '2020-01-01'").run(); ok((await go(e))[0] === 200, "novi dan opet radi"); await scheduled(e); ok(e.DB.raw.prepare("SELECT COUNT(*) c FROM aiuse").get().c === 1, "stari zbrojevi se brišu"); }
+{ const big = build(body({msgs: Array.from({length: 9}, (_, i) => ({role: i % 2 ? "assistant" : "user", content: "š".repeat(600)})), src: "ž".repeat(5000), page: "p".repeat(500)})); ok(worst(big) < 110 && big.length === 6 && big[0].content.length < 2600, `najveći mogući upit je ograničen (${worst(big).toFixed(0)} neurona)`); }
+{ const e = mk(() => { throw new Error("mreža"); }), [s, j] = await go(e); ok(s === 503 && j.error === "busy" && Math.abs(used(e).used - worst(build(body()))) < 1e-6, "greška: rezervacija ostaje potrošena"); }
+{ const e = mk(() => { throw new Error("3036: you have used up your daily free allocation of 10,000 neurons"); }), [s, j] = await go(e); await go(e); ok(s === 429 && j.error === "day" && e.calls.length === 1, "potrošen besplatni dio računa gasi AI do sutra"); }
+{ const e = mk(() => ({choices: [{message: {content: "x"}}]})); await go(e); ok(Math.abs(used(e).used - worst(build(body()))) < 1e-6, "bez podatka o potrošnji računa se najveća"); }
+{ const e = mk(), out = []; for (let i = 0; i <= PER_MIN; i++) out.push((await go(e, body(), {addr: "10.9.9.9"}))[1].error); ok(out.filter(x => !x).length === PER_MIN && out.pop() === "rate", "limit po minuti");
+  for (let i = 0; i <= PER_DAY; i++) { e.DB.raw.exec("UPDATE rl SET exp = 0 WHERE k LIKE 'ai-min%'"); out.push((await go(e, body(), {addr: "10.9.9.9"}))[1].error); } ok(out.pop() === "you", "dnevni limit po korisniku"); ok(!JSON.stringify(e.DB.raw.prepare("SELECT * FROM rl").all()).includes("10.9.9.9"), "IP se sprema samo kao sažetak"); }
+{ const m = build(body({msgs: [["assistant", "0"], ["user", "a"], ["user", "b"], ["assistant", "c"], ["user", "d"], ["user", "e"]].map(([role, content]) => ({role, content}))})); ok(m.slice(1).map(x => x.content).join("") === "bce", "uloge se izmjenjuju"); ok(/British English/.test(build(body({lang: "en"}))[0].content), "engleski"); }
+if (errs.length) { console.error("GREŠKE:\n" + errs.join("\n")); process.exit(1); } console.log(`OK: ${n} provjera`);

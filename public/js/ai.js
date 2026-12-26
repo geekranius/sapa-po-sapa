@@ -7,6 +7,7 @@ export const PROVIDERS = {
   openai:    {name:"ChatGPT (OpenAI)", model:"gpt-4o-mini", keyUrl:"https://platform.openai.com/api-keys"},
   gemini:    {name:"Gemini (Google)", model:"gemini-2.5-flash", keyUrl:"https://aistudio.google.com/apikey"},
   xai:       {name:"Grok (xAI)", model:"grok-4", keyUrl:"https://console.x.ai/"},
+  groq:      {name:"Groq (besplatan plan, bez čitanja slika)", model:"openai/gpt-oss-120b", keyUrl:"https://console.groq.com/keys"},
   openrouter:{name:"OpenRouter (bilo koji model)", model:"openrouter/auto", keyUrl:"https://openrouter.ai/keys"},
   custom:    {name:"Vlastiti (OpenAI-kompatibilan)", model:"", keyUrl:""}
 };
@@ -49,7 +50,7 @@ export async function ask(msgs, {system = SYSTEM, images = [], json = false, max
     const j = await post(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(c.key)}`, {}, body);
     return ((j.candidates || [])[0]?.content?.parts || []).map(p => p.text || "").join("");
   }
-  const base = c.provider === "openai" ? "https://api.openai.com/v1" : c.provider === "xai" ? "https://api.x.ai/v1" : c.provider === "openrouter" ? "https://openrouter.ai/api/v1" : (c.base || "").replace(/\/$/, "");
+  const base = c.provider === "openai" ? "https://api.openai.com/v1" : c.provider === "xai" ? "https://api.x.ai/v1" : c.provider === "groq" ? "https://api.groq.com/openai/v1" : c.provider === "openrouter" ? "https://openrouter.ai/api/v1" : (c.base || "").replace(/\/$/, "");
   if (!/^https:\/\//.test(base)) throw new Error(t("Neispravna adresa vlastitog AI servisa"));
   const messages = [{role:"system", content:sys}].concat(msgs.map((m, i) => ({role:m.role, content: i === last && images.length ? [{type:"text", text:m.content}].concat(images.map((u, k) => /^data:application\/pdf/.test(u) ? {type:"file", file:{filename: `document-${k + 1}.pdf`, file_data: u}} : {type:"image_url", image_url:{url:u}})) : m.content})));
   const body = {model, messages}; if (json && c.provider === "openai") body.response_format = {type:"json_object"};

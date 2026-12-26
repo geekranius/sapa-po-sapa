@@ -2,7 +2,7 @@
 // Kljucevi se ne spremaju; zahtjev se samo proslijedi. Radi samo za vlastitu aplikaciju (provjera Origin/Referer)
 // i prosljeduje samo potrebna zaglavlja, bez kolačića, preusmjeravanja i HTML sadrzaja.
 import { appOrigin } from "./guard.js";
-const ALLOW = ["api.telegram.org", "api.openai.com", "api.anthropic.com", "generativelanguage.googleapis.com", "api.x.ai", "openrouter.ai", "world.openpetfoodfacts.org", "images.openpetfoodfacts.org", "personal.connectapi.garmin.com"];
+const ALLOW = ["api.telegram.org", "api.openai.com", "api.anthropic.com", "generativelanguage.googleapis.com", "api.x.ai", "openrouter.ai", "api.groq.com", "api.nomi.ai", "world.openpetfoodfacts.org", "images.openpetfoodfacts.org", "personal.connectapi.garmin.com"];
 const METHODS = ["GET", "POST", "HEAD"];
 const REQ_HEADERS = ["authorization", "x-api-key", "x-goog-api-key", "anthropic-version", "anthropic-dangerous-direct-browser-access", "content-type", "accept", "accept-language"];
 const RES_HEADERS = ["content-type", "cache-control", "etag", "last-modified", "content-disposition", "content-language"];
