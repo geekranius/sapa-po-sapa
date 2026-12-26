@@ -11,7 +11,7 @@ import { careCardToday } from "./hygiene.js";
 import { switchCard } from "./foods.js";
 import { bangCardToday } from "./bangs.js";
 import { installSlot } from "../install.js";
-import { ic, dogPic } from "../ui.js";
+import { ic, bic, dogPic } from "../ui.js";
 import { focus, review, insights } from "./train.js";
 import { remsToday, RK } from "./care.js";
 import { walking } from "./walk.js";
@@ -50,12 +50,12 @@ export function vDanas() {
   <section class="sec"><div class="wrap">${installSlot()}${askCard()}${tourCardHtml()}${betaCard()}
     ${searchField()}
     <div class="quick">
-      <button class="qa big" data-go="setnja">${ic("walk")}<b>${walking() ? "Šetnja u tijeku" : "Šetnja"}</b><span>${walking() ? "nastavi" : "GPS + trening"}</span></button>
-      <button class="qa" data-meal-new="1">${ic("food")}<b>Obrok</b><span>${meals.length} danas</span></button>
-      <button class="qa" data-go="trening">${ic("train")}<b>Trening</b><span>${doneToday.size} danas</span></button>
-      <button class="qa" data-day="${today}">${ic("smile")}<b>Stanje</b><span>${mood && mood.mood ? ["Loše","Slabije","Normalno","Dobro","Odlično"][mood.mood-1] : "upiši"}</span></button>
-      <label class="qa">${ic("camera")}<b>Foto</b><span>u dnevnik</span><input type="file" accept="image/*,video/*" multiple data-attach="day" hidden></label>
-      <button class="qa" data-go="zdravlje">${ic("heart")}<b>Zdravlje</b><span>${dueCount(d)}</span></button>
+      <button class="qa big" data-go="setnja">${bic("setnja")}<b>${walking() ? "Šetnja u tijeku" : "Šetnja"}</b><span>${walking() ? "nastavi" : "GPS + trening"}</span></button>
+      <button class="qa" data-meal-new="1">${bic("hrana")}<b>Obrok</b><span>${meals.length} danas</span></button>
+      <button class="qa" data-go="trening">${bic("trening")}<b>Trening</b><span>${doneToday.size} danas</span></button>
+      <button class="qa" data-day="${today}">${bic("stanje")}<b>Stanje</b><span>${mood && mood.mood ? ["Loše","Slabije","Normalno","Dobro","Odlično"][mood.mood-1] : "upiši"}</span></button>
+      <label class="qa">${bic("foto")}<b>Foto</b><span>u dnevnik</span><input type="file" accept="image/*,video/*" multiple data-attach="day" hidden></label>
+      <button class="qa" data-go="zdravlje">${bic("zdravlje")}<b>Zdravlje</b><span>${dueCount(d)}</span></button>
     </div>
   </div></section>
   <section class="sec"><div class="wrap grid2">

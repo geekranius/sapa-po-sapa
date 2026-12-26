@@ -250,7 +250,7 @@ async function loadHist() {
     const home = fencesOf(dog()).find(f => f.mode !== "nogo" && f.kind === "circle"), a = analyse(pts, {home: home ? {lat: home.lat, lon: home.lon} : null});
     histPts = simplify(pts.filter(x => !(x.acc > 300)), 5);
     layers.push(LF.polyline(histPts.map(x => [x.lat, x.lon]), {color: "#ff6b4a", weight: 4, opacity: .85}).addTo(map));
-    a.stays.forEach(s => layers.push(LF.circleMarker([s.lat, s.lon], {radius: 7, color: "#16213a", fillColor: "#d4ee3c", fillOpacity: 1, weight: 2}).bindTooltip(`${hm(s.from)}–${hm(s.to)}`).addTo(map)));
+    a.stays.forEach(s => layers.push(LF.circleMarker([s.lat, s.lon], {radius: 7, color: "#16213a", fillColor: "#ff684f", fillOpacity: 1, weight: 2}).bindTooltip(`${hm(s.from)}–${hm(s.to)}`).addTo(map)));
     const mk = LF.marker([histPts[0].lat, histPts[0].lon], {icon: pawIcon(LF)}).addTo(map); layers.push(mk);
     map.fitBounds(histPts.map(x => [x.lat, x.lon]), {padding: [30, 30]});
     out.innerHTML = `<div class="stats"><div class="stat card"><b>${fmtD(a.dist)}</b><span class="small mute">${L("prijeđeno", "travelled")}</span></div><div class="stat card"><b>${pts.length}</b><span class="small mute">${L("lokacija", "locations")}</span></div><div class="stat card"><b>${a.stays.length}</b><span class="small mute">${L("zadržavanja", "stops")}</span></div>${home ? `<div class="stat card"><b>${fmtD(a.maxHome)}</b><span class="small mute">${L("najdalje od doma", "furthest from home")}</span></div>` : ""}</div>
@@ -665,7 +665,7 @@ async function poster(d, phone, where) {
   x.fillStyle = "#16213a"; x.font = `900 120px ${F}`; x.fillText(d.name, W / 2, 1250);
   x.font = `700 52px ${F}`; x.fillText([breedName(d.breed), d.color].filter(Boolean).join(" · "), W / 2, 1330);
   x.font = `600 44px ${F}`; x.fillStyle = "#3a4560"; x.fillText(where || "", W / 2, 1410);
-  x.fillStyle = "#16213a"; x.fillRect(80, 1470, W - 160, 180); x.fillStyle = "#d4ee3c"; x.font = `900 96px ${F}`; x.fillText(phone || "", W / 2, 1595);
+  x.fillStyle = "#16213a"; x.fillRect(80, 1470, W - 160, 180); x.fillStyle = "#ffb2a3"; x.font = `900 96px ${F}`; x.fillText(phone || "", W / 2, 1595);
   x.fillStyle = "#3a4560"; x.font = `700 34px ${F}`; x.fillText(L("Ne trči za psom. Javi se na broj iznad. Hvala!", "Please don’t chase the dog. Call the number above. Thank you!"), W / 2, 1712);
   return new Promise(res => c.toBlob(res, "image/png"));
 }

@@ -3,7 +3,7 @@ import { dog, list, blobs, D } from "./core.js";
 import { t as tr } from "./i18n.js";
 import { toast } from "./ui.js";
 
-const C = {bg:"#16213a", band:"#d4ee3c", ink:"#16213a", light:"#eef2e2", coral:"#ff6b4a", leaf:"#7bbf6a"};
+const C = {bg:"#1b2541", band:"#ffb2a3", ink:"#1b2541", light:"#fffdf7", coral:"#ff684f", leaf:"#7bbf6a"};
 const loadImg = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
 
 async function dogImage(d) {

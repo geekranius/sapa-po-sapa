@@ -162,5 +162,38 @@ const IC = {
   trash:'<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>',
   sync:'<path d="M20 11a8 8 0 0 0-14-5l-2 2M4 13a8 8 0 0 0 14 5l2-2M4 4v4h4M20 20v-4h-4"/>', gear:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M21.2 12h-2.6M5.4 12H2.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8M18.5 18.5l-1.8-1.8M7.3 7.3L5.5 5.5"/>'
 };
+/* Ikone odjeljaka u stilu identiteta (Više, brze radnje): .a koraljni obris, .f koraljna ispuna, .w bijela ispuna.
+   Ključ je adresa stranice; bez vlastite ikone crta se obična (window.ic). */
+const BIC = {
+  vodic:'<circle cx="12" cy="12" r="9"/><path class="a" d="M15.8 8.2l-2.2 5.4-5.4 2.2 2.2-5.4z"/>',
+  favoriti:'<path class="f" d="M12 20.5S3.50 15.50 3.50 9.3C3.50 6.40 5.70 4.50 8 4.5c1.70 0 3.2.9 4 2.4.8-1.50 2.3-2.40 4-2.40 2.30 0 4.50 1.90 4.50 4.80 0 6.2-8.50 11.2-8.50 11.2z"/><path d="M12 20.5S3.50 15.50 3.50 9.3C3.50 6.40 5.70 4.50 8 4.5c1.70 0 3.2.9 4 2.4.8-1.50 2.3-2.40 4-2.40 2.30 0 4.50 1.90 4.50 4.80 0 6.2-8.50 11.2-8.50 11.2z"/>',
+  pracenje:'<path d="M12 21s-7-6.3-7-11.5a7 7 0 0 1 14 0C19 14.7 12 21 12 21z"/><circle class="f" cx="12" cy="9.5" r="2.8"/>',
+  igra:'<circle cx="12" cy="12" r="9"/><path class="f" d="M9.8 7.8v8.4l6.7-4.2z"/>',
+  hrana:'<path d="M3.5 11.5h17l-2 8h-13z"/><circle class="f" cx="8.5" cy="8.3" r="1.7"/><circle class="f" cx="12" cy="5.8" r="1.7"/><circle class="f" cx="15.5" cy="8.3" r="1.7"/>',
+  kupnja:'<path d="M3 4h2.5l2.3 11h10l2.2-8H6.2"/><circle class="f" cx="9" cy="19.3" r="1.9"/><circle class="f" cx="16.5" cy="19.3" r="1.9"/>',
+  kartice:'<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path class="a" d="M3.9 10h16.2"/><path d="M7 14.7h4"/>',
+  kliker:'<g transform="rotate(35 11 13.5)"><rect x="6.8" y="6" width="8.4" height="15" rx="4.2"/><circle class="f" cx="11" cy="10.3" r="2.3"/><path d="M11 16.3v1"/></g><path class="a" d="M16.5 2.5l.3 2M20.7 4.5l-1.5 1.6M22 9l-2-.2"/>',
+  pucnjava:'<path class="a" d="M12 3v4M12 17v4M3 12h4M17 12h4"/><path d="M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/><circle class="w" cx="12" cy="12" r="1.5"/>',
+  higijena:'<path d="M12 3.5s6.5 6.8 6.5 11a6.5 6.5 0 0 1-13 0c0-4.2 6.5-11 6.5-11z"/><path class="a" d="M12 17.7a3.3 3.3 0 0 0 3.3-3.3"/>',
+  strahovi:'<path d="M12 3l7.5 2.8v5.7c0 4.6-3.1 7.7-7.5 9.5-4.4-1.8-7.5-4.9-7.5-9.5V5.8z"/><path class="f" d="M12 16.2s-4-2.4-4-5.2c0-1.5 1-2.4 2.1-2.4.8 0 1.5.4 1.9 1.1.4-.7 1.1-1.1 1.9-1.1 1.1 0 2.1.9 2.1 2.4 0 2.8-4 5.2-4 5.2z"/>',
+  zdravlje:'<rect x="3" y="7.5" width="18" height="12.5" rx="2.5"/><path d="M8.5 7.5V6A2 2 0 0 1 10.5 4h3a2 2 0 0 1 2 2v1.5"/><path class="f" d="M10.6 10.3h2.8V12.4h2.1v2.8h-2.1v2.1h-2.8v-2.1H8.5v-2.8h2.1z"/>',
+  veterinari:'<path d="M6 3H4v6a5 5 0 0 0 10 0V3h-2M9 14v2a5 5 0 0 0 10 0v-2.5"/><circle class="f" cx="19" cy="11" r="2.6"/>',
+  podsjetnici:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4"/><path class="a" d="M8.3 13.3l2.6 2.6 4.8-5"/>',
+  problemi:'<circle cx="12" cy="12" r="9"/><path class="a" d="M9.5 9.3a2.6 2.6 0 1 1 3.6 2.4c-.8.4-1.1 1-1.1 1.9M12 16.7v.2"/>',
+  znanje:'<path d="M12 6.5C10 4.8 7 4.3 3 4.5v14c4-.2 7 .3 9 2 2-1.7 5-2.2 9-2v-14c-4-.2-7 .3-9 2z"/><path class="a" d="M12 6.5v14"/>',
+  novosti:'<rect x="3" y="4.5" width="18" height="15.5" rx="2.5"/><path class="f" d="M6.5 8h5v5h-5z"/><path d="M14.5 8.5h3M14.5 12.5h3M6.8 16.5h10.7"/>',
+  napredak:'<path d="M3.5 20.5h17"/><path d="M6 17v-3.5M12 17V9.5"/><path class="a" d="M18 17V4.5"/>',
+  trener:'<path d="M4 4.5h16v12H10.5l-5 4v-4H4z"/><path class="a" d="M12 7l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z"/>',
+  mcp:'<path class="a" d="M9 3v5M15 3v5"/><path d="M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"/>',
+  ukucani:'<circle cx="8.5" cy="8" r="3.3"/><path d="M2.5 19.5c0-3.6 2.5-6 6-6s6 2.4 6 6"/><circle class="f" cx="17" cy="9.5" r="2.6"/><path class="a" d="M16.5 14.5c2.9-.2 5 1.7 5 4.7"/>',
+  dijeljenje:'<path d="M4 12l16-7.5-5.5 16.5-3.5-7z"/><path class="a" d="M11 14l4.5-4.8"/>',
+  postavke:'<path d="M4 7h7M19 7h1M4 17h1M13 17h7"/><circle class="a" cx="15" cy="7" r="3"/><circle cx="9" cy="17" r="3"/>',
+  izvori:'<path d="M6 3h8.5L19 7.5V21H6z"/><path class="a" d="M9.3 12h6.4M9.3 16h4.5"/>',
+  setnja:'<ellipse class="f" cx="12" cy="16" rx="4.7" ry="3.9"/><circle class="w" cx="6" cy="10.8" r="2"/><circle class="w" cx="9.9" cy="7" r="2.1"/><circle class="w" cx="14.1" cy="7" r="2.1"/><circle class="w" cx="18" cy="10.8" r="2"/>',
+  trening:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle class="f" cx="12" cy="12" r="2"/>',
+  stanje:'<circle cx="12" cy="12" r="9"/><path class="a" d="M8 14a4.5 4.5 0 0 0 8 0"/><path d="M9 9.5v.2M15 9.5v.2"/>',
+  foto:'<path d="M4 8h3l2-3h6l2 3h3v11.5H4z"/><circle class="f" cx="12" cy="13.3" r="3.2"/>'
+};
+window.bic = (k, n) => `<span class="bic"><svg viewBox="0 0 24 24" aria-hidden="true">${BIC[k] || IC[n] || ""}</svg></span>`;
 window.ic = (n, cls) => `<svg class="ic ${cls||""}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[n]||""}</svg>`;
 }

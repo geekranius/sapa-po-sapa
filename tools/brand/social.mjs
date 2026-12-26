@@ -13,7 +13,7 @@ for (const [lg, x] of Object.entries(TXT)) {
 html,body{margin:0;width:1200px;height:630px;overflow:hidden;font-family:Nunito,sans-serif;background:#FFFDF7;color:#1B2541}
 .l{position:absolute;left:72px;top:70px;width:640px}.logo svg{height:120px;width:auto;display:block}
 h1{font-size:62px;line-height:1.05;font-weight:900;margin:34px 0 18px;letter-spacing:-.02em}p{font-size:29px;line-height:1.35;margin:0;color:#3b4560}
-.tag{display:inline-block;margin-top:30px;background:#D4EE3C;color:#1B2541;font-weight:800;font-size:24px;padding:10px 22px;border-radius:30px}
+.tag{display:inline-block;margin-top:30px;background:#FF684F;color:#1B2541;font-weight:800;font-size:24px;padding:10px 22px;border-radius:30px}
 .r{position:absolute;right:0;top:0;width:470px;height:630px;background:#1B2541;overflow:hidden}.r::before{content:"";position:absolute;right:-120px;bottom:-230px;width:760px;height:470px;border-radius:50%;border:18px solid #FF684F}.r img{position:absolute;left:12px;bottom:0;width:446px}</style></head>
 <body><div class="l"><div class="logo">${fs.readFileSync(pub("icons/" + x.logo), "utf8")}</div><h1>${x.t}</h1><p>${x.s}</p><span class="tag">${x.tag}</span></div>
 <div class="r"><img src="file://${pub("icons/maskota.webp")}" alt=""></div></body></html>`;
