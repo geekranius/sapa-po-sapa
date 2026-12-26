@@ -44,10 +44,10 @@ export async function recordSkill(skill, frames, look, onStatus) {
     onStatus && onStatus(`Snimam… ${Math.min(100, Math.round(t / total * 100))} %`);
     const img = stage || rig.isD3 ? null : await loadImg("data:image/svg+xml;charset=utf-8," + encodeURIComponent(rig.svgAt(now, ST.w)));
     // pozadina
-    ctx.fillStyle = "#16213a"; ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = "#d4ee3c"; ctx.font = `900 34px ${F}`; ctx.fillText(tr("ŠAPA PO ŠAPA · VJEŽBA"), 60, 88);
-    ctx.fillStyle = "#eef2e2"; ctx.font = `900 66px ${F}`; ctx.fillText(skill.name, 60, 160);
-    ctx.save(); rr(ctx, ST.x, ST.y, ST.w, ST.h, 40); ctx.clip(); ctx.fillStyle = "#d4ee3c"; ctx.fillRect(ST.x, ST.y, ST.w, ST.h);
+    ctx.fillStyle = "#1b2541"; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "#ffb2a3"; ctx.font = `900 34px ${F}`; ctx.fillText(tr("ŠAPA PO ŠAPA · VJEŽBA"), 60, 88);
+    ctx.fillStyle = "#fffdf7"; ctx.font = `900 66px ${F}`; ctx.fillText(skill.name, 60, 160);
+    ctx.save(); rr(ctx, ST.x, ST.y, ST.w, ST.h, 40); ctx.clip(); ctx.fillStyle = "#ffb2a3"; ctx.fillRect(ST.x, ST.y, ST.w, ST.h);
     const k = ST.w / 240, dx = DX * k;
     if (stage) { stage.drawTo(ctx, ST.x, ST.y, ST.w, ST.h, Math.min(.1, (now - lastT) / 1000)); lastT = now; }
     else {
@@ -58,11 +58,11 @@ export async function recordSkill(skill, frames, look, onStatus) {
     }
     ctx.restore();
     // opis koraka
-    ctx.fillStyle = "#ff6b4a"; ctx.beginPath(); ctx.arc(100, 910, 40, 0, 7); ctx.fill();
+    ctx.fillStyle = "#ff684f"; ctx.beginPath(); ctx.arc(100, 910, 40, 0, 7); ctx.fill();
     ctx.fillStyle = "#fff"; ctx.font = `900 44px ${F}`; ctx.textAlign = "center"; ctx.fillText(String(i + 1), 100, 926); ctx.textAlign = "left";
-    ctx.fillStyle = "#eef2e2"; ctx.font = `800 40px ${F}`; wrap(ctx, f[4], 160, 902, 860, 48);
+    ctx.fillStyle = "#fffdf7"; ctx.font = `800 40px ${F}`; wrap(ctx, f[4], 160, 902, 860, 48);
     // napredak
-    ctx.fillStyle = "rgba(255,255,255,.15)"; ctx.fillRect(60, 1010, 960, 8); ctx.fillStyle = "#d4ee3c"; ctx.fillRect(60, 1010, 960 * Math.min(1, t / total), 8);
+    ctx.fillStyle = "rgba(255,255,255,.15)"; ctx.fillRect(60, 1010, 960, 8); ctx.fillStyle = "#ffb2a3"; ctx.fillRect(60, 1010, 960 * Math.min(1, t / total), 8);
     ctx.fillStyle = "#a7afc0"; ctx.font = `700 26px ${F}`; ctx.fillText((d ? d.name + " · " : "") + tr("trening nagrađivanjem, bez sile"), 60, 1056);
     await new Promise(r => requestAnimationFrame(r));
   }

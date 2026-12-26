@@ -4,6 +4,7 @@ import { L } from "./i18n.js";
 import { thumbSVG } from "./scene.js";
 import { favSheet } from "./favs.js";
 export const ic = (n, c) => window.ic(n, c);
+export const bic = (k, n) => window.bic(k, n);
 
 export function toast(icon, txt, ms) {
   const el = document.createElement("div"); el.className = "toast"; el.innerHTML = ic(icon);

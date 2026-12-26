@@ -2,7 +2,7 @@
 import { $, esc, D, S, list, get, save, dog, dogs, person, people, setMe, setDog, local, dkey, MON, ageM, norm, uid, wipeLocal, merge, purgeDog, PURGE_KINDS, houseName, setHouseName, mergePeople } from "../core.js";
 import { lang, LANGS, setLang, L, t, breedName, breedFromInput, LOCALE, APP_NAME } from "../i18n.js";
 import * as REG from "../reg.js";
-import { ic, toast, openSheet, closeSheet, dogPic, confirmBox, formBox } from "../ui.js";
+import { ic, bic, toast, openSheet, closeSheet, dogPic, confirmBox, formBox } from "../ui.js";
 import * as SY from "../sync.js";
 import { calendarSync, calendarState } from "../gcal.js";
 import { PROVIDERS, aiCfg, setAi, ask } from "../ai.js";
@@ -18,7 +18,7 @@ const COLORS = ["#f2603f","#2f8a3a","#24335a","#b07a45","#8e5bd6","#1f9bb6","#d4
 /* ---------- VIŠE ---------- */
 export function vVise() {
   const tiles = [["vodic",L("Vodič kroz aplikaciju", "App guide"),"help"],["favoriti",L("Favoriti", "Favourites"),"heart"],["pracenje","Praćenje i GPS","pin"],["igra",L("Brodske Šape (igra)", "Brod Paws (game)"),"play"],["hrana","Hrana i težina","food"],["kupnja",L("Kupnja i cijene", "Shopping and prices"),"cart"],["kartice",L("Moje kartice", "My cards"),"tag"],["kliker",L("Kliker", "Clicker"),"speaker"],["pucnjava",L("Pucnjava", "Bangs and fireworks"),"alert"],["higijena",L("Higijena i njega", "Hygiene and care"),"drop"],["strahovi",L("Strahovi i fobije", "Fears and phobias"),"heart"],["zdravlje","Zdravlje i veterinar","heart"],["veterinari",L("Veterinari", "Vets"),"steth"],["podsjetnici","Podsjetnici","bell"],["problemi","Rješavanje problema","help"],["znanje","Znanje","book"],["novosti","Novosti i istraživanja","news"],["napredak","Napredak i postignuća","chart"],["pratitelj",L("AI pratitelj", "AI companion"),"smile"],["trener","AI trener","chat"],["mcp","AI i MCP","plug"],["ukucani","Ukućani i Google Drive","cloud"],["dijeljenje","Dijeljenje (Telegram, WhatsApp)","send"],["postavke","Postavke i AI","gear"],["izvori","Izvori i znanost","doc"]];
-  return `<section class="sec"><div class="wrap"><h1>Više</h1><div class="tiles" style="margin-top:16px">${tiles.map(t => `<a class="tile" href="#${t[0]}">${ic(t[2])}<b>${t[1]}</b></a>`).join("")}</div>
+  return `<section class="sec"><div class="wrap"><h1>Više</h1><div class="tiles" style="margin-top:16px">${tiles.map(t => `<a class="tile" href="#${t[0]}">${bic(t[0], t[2])}<b>${t[1]}</b></a>`).join("")}</div>
   <div class="card w" style="margin-top:18px"><div class="row wrapr"><b>Psi u kućanstvu${houseName() ? " „" + esc(houseName()) + "”" : ""}</b><button class="btn ghost sm sp" id="addDog">${ic("plus")}Dodaj psa</button></div>
   <div class="list">${dogs().map(d => `<button data-dogsel="${d.id}">${ic("paw")}<span>${esc(d.name)}<br><span class="small mute">${esc(d.breed)}</span></span>${d.id === dog().id ? ic("check","sp ok") : ""}</button>`).join("")}</div></div>
   <div class="card w" style="margin-top:14px"><h3>${L("Pomozi nam da aplikacija bude bolja", "Help us make the app better")}</h3><p class="small mute">${L("Javi problem, predloži novu mogućnost ili nam se javi za suradnju (pet centri, trgovine, skloništa, sponzorstvo, donacije).", "Report a problem, suggest a feature or get in touch about a partnership (pet centres, shops, shelters, sponsorship, donations).")}</p>
@@ -219,8 +219,8 @@ export function bindDijeljenje() {
 /* ---------- PRVO POKRETANJE ---------- */
 /* Tijek: početak (ime + novi pas, ili prijava Googleom) → traženje kućanstva u Driveu → učitavanje → „Tko si ti?” (postojeće osobe ili dodaj me) */
 export function vWelcome() {
-  return `<div class="wiz" id="welcome"><div class="row" style="justify-content:flex-end;gap:6px;margin:-8px 0 10px" role="group" aria-label="${L("Jezik", "Language")}">${Object.entries(LANGS).map(([k, n]) => `<button type="button" class="chip" data-wlang="${k}" aria-pressed="${k === lang}" translate="no" lang="${k}">${n}</button>`).join("")}</div><div class="band" style="border-radius:22px;padding:20px;display:grid;grid-template-columns:minmax(0,1fr) clamp(110px,30vw,150px);gap:10px;align-items:end">
-   <div><h1 style="font-size:clamp(30px,6vw,42px)">Šapa po šapa</h1><p>Trening nagrađivanjem, šetnje, hrana, zdravlje i dnevnik psa. Za cijelo kućanstvo.</p></div><div>${window.mascotSVG("sit", {cls: "hero-dog", label: L("Pas sjedi", "A sitting dog")})}</div></div>
+  return `<div class="wiz" id="welcome"><div class="row" style="justify-content:flex-end;gap:6px;margin:-8px 0 10px" role="group" aria-label="${L("Jezik", "Language")}">${Object.entries(LANGS).map(([k, n]) => `<button type="button" class="chip" data-wlang="${k}" aria-pressed="${k === lang}" translate="no" lang="${k}">${n}</button>`).join("")}</div><div class="welhero">
+   <div class="weltxt"><h1>Šapa po šapa</h1><p>Trening nagrađivanjem, šetnje, hrana, zdravlje i dnevnik psa. Za cijelo kućanstvo.</p></div><img src="/icons/maskota.webp" width="522" height="656" alt="${L("Maskota: nasmijani smeđe-bijeli pas s koraljnom ogrlicom", "Mascot: a smiling brown and white dog with a coral collar")}"></div>
    ${installSlot()}
    <div id="welStage"></div>
    <p class="small mute" style="margin-top:14px">Podaci se spremaju na tvoj mobitel. Google Drive možeš spojiti odmah ili kasnije: sve ide u <b>tvoj vlastiti</b> Drive, za sigurnosnu kopiju i dijeljenje s ukućanima. <a href="${L("/privatnost.html", "/privacy.html")}">Privatnost</a> · <a href="${L("/uvjeti.html", "/terms.html")}">Uvjeti</a></p></div>`;

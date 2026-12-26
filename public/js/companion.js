@@ -67,8 +67,9 @@ function make() {
   let moved = false;
   btn.addEventListener("pointerdown", e => { if (e.button) return; moved = false; const c = cfg(), a = area(c.size), sx = e.clientX, sy = e.clientY, id = e.pointerId;
     try { btn.setPointerCapture(id); } catch (x) {}
+    const nd = q => q.preventDefault(); addEventListener("dragstart", nd, true);   // mišem: da preglednik ne povuče poveznicu ispod gumba
     const mv = q => { if (q.pointerId !== id) return; const dx = q.clientX - sx, dy = q.clientY - sy; if (!moved && Math.hypot(dx, dy) < 10) return; moved = true; btn.classList.add("drag"); setCfg({x: Math.max(0, Math.min(1, c.x + dx / Math.max(1, a.w))), y: Math.max(0, Math.min(1, c.y + dy / Math.max(1, a.h)))}); };
-    const up = q => { if (q.pointerId !== id) return; btn.removeEventListener("pointermove", mv); btn.removeEventListener("pointerup", up); btn.removeEventListener("pointercancel", up); btn.classList.remove("drag"); };
+    const up = q => { if (q.pointerId !== id) return; btn.removeEventListener("pointermove", mv); btn.removeEventListener("pointerup", up); btn.removeEventListener("pointercancel", up); removeEventListener("dragstart", nd, true); btn.classList.remove("drag"); };
     btn.addEventListener("pointermove", mv); btn.addEventListener("pointerup", up); btn.addEventListener("pointercancel", up); });
   btn.addEventListener("click", () => { if (moved) { moved = false; return; } openCompanion(); });
   btn.addEventListener("contextmenu", e => e.preventDefault());

@@ -1,7 +1,7 @@
 /* Maskota „Šapa po šapa”: ravna ilustracija psa (sjedi, stoji, leži) za velike prikaze bez određenog psa (dobrodošlica).
    window.mascotSVG(poza, {coat, dark, light, cls, label}) → <svg>. viewBox 240×220, pas gleda udesno. */
 (() => {
-const DOGC = {coat: "#C98B4E", dark: "#9A6234", light: "#F3DFC2", ink: "#1B2541", coral: "#FF6A47", lime: "#D4EE3C"};
+const DOGC = {coat: "#C98B4E", dark: "#9A6234", light: "#F3DFC2", ink: "#1B2541", coral: "#FF684F", lime: "#D4EE3C"};
 const head = (c, x, y) => `<g transform="translate(${x} ${y})">
   <path d="M-30 4c0-20 14-34 32-34 16 0 28 10 31 24l3 8c10 0 20 4 24 10 4 8 0 18-8 21-6 2-14 2-22 1-6 8-16 12-28 11C-20 44-30 26-30 4z" fill="${c.coat}"></path>
   <path d="M8 24c8-4 20-6 30-5 10 1 18 5 21 9 3 7-1 14-8 16-12 3-30 1-40-4-6-3-8-12-3-16z" fill="${c.light}"></path>
