@@ -3,7 +3,7 @@ import { $, esc, D, dog, local, bus } from "../core.js";
 import { L, t } from "../i18n.js";
 import { ic, toast } from "../ui.js";
 import { aiReady, aiCfg, PROVIDERS } from "../ai.js";
-import { cfg, setCfg, face, stage, nameOf, engine, openCompanion, nomiList, cfInfo, MIN, MAX } from "../companion.js";
+import { cfg, setCfg, face, stage, nameOf, engine, openCompanion, nomiList, cfInfo, freeOn, MIN, MAX } from "../companion.js";
 import { CHARS, HATS, nomiHide } from "../companion-core.js";
 import { PALETTE, ACCENTS } from "../companion-art.js";
 import { openAvatar } from "./avatar.js";
@@ -29,8 +29,8 @@ function html() {
    <label class="f" for="cpS">${L("Veličina", "Size")}</label><input type="range" id="cpS" min="${MIN}" max="${MAX}" step="4" value="${c.size}"></div>
   <div class="card w" id="cpEngC" style="margin-top:14px"><h3>${L("Tko odgovara", "Who answers")}</h3>
    ${radio("app", e === "app", L("Znanje aplikacije", "The app’s own knowledge"), L("Besplatno i bez interneta. Pitanje ostaje na ovom uređaju.", "Free and offline. Your question stays on this device."))}
-   ${radio("cf", e === "cf", L("Besplatni AI", "Free AI"), L("Pravi razgovor bez prijave i ključa. Zajednički dnevni limit za sve korisnike.", "A real conversation with no sign-in or key. There’s a daily limit shared by all users."))}
-   <div id="cpCf" class="cpsub" ${local.get("compCf", false) || c.cfOk ? "" : "hidden"}><p class="small mute">${cfInfo()}</p>${c.cfOk ? `<button type="button" class="linkbtn small" id="cpCfX">${L("Povuci pristanak", "Withdraw consent")}</button>` : `<button type="button" class="btn sm" id="cpCfOk">${L("Slažem se, uključi", "I agree, turn on")}</button>`}</div>
+   ${freeOn() ? `${radio("cf", e === "cf", L("Besplatni AI", "Free AI"), L("Pravi razgovor bez prijave i ključa. Zajednički dnevni limit za sve korisnike.", "A real conversation with no sign-in or key. There’s a daily limit shared by all users."))}
+   <div id="cpCf" class="cpsub" ${local.get("compCf", false) || c.cfOk ? "" : "hidden"}><p class="small mute">${cfInfo()}</p>${c.cfOk ? `<button type="button" class="linkbtn small" id="cpCfX">${L("Povuci pristanak", "Withdraw consent")}</button>` : `<button type="button" class="btn sm" id="cpCfOk">${L("Slažem se, uključi", "I agree, turn on")}</button>`}</div>` : ""}
    ${radio("ai", e === "ai", L("Moj AI", "My AI") + (ai ? ": " + esc(t(PROVIDERS[aiCfg().provider].name)) : ""), ai ? L("Pravi razgovor. Pitanje i podaci o psu idu izravno tvom AI pružatelju.", "A real conversation. Your question and your dog’s details go straight to your AI provider.") : L("Spoji Claude, ChatGPT, Gemini ili besplatni Groq u Postavkama.", "Connect Claude, ChatGPT, Gemini or the free Groq in Settings."))}
    ${radio("nomi", e === "nomi", "Nomi" + (n.name ? ": " + esc(n.name) : ""), L("Tvoj lik s Nomi.ai (18+), i s besplatnim računom. Poruke imaju dnevni limit i do 400 znakova.", "Your character from Nomi.ai (18+), including free accounts. There’s a daily message limit and up to 400 characters each."))}
    <form id="cpNomi" class="cpsub" ${c.engine === "nomi" || local.get("compNomi", false) ? "" : "hidden"}><p class="small mute">${L("Ključ je na Nomi.ai: Profil → Integracije. Čuva se samo na ovom uređaju. Nomi dobiva tvoje pitanje te ime, pasminu i dob psa. On nije trener pasa, pa savjet uvijek provjeri.", "You’ll find the key on Nomi.ai: Profile → Integration. It’s stored only on this device. Nomi receives your question and your dog’s name, breed and age. It isn’t a dog trainer, so always check its advice.")}</p>
@@ -62,4 +62,5 @@ function bind() {
     } catch (x) { out.innerHTML = `<p class="small" role="alert">${esc(x.message)}</p>`; } };
   if ($("#cpNX")) $("#cpNX").onclick = () => { local.set("compNomi", false); upd({engine: "", nomi: null}); };
 }
+bus.addEventListener("companion-free", draw);
 export function bindPratitelj() { draw(); }

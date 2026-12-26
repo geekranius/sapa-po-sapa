@@ -19,7 +19,9 @@ import { normCfg, engineOf, urgentOf, intentOf, keyQuery, nomiText, rank, wants,
 
 export const cfg = () => { const c = normCfg(local.get("comp", {})), d = dog(); if (c.who === "photo" && !(d && d.photoThumb)) c.who = "dog"; return c; };
 export function setCfg(p) { local.set("comp", normCfg(Object.assign(local.get("comp", {}), p))); paint(); bus.dispatchEvent(new CustomEvent("companion-cfg")); }
-export const engine = () => engineOf(cfg(), aiReady());
+/* besplatni AI se nudi samo dok ga poslužitelj ima (/api/config → freeAi) */
+let free = false; export const freeOn = () => free;
+export const engine = () => { const c = cfg(); return engineOf(free ? c : Object.assign(c, {cfOk: false}), aiReady()); };
 export const nameOf = (c = cfg()) => c.name || ((c.who === "dog" || c.who === "photo") && dog() ? dog().name : L("Njuško", "Sniffy"));
 
 /* ---------- izgled ---------- */
@@ -73,6 +75,7 @@ function make() {
   btn.addEventListener("keydown", e => { const k = {ArrowLeft: [-.06, 0], ArrowRight: [.06, 0], ArrowUp: [0, -.06], ArrowDown: [0, .06]}[e.key]; if (!k) return; e.preventDefault(); const c = cfg(); setCfg({x: Math.max(0, Math.min(1, c.x + k[0])), y: Math.max(0, Math.min(1, c.y + k[1]))}); });
 }
 export function startCompanion() {
+  fetch("/api/config").then(r => r.json()).then(j => { if (j.freeAi === true) { free = true; bus.dispatchEvent(new CustomEvent("companion-free")); } }).catch(() => {});
   paint(); addEventListener("resize", paint); addEventListener("hashchange", () => setTimeout(paint, 0)); bus.addEventListener("change", () => setTimeout(paint, 0));
   /* za vrijeme sesije treninga gumb se makne da ne smeta brojanju pokušaja */
   new MutationObserver(paint).observe($("#sheet"), {attributes: true, attributeFilter: ["class"]}); new MutationObserver(paint).observe($("#sheetTitle"), {childList: true});
@@ -206,7 +209,7 @@ function draw(box) {
     if (m.wait) { node("cpwait", `<span class="sr">${L("Razmišljam…", "Thinking…")}</span><i></i><i></i><i></i>`); return; }
     const x = node("", `${m.urgent ? urgentHtml(m.urgent) : ""}${m.note ? `<p class="small mute">${esc(L("AI nije odgovorio: ", "The AI didn’t answer: ") + m.note)}. ${L("Evo što ima u aplikaciji:", "Here’s what the app has:")}</p>` : ""}${m.weak ? `<p class="small mute">${L("Nisam siguran da je to to, ali možda pomogne:", "I’m not sure this is it, but it may help:")}</p>` : ""}${m.title ? `<h3>${esc(m.title)}</h3>` : ""}<div class="cpt">${m.html || ""}</div>
      ${m.main ? `<button class="btn sm" data-cpm="${i}:m">${m.main.label}${ic("next")}</button>` : ""}${m.more && m.more.length ? `<div class="cpmore">${m.main ? `<span class="small mute">${L("Možda i ovo:", "Maybe also:")}</span>` : ""}${m.more.map((o, j) => `<button data-cpm="${i}:${j}">${ic(o.icon)}<span>${esc(o.title)}</span></button>`).join("")}</div>` : ""}
-     ${m.q && (m.main || m.none || m.ai) ? `${!m.ai && !m.err && engine() === "app" ? `<button class="btn ghost sm" data-cpcf="${esc(m.q)}">${ic("sparkle")}${L("Pitaj besplatni AI", "Ask the free AI")}</button>` : ""}<button class="linkbtn small" data-cpext="${i}" aria-expanded="${!!m.ext}">${L("Pitaj u drugom AI-u (ChatGPT, Gemini, Claude…)", "Ask in another AI (ChatGPT, Gemini, Claude…)")}</button>${m.ext ? `<div class="cpext"></div><button class="linkbtn small" data-cpall="${esc(m.q)}">${L("Pošalji sve o psu i vrati odgovor u aplikaciju", "Send everything about your dog and bring the answer back")}</button>` : ""}` : ""}${m.foot ? `<p class="small mute">${m.foot}</p>` : ""}`);
+     ${m.q && (m.main || m.none || m.ai) ? `${free && !m.ai && !m.err && engine() === "app" ? `<button class="btn ghost sm" data-cpcf="${esc(m.q)}">${ic("sparkle")}${L("Pitaj besplatni AI", "Ask the free AI")}</button>` : ""}<button class="linkbtn small" data-cpext="${i}" aria-expanded="${!!m.ext}">${L("Pitaj u drugom AI-u (ChatGPT, Gemini, Claude…)", "Ask in another AI (ChatGPT, Gemini, Claude…)")}</button>${m.ext ? `<div class="cpext"></div><button class="linkbtn small" data-cpall="${esc(m.q)}">${L("Pošalji sve o psu i vrati odgovor u aplikaciju", "Send everything about your dog and bring the answer back")}</button>` : ""}` : ""}${m.foot ? `<p class="small mute">${m.foot}</p>` : ""}`);
     if (m.ext) aiPicker(x.querySelector(".cpext"), () => extText(m.q));
     if (m.ai) { fillMsg(x.querySelector(".cpt"), m.text); actBtn(x, m.text); }
   });

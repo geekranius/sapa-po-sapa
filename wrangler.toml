@@ -32,8 +32,9 @@ database_name = "sapa-po-sapa"
 
 # Besplatni AI za pratitelja (functions/api/companion.js). Troši samo besplatni dnevni dio Workers AI-a: granica je u kodu (DAY_CAP).
 # Hitno gašenje bez objave: varijabla AI_OFF = "1" u Cloudflare dashboardu. Preview okruženja ga namjerno nemaju.
-[ai]
-binding = "AI"
+# UGAŠENO (Vedran, 26. 12. 2026.) dok ne potvrdi da je Cloudflare račun na planu Workers Free; za uključivanje makni # s iduća dva retka.
+# [ai]
+# binding = "AI"
 
 # E-mail iz prijava („?” u aplikaciji): Cloudflare Email Routing na geekranius.stream, samo na potvrđenu adresu.
 [[send_email]]
