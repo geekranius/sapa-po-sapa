@@ -1,5 +1,5 @@
 // Znak „Šapa po šapa” / „Paw to Paw” (viewBox 0 0 120 120). Generator ikona: node tools/brand/build.mjs [--png]
-export const N = "#1B2541", C = "#FF6A47", W = "#FFFDF7", L = "#D4EE3C";
+export const N = "#1B2541", C = "#FF684F", W = "#FFFDF7", L = "#D4EE3C";
 const f = n => +n.toFixed(2);
 const HEART = "M0 9.2C-1.7 7.8-10.4 2.3-10.4-3.7-10.4-7.3-7.7-9.8-4.7-9.8-2.7-9.8-.9-8.6 0-6.9.9-8.6 2.7-9.8 4.7-9.8 7.7-9.8 10.4-7.3 10.4-3.7 10.4 2.3 1.7 7.8 0 9.2Z";
 const STAR = r => { let d = ""; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .5 : r; d += (i ? "L" : "M") + f(rr * Math.cos(a)) + " " + f(rr * Math.sin(a)); } return d + "Z"; };

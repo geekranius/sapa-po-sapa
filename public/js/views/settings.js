@@ -219,8 +219,8 @@ export function bindDijeljenje() {
 /* ---------- PRVO POKRETANJE ---------- */
 /* Tijek: početak (ime + novi pas, ili prijava Googleom) → traženje kućanstva u Driveu → učitavanje → „Tko si ti?” (postojeće osobe ili dodaj me) */
 export function vWelcome() {
-  return `<div class="wiz" id="welcome"><div class="row" style="justify-content:flex-end;gap:6px;margin:-8px 0 10px" role="group" aria-label="${L("Jezik", "Language")}">${Object.entries(LANGS).map(([k, n]) => `<button type="button" class="chip" data-wlang="${k}" aria-pressed="${k === lang}" translate="no" lang="${k}">${n}</button>`).join("")}</div><div class="band" style="border-radius:22px;padding:20px;display:grid;grid-template-columns:minmax(0,1fr) clamp(110px,30vw,150px);gap:10px;align-items:end">
-   <div><h1 style="font-size:clamp(30px,6vw,42px)">Šapa po šapa</h1><p>Trening nagrađivanjem, šetnje, hrana, zdravlje i dnevnik psa. Za cijelo kućanstvo.</p></div><div>${window.mascotSVG("sit", {cls: "hero-dog", label: L("Pas sjedi", "A sitting dog")})}</div></div>
+  return `<div class="wiz" id="welcome"><div class="row" style="justify-content:flex-end;gap:6px;margin:-8px 0 10px" role="group" aria-label="${L("Jezik", "Language")}">${Object.entries(LANGS).map(([k, n]) => `<button type="button" class="chip" data-wlang="${k}" aria-pressed="${k === lang}" translate="no" lang="${k}">${n}</button>`).join("")}</div><div class="welhero">
+   <div class="weltxt"><h1>Šapa po šapa</h1><p>Trening nagrađivanjem, šetnje, hrana, zdravlje i dnevnik psa. Za cijelo kućanstvo.</p></div><img src="/icons/maskota.webp" width="522" height="656" alt="${L("Maskota: nasmijani smeđe-bijeli pas s koraljnom ogrlicom", "Mascot: a smiling brown and white dog with a coral collar")}"></div>
    ${installSlot()}
    <div id="welStage"></div>
    <p class="small mute" style="margin-top:14px">Podaci se spremaju na tvoj mobitel. Google Drive možeš spojiti odmah ili kasnije: sve ide u <b>tvoj vlastiti</b> Drive, za sigurnosnu kopiju i dijeljenje s ukućanima. <a href="${L("/privatnost.html", "/privacy.html")}">Privatnost</a> · <a href="${L("/uvjeti.html", "/terms.html")}">Uvjeti</a></p></div>`;
